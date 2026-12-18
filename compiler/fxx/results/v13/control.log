@@ -1,0 +1,13 @@
+Control #1 OK
+Control #1 OK
+Control #1 OK
+Control #1 OK
+Control #1 OK
+Control #1 OK
+PASS scalar and array branches, function returns, loops, indexing, three range forms
+Average    3.5000000000000000
+Average    0.0000000000000000
+PASS CSV round trip, no overwrite, six bad input checks
+it's #2
+PASS nested imports, privacy, cycle and runtime error checks
+PASS REPL recovery and reset

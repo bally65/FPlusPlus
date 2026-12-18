@@ -1,0 +1,13 @@
+from stats import center, zscore, mse, mae, rmse
+from nn import silu, gelu, leaky_relu, softplus
+
+x = [-1, 0, 1]
+print(center([1, 2, 3]))
+print(zscore([2, 2, 2]))
+print(mse(x, 0))
+print(mae(x, 0))
+print(rmse(x, 0))
+print(silu(x))
+print(gelu(x))
+print(leaky_relu(x, 0.2))
+print(softplus([-1000, 0, 1000]))

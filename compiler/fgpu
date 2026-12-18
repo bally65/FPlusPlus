@@ -1,0 +1,41 @@
+#!/bin/zsh
+# fgpu — FORTRAN → Apple GPU 編譯器
+# 用法：fgpu kernel.f90           產出 kernel.metallib
+#       fgpu kernel.fxx           先展開 F++ 模板
+#       FGPU_FAST=1 fgpu …        數學函式改用快速版
+#   1. flang：FORTRAN → LLVM IR
+#   2. f2air（FORTRAN 寫的）：LLVM IR → AIR 文字
+#   3. run_metal metal：AIR 文字 → AIR 位元碼
+#   4. run_metal metallib：打包成 GPU 程式庫
+set -e
+run_metal() { if [[ -n "$METAL_BIN" ]]; then "$METAL_BIN/$1" "${@:2}"; else xcrun "$@"; fi; }
+src=$1; base=${src:r}; here=${0:A:h}
+mkdir -p $here/build                         # 翻譯器執行檔、模組檔、fgnax 快取都放這裡（不碰共用暫存目錄）
+input=$src
+if [[ $src == *.fxx ]]; then
+  generated=$(mktemp "$here/build/expanded.XXXXXXXX")
+  trap 'rm -f "$generated"' EXIT
+  "$here/fxx/fxx" "$src" > "$generated"
+  src=$generated
+fi
+f2air=$here/build/f2air_f
+if [[ ! -x $f2air || $here/f2air.f90 -nt $f2air ]]; then
+  gfortran -O2 $here/f2air.f90 -o $f2air -J $here/build
+fi
+lang=()
+if [[ $input == *.fxx ]]; then lang=(-x f95 -I "${input:h}"); fi
+if [[ ${FGPU_STRICT:-0} == 1 ]]; then lang+=(-fno-fast-math -ffp-contract=off); fi
+flang "${lang[@]}" -I $here -O2 -fno-vectorize -fno-slp-vectorize -fno-unroll-loops -fno-stack-arrays -S -emit-llvm $src -o $base.ll
+$f2air ${FGPU_FAST:+--fast} $base.ll $base.air.ll
+run_metal metal -c -x ir $base.air.ll -o $base.air
+if grep -q '@fg_nax_' $base.air.ll; then     # 用到神經加速器：連結輔助函式庫 fgnax.metal（需 Metal 4）
+  key=$( { cat $here/fgnax.metal; run_metal metal --version } | md5 -q )   # 以內容＋編譯器版本命名：換了 fgnax.metal 或 Xcode 就重編
+  nax=$here/build/fgnax_$key.air
+  if [[ ! -f $nax ]]; then
+    run_metal metal -std=metal4.0 -O2 -c $here/fgnax.metal -o $nax
+  fi
+  run_metal metallib $base.air $nax -o $base.metallib
+else
+  run_metal metallib $base.air -o $base.metallib
+fi
+echo "fgpu：$input → $base.metallib"

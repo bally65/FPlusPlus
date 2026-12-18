@@ -1,0 +1,3 @@
+a = input(128, 128)
+b = input(128, 128)
+export(a @ b)

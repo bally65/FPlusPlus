@@ -1,0 +1,35 @@
+probe.f90:3:3:
+
+    3 |   template identity_t(T)
+      |   1
+Error: Unclassifiable statement at (1)
+probe.f90:4:9:
+
+    4 |     type, deferred :: T
+      |         1
+Error: Mangled derived type definition at (1)
+probe.f90:7:14:
+
+    7 |       type(T), intent(in) :: x
+      |              1
+Error: Derived type 't' at (1) is being used before it is defined
+probe.f90:8:14:
+
+    8 |       type(T) :: y
+      |              1
+Error: Derived type 't' at (1) is being used before it is defined
+probe.f90:6:34:
+
+    6 |     function identity(x) result(y)
+      |                                  1
+Error: Function result 'y' at (1) has no IMPLICIT type
+probe.f90:11:5:
+
+   11 |   end template
+      |     1
+Error: Expecting END MODULE statement at (1)
+probe.f90:6:23:
+
+    6 |     function identity(x) result(y)
+      |                       1
+Error: Symbol 'x' at (1) has no IMPLICIT type

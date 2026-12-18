@@ -1,0 +1,9 @@
+# F++ 1.0
+def blend(x, y, a):
+    return relu(a * x + y)
+
+x = [1, 2, 3, 4]
+y = blend(x, -3, 2.0)
+print(y)
+print(dot(x, y))
+print(mean(y))

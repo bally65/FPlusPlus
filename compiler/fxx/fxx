@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+here=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+mkdir -p "$here/build"
+exe="$here/build/fxx"
+if [ ! -x "$exe" ] || [ "$here/fxx.f90" -nt "$exe" ]; then
+  temp=$(mktemp "$here/build/fxx.XXXXXX")
+  trap 'rm -f "$temp"' EXIT
+  "${FC:-gfortran}" -std=f2018 -O2 "$here/fxx.f90" -o "$temp"
+  mv "$temp" "$exe"
+  trap - EXIT
+fi
+exec "$exe" "$@"

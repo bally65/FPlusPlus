@@ -1,0 +1,20 @@
+# Eight observations. An optional first argument is the query value.
+from fit import slope, intercept
+from stats import rmse
+
+table = csv64("points.csv", 8, 2)
+columns = flatten(transpose(table))
+x = columns[0:8]
+y = columns[8:16]
+a = slope(x, y)
+b = intercept(x, y)
+pred = a * x + b
+query = arg(1, 4.5)
+print("Slope", a)
+print("Intercept", b)
+print("RMSE", rmse(pred, y))
+if query < min(x) or query > max(x):
+    print("Outside the observed range")
+print("Estimate", query * a + b)
+if argc() > 1:
+    save_csv(2, pred)

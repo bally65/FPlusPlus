@@ -1,0 +1,16 @@
+! Each GPU thread updates W contiguous elements. Use n/W threads for n divisible by W.
+!$fxx template axpy<real T, int W>
+subroutine @name(i,x,y,a) bind(c)
+  use iso_c_binding
+  implicit none
+  integer(c_int),value :: i
+  @T :: x(0:*),y(0:*),a
+  integer(c_int) :: j
+  do j=i*@W, (i+1)*@W-1
+    y(j)=a*x(j)+y(j)
+  end do
+end subroutine @name
+!$fxx end
+!$fxx instantiate axpy<f32, 1> as saxpy_w1
+!$fxx instantiate axpy<f32, 4> as saxpy_w4
+!$fxx instantiate axpy<f32, 8> as saxpy_w8

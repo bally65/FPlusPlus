@@ -1,0 +1,12 @@
+PASS compiler
+PASS control
+PASS math
+PASS cli
+PASS project
+PASS templates
+PASS vector
+PASS reductions
+PASS metal
+PASS cache
+PASS adaptive
+11 passed, 0 failed

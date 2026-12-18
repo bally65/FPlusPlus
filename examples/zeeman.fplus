@@ -1,0 +1,8 @@
+# Linear Zeeman shifts in cm^-1 for the Ce I ground level (J=4).
+# Supply field in tesla, then optionally override the Lande factor.
+m = f64([-4, -3, -2, -1, 0, 1, 2, 3, 4])
+b = arg(1, 1.0)
+g = arg(2, f64(0.94543))
+shift = f64(0.46686447719) * g * b * m
+assert shift[0] == -shift[8]
+print("Shift (cm^-1)", shift)

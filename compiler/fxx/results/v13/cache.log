@@ -1,0 +1,17 @@
+Test directory: <local-path>
+Adaptive FP32 1024 x 1024 x 1024; CPU tile 16 / Core ML block 32
+Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]
+Running MIL default pipeline:   0%|          | 0/95 [00:00<?, ? passes/s]Running MIL default pipeline: 100%|██████████| 95/95 [00:00<00:00, 1570.24 passes/s]
+Running MIL backend_mlprogram pipeline:   0%|          | 0/12 [00:00<?, ? passes/s]Running MIL backend_mlprogram pipeline: 100%|██████████| 12/12 [00:00<00:00, 10754.63 passes/s]
+operation: ios18.cast preferred: MLNeuralEngineComputeDevice
+operation: ios18.transpose preferred: MLNeuralEngineComputeDevice
+operation: ios18.conv preferred: MLNeuralEngineComputeDevice
+operation: ios18.transpose preferred: MLNeuralEngineComputeDevice
+operation: ios18.cast preferred: MLNeuralEngineComputeDevice
+<local-path>
+f2air：轉出 1 個 GPU 核心：k_f32
+fgpu：<local-path> → <local-path>
+PASS disabled, cold, warm, byte-identical output
+PASS same-size corruption, truncation and repair
+PASS OpenMP option key isolation
+PASS missing directory, stale manifest and no temporary remnants

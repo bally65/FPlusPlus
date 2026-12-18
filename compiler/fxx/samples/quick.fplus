@@ -1,0 +1,9 @@
+# Use the same function for vectors and matrices.
+def energy(x):
+    return sum(x ** 2)
+
+a = [[1, 2, 3], [4, 5, 6]]
+b = [[1, 2], [3, 4], [5, 6]]
+print(a @ b)
+print(energy(a))
+print(energy([3, 4]))

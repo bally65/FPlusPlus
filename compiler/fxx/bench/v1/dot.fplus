@@ -1,0 +1,3 @@
+a = input(65539)
+b = input(65539)
+export(dot(a, b))

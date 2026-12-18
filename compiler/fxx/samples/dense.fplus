@@ -1,0 +1,4 @@
+# Row-major FP32 input. The second matrix is bound once when building hybrid mode.
+x = input(2048, 512)
+w = input(512, 512)
+export(x @ w)

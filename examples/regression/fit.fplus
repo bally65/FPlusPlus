@@ -1,0 +1,10 @@
+from stats import center
+
+def slope(x, y):
+    dx = center(x)
+    denom = dot(dx, dx)
+    assert denom > 0
+    return dot(dx, center(y)) / denom
+
+def intercept(x, y):
+    return mean(y) - slope(x, y) * mean(x)

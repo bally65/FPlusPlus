@@ -1,0 +1,31 @@
+F++ 1.3.0 (fgpu numerical language)
+CPU compiler: /opt/homebrew/bin/gfortran
+CPU compile and run: PASS
+LLVM tools: found
+Metal tools: found (device not tested)
+Core ML export modules: found in <local-path> (device not tested)
+Installed <local-path> spaces/bin/fpp
+For this shell:
+  export PATH=<local-path> spaces/bin:"$PATH"
+F++ 1.3.0 (fgpu numerical language)
+CPU compiler: /opt/homebrew/bin/gfortran
+CPU compile and run: PASS
+LLVM tools: found
+Metal tools: found (device not tested)
+Core ML export modules: found in <local-path> (device not tested)
+PASS prefix isolation and doctor
+Created <local-path> 01
+  cd <local-path> 01
+  fpp run -- 5
+  fpp test
+  fpp build
+OK
+PASS test_main.fplus
+1 passed, 0 failed
+PASS init, sibling import, project defaults, arguments and native binary
+PASS valid_test.fplus
+1 passed, 0 failed
+2 passed, 0 failed
+PASS test discovery, assertion failure and exit status
+F++ uninstalled from <local-path> spaces
+PASS guarded removal, unrelated files retained, built binary still runs

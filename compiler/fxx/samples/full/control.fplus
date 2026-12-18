@@ -1,0 +1,14 @@
+def magnitude(x):
+    if x < 0:
+        return -x
+    else:
+        return x
+
+n = magnitude(arg(1, 7))
+i = 0
+total = 0
+while i < n:
+    i = i + 1
+    total = total + i
+assert total == i * (i + 1) / 2
+print("sum =", total)

@@ -1,0 +1,14 @@
+f2air：轉出 3 個 GPU 核心：saxpy_w1, saxpy_w4, saxpy_w8
+fgpu：build/axpy.fxx → build/axpy.metallib
+saxpy_w1
+答對的元素：1000000 / 1000000
+GPU 前 3 個：     1.25     2.50     3.75
+CPU 前 3 個：     1.25     2.50     3.75
+saxpy_w4
+答對的元素：1000000 / 1000000
+GPU 前 3 個：     1.25     2.50     3.75
+CPU 前 3 個：     1.25     2.50     3.75
+saxpy_w8
+答對的元素：1000000 / 1000000
+GPU 前 3 個：     1.25     2.50     3.75
+CPU 前 3 個：     1.25     2.50     3.75

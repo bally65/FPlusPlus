@@ -1,0 +1,19 @@
+F++ 1.0.0 (fgpu numerical language)
+PASS samples/hello.fplus debug + release
+PASS samples/matrix.fplus debug + release
+PASS samples/quick.fplus debug + release
+PASS samples/loop.fplus debug + release
+PASS samples/gpu.fplus debug + release
+PASS samples/network.fplus debug + release
+PASS samples/tensor.fplus debug + release
+PASS build/v1/test/tail.fplus debug + release
+PASS build/v1/test/scope.fplus debug + release
+PASS 18 invalid programs
+PASS native build
+PASS both LLVM paths
+PASS CPU and GPU printed results hello
+PASS CPU and GPU printed results network
+PASS CPU and GPU printed results gpu
+F++ Metal fx15 elements=1048579
+PASS auto dispatch
+PASS 131078 printed values in two kernels, including tail

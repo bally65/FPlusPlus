@@ -1,0 +1,11 @@
+def activate(x, y):
+    return relu(2.0 * x + y - 5.0) * 0.25
+
+n = 1024 * 1024 + 3
+x = arange(n)
+y = ones(n)
+z = activate(x, y)
+print(z[0])
+print(z[7])
+print(z[n-1])
+print(sum(f64(z)))

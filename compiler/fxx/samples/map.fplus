@@ -1,0 +1,7 @@
+def activate(x, y):
+    return relu(1.25 * x - 0.75 * y + 0.125)
+
+n = 65539
+x = input(n)
+y = input(n)
+export(activate(x, y))

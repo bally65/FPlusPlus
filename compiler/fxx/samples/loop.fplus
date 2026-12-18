@@ -1,0 +1,7 @@
+def grow(x):
+    for i in range(3):
+        x = 2 * x + i
+    return x
+
+print(grow(2))
+print(grow(f64([1, 2, 3])))

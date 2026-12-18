@@ -1,0 +1,20 @@
+!$fxx template row_dot<real T, int K>
+subroutine @name(n,x,y,z) bind(c)
+  use iso_c_binding
+  implicit none
+  integer(c_int), value :: n
+  @T, intent(in) :: x(@K,n),y(@K)
+  @T, intent(out) :: z(n)
+  @T :: s
+  integer :: row,j
+  do row=1,n
+    s=0
+    do j=1,@K
+      s=s+x(j,row)*y(j)
+    end do
+    z(row)=s
+  end do
+end subroutine
+!$fxx end
+!$fxx instantiate row_dot<f32,128> as fxx32
+!$fxx instantiate row_dot<f64,128> as fxx64

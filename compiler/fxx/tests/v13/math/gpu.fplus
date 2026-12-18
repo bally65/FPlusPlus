@@ -1,0 +1,6 @@
+x = arange(5) * 0.125
+print(sin(x)+cos(x)+tan(x)+atan(x)+asin(x)+acos(x)+sinh(x)+cosh(x))
+print(log(x+1)+log10(x+1))
+print(atan2(x,x+1))
+print(min(x,0.2)+max(0,x))
+print(norm(x))

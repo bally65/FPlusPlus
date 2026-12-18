@@ -1,0 +1,7 @@
+# H real part in the fixed laboratory Jz basis (units of inverse cm).
+e = input64(65536)
+q = input64(65536)
+mx = input64(65536)
+mz = input64(65536)
+p = input64(3)
+export(e + q*p[0] + f64(0.46686447719)*(p[1]*mx + p[2]*mz))

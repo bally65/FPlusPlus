@@ -1,0 +1,5 @@
+setup_ms=74.584
+ CPU GPU ANE workers:         256         512           0           4
+ calibration us:   2286.0000000000000      accepted           8 of           8
+tuning_ms=236.942
+PASS 21 rounds, exact CPU / GPU / corrected Core ML

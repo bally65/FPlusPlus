@@ -1,0 +1,4 @@
+# Imaginary coefficient of Hermitian Jy.
+imy = input64(65536)
+by = input64(1)
+export(f64(0.46686447719)*by[0]*imy)

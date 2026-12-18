@@ -1,0 +1,23 @@
+module vector_math
+  use iso_c_binding
+  implicit none
+  interface dot
+    module procedure dot32, dot64, dot_int
+  end interface
+contains
+!$fxx template dot_fixed<number T, int N>
+  pure function @name(x,y) result(s)
+    @T, intent(in) :: x(@N), y(@N)
+    @T :: s
+    integer :: j
+    s = 0
+    do j=1,@N
+      s = s + x(j)*y(j)
+    end do
+  end function @name
+!$fxx end
+!$fxx instantiate dot_fixed<f32, 128> as dot32
+!$fxx instantiate dot_fixed<f64, 128> as dot64
+!$fxx instantiate dot_fixed<i32, 128> as dot_int
+!$fxx instantiate dot_fixed<f32, 64> as dot32x64
+end module

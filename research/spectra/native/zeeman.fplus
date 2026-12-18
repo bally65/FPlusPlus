@@ -1,0 +1,6 @@
+# Isolated-atom linear Zeeman shifts, wavenumber units.
+level = input64(4096)
+lande = input64(4096)
+m = input64(4096)
+b = input64(1)
+export(level+f64(0.46686447719)*m*lande*b[0])

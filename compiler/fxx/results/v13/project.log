@@ -1,0 +1,17 @@
+F++ 1.3.0 (fgpu numerical language)
+CPU compiler: /opt/homebrew/bin/gfortran
+CPU compile and run: PASS
+LLVM tools: found
+Metal tools: found (device not tested)
+Core ML export modules: found in <local-path> (device not tested)
+
+F++ · 用八筆範例資料擬合直線
+PASS test_fit.fplus
+1 passed, 0 failed
+Slope    2.0000000000000004
+Intercept   0.99999999999999822
+RMSE   0.10000000000000042
+Estimate    10.000000000000000
+
+預期結果為斜率 2、截距 1、RMSE 0.1、估計值 10。
+打開 main.fplus 可查看程式，或另開 FPlusPlus-REPL.command 輸入算式。

@@ -1,0 +1,11 @@
+ bitwise PASS           1     2097152
+ scheduled CPU GPU CoreML          16         976          32
+ ANE preferred T
+ corrected words       32768 certified words           0
+ bitwise PASS           1     1048576
+ CPU GPU ANE workers:         192         832           0           4
+ calibration us:   2520.0000000000000      accepted          15 of          15
+ batch records                    3 plans           1
+PASS batch vs verified outputs
+PASS invalid size
+PASS unsupported expression

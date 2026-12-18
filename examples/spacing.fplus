@@ -1,0 +1,13 @@
+# First three positive zero ordinates of the Riemann zeta function.
+# Ratios are invariant under constant shifts and positive rescaling.
+def gap_ratio(a, b, c):
+    left = b - a
+    right = c - b
+    return min(left, right) / max(left, right)
+
+a = f64(14.13472514173469)
+b = f64(21.02203963877155)
+c = f64(25.01085758014569)
+r = gap_ratio(a, b, c)
+assert abs(r - gap_ratio(2*a+7, 2*b+7, 2*c+7)) < 1e-12
+print("Spacing ratio", r)

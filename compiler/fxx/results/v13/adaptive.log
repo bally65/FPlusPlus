@@ -1,0 +1,101 @@
+F++ 1.3.0 (fgpu numerical language)
+F++ 1.3 demo: <local-path>
+Adaptive FP32 1024 x 1024 x 1024; CPU tile 16 / Core ML block 32
+Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]
+Running MIL default pipeline:   0%|          | 0/95 [00:00<?, ? passes/s]Running MIL default pipeline: 100%|██████████| 95/95 [00:00<00:00, 4946.05 passes/s]
+Running MIL backend_mlprogram pipeline:   0%|          | 0/12 [00:00<?, ? passes/s]Running MIL backend_mlprogram pipeline: 100%|██████████| 12/12 [00:00<00:00, 17962.76 passes/s]
+operation: ios18.cast preferred: MLNeuralEngineComputeDevice
+operation: ios18.transpose preferred: MLNeuralEngineComputeDevice
+operation: ios18.conv preferred: MLNeuralEngineComputeDevice
+operation: ios18.transpose preferred: MLNeuralEngineComputeDevice
+operation: ios18.cast preferred: MLNeuralEngineComputeDevice
+<local-path>
+f2air：轉出 1 個 GPU 核心：k_f32
+fgpu：<local-path> → <local-path>
+ CPU GPU ANE workers:         192         832           0           4
+ calibration us:   2402.0000000000000      accepted          15 of          15
+ scheduled CPU GPU CoreML         192         832           0
+ ANE preferred T
+ corrected words           0 certified words           0
+ bitwise PASS           3     1048576
+ scheduled CPU GPU CoreML          16         976          32
+ ANE preferred T
+ corrected words       32765 certified words           0
+ bitwise PASS           1     1048576
+Adaptive FP32 512 x 512 x 512; CPU tile 16 / Core ML block 128
+Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]
+Running MIL default pipeline:   0%|          | 0/95 [00:00<?, ? passes/s]Running MIL default pipeline: 100%|██████████| 95/95 [00:00<00:00, 5628.59 passes/s]
+Running MIL backend_mlprogram pipeline:   0%|          | 0/12 [00:00<?, ? passes/s]Running MIL backend_mlprogram pipeline: 100%|██████████| 12/12 [00:00<00:00, 17728.65 passes/s]
+operation: ios18.cast preferred: MLCPUComputeDevice
+operation: ios18.transpose preferred: MLCPUComputeDevice
+operation: ios18.conv preferred: MLCPUComputeDevice
+operation: ios18.transpose preferred: MLCPUComputeDevice
+operation: ios18.cast preferred: MLCPUComputeDevice
+<local-path>
+f2air：轉出 1 個 GPU 核心：k_f32
+fgpu：<local-path> → <local-path>
+ CPU GPU ANE workers:         192         320           0           4
+ calibration us:   710.00000000000000      accepted           8 of           8
+ scheduled CPU GPU CoreML         192         320           0
+ ANE preferred F
+ corrected words           0 certified words           0
+ bitwise PASS           3      262144
+ scheduled CPU GPU CoreML          16         368         128
+ ANE preferred F
+ corrected words       65536 certified words           0
+ bitwise PASS           1      262144
+Adaptive FP32 768 x 512 x 1024; CPU tile 16 / Core ML block 128
+Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]
+Running MIL default pipeline:   0%|          | 0/95 [00:00<?, ? passes/s]Running MIL default pipeline: 100%|██████████| 95/95 [00:00<00:00, 5324.43 passes/s]
+Running MIL backend_mlprogram pipeline:   0%|          | 0/12 [00:00<?, ? passes/s]Running MIL backend_mlprogram pipeline: 100%|██████████| 12/12 [00:00<00:00, 17421.82 passes/s]
+operation: ios18.cast preferred: MLCPUComputeDevice
+operation: ios18.transpose preferred: MLCPUComputeDevice
+operation: ios18.conv preferred: MLCPUComputeDevice
+operation: ios18.transpose preferred: MLCPUComputeDevice
+operation: ios18.cast preferred: MLCPUComputeDevice
+<local-path>
+f2air：轉出 1 個 GPU 核心：k_f32
+fgpu：<local-path> → <local-path>
+ CPU GPU ANE workers:         128         640           0           4
+ calibration us:   1060.0000000000000      accepted           8 of           8
+ scheduled CPU GPU CoreML         128         640           0
+ ANE preferred F
+ corrected words           0 certified words           0
+ bitwise PASS           3      786432
+ scheduled CPU GPU CoreML          16         624         128
+ ANE preferred F
+ corrected words      131071 certified words           0
+ bitwise PASS           1      786432
+Adaptive FP32 1024 x 512 x 2048; CPU tile 16 / Core ML block 768
+Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]Running MIL frontend_milinternal pipeline: 0 passes [00:00, ? passes/s]
+Running MIL default pipeline:   0%|          | 0/95 [00:00<?, ? passes/s]Running MIL default pipeline: 100%|██████████| 95/95 [00:00<00:00, 5003.12 passes/s]
+Running MIL backend_mlprogram pipeline:   0%|          | 0/12 [00:00<?, ? passes/s]Running MIL backend_mlprogram pipeline: 100%|██████████| 12/12 [00:00<00:00, 16975.26 passes/s]
+operation: ios18.cast preferred: MLNeuralEngineComputeDevice
+operation: ios18.transpose preferred: MLNeuralEngineComputeDevice
+operation: ios18.conv preferred: MLNeuralEngineComputeDevice
+operation: ios18.transpose preferred: MLNeuralEngineComputeDevice
+operation: ios18.cast preferred: MLNeuralEngineComputeDevice
+<local-path>
+f2air：轉出 1 個 GPU 核心：k_f32
+fgpu：<local-path> → <local-path>
+ CPU GPU ANE workers:           0         256         768           0
+ calibration us:   1958.0000000000000      accepted          15 of          15
+ scheduled CPU GPU CoreML           0         256         768
+ ANE preferred T
+ corrected words           0 certified words     1572864
+ bitwise PASS           3     2097152
+ scheduled CPU GPU CoreML          16         240         768
+ ANE preferred T
+ corrected words           0 certified words     1572864
+ bitwise PASS           1     2097152
+ scheduled CPU GPU CoreML          16         976          32
+ ANE preferred T
+ corrected words       32768 certified words           0
+ bitwise PASS           1     1048576
+ CPU GPU ANE workers:         192         832           0           4
+ calibration us:   2600.0000000000000      accepted          15 of          15
+ batch records                    3 plans           1
+PASS batch vs verified outputs
+PASS invalid size
+PASS unsupported expression
+Verified. Artifacts: <local-path>

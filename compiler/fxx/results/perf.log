@@ -1,0 +1,5 @@
+GNU Fortran (Homebrew GCC 16.2.0) 16.2.0
+g++-16 (Homebrew GCC 16.2.0) 16.2.0
+Normalized assembly identical
+FP32 PASS 4096 elements. Median us: hand 90.8000 F++ 90.9000 C++ 90.6625
+FP64 PASS 4096 elements. Median us: hand 184.4625 F++ 183.8250 C++ 183.9875

@@ -1,0 +1,26 @@
+! A type template plus Fortran's own operator overloading.
+module vectors
+  use iso_c_binding
+  implicit none
+!$fxx template vector<number T, int N>
+  type :: @name
+    @T :: data(@N)
+  end type @name
+!$fxx end
+!$fxx instantiate vector<f32,3> as vec3
+!$fxx instantiate vector<i64,4> as ivec4
+
+  interface operator(+)
+    module procedure plus_vec3, plus_ivec4
+  end interface
+contains
+!$fxx template add<type V>
+  pure function @name(x,y) result(z)
+    @V, intent(in) :: x,y
+    @V :: z
+    z%data=x%data+y%data
+  end function @name
+!$fxx end
+!$fxx instantiate add<vec3> as plus_vec3
+!$fxx instantiate add<ivec4> as plus_ivec4
+end module

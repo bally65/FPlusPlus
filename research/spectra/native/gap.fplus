@@ -1,0 +1,4 @@
+# Consecutive spacing ratio on sorted levels in one symmetry sector.
+left = input64(4096)
+right = input64(4096)
+export(min(left,right)/max(max(left,right),f64(1.0e-30)))

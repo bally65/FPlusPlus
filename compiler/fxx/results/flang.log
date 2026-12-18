@@ -1,0 +1,79 @@
+error: Could not parse probe.f90
+probe.f90:3:4: error: expected declaration construct
+    template identity_t(T)
+     ^
+probe.f90:2:3: in the context: specification part
+    implicit none
+    ^
+probe.f90:1:1: in the context: module
+  module sample
+  ^
+probe.f90:4:11: error: expected 'PRIVATE'
+      type, deferred :: T
+            ^
+probe.f90:4:5: in the context: TYPE statement
+      type, deferred :: T
+      ^
+probe.f90:2:3: in the context: specification part
+    implicit none
+    ^
+probe.f90:4:11: error: expected 'PUBLIC'
+      type, deferred :: T
+            ^
+probe.f90:4:5: in the context: TYPE statement
+      type, deferred :: T
+      ^
+probe.f90:2:3: in the context: specification part
+    implicit none
+    ^
+probe.f90:4:11: error: expected 'EXTENDS'
+      type, deferred :: T
+            ^
+probe.f90:4:5: in the context: TYPE statement
+      type, deferred :: T
+      ^
+probe.f90:2:3: in the context: specification part
+    implicit none
+    ^
+probe.f90:4:11: error: expected 'BIND ( C )'
+      type, deferred :: T
+            ^
+probe.f90:4:5: in the context: TYPE statement
+      type, deferred :: T
+      ^
+probe.f90:2:3: in the context: specification part
+    implicit none
+    ^
+probe.f90:4:11: error: expected 'ABSTRACT'
+      type, deferred :: T
+            ^
+probe.f90:4:5: in the context: TYPE statement
+      type, deferred :: T
+      ^
+probe.f90:2:3: in the context: specification part
+    implicit none
+    ^
+probe.f90:11:7: error: expected end of statement
+    end template
+        ^
+probe.f90:11:3: in the context: END MODULE statement
+    end template
+    ^
+probe.f90:1:1: in the context: module
+  module sample
+  ^
+probe.f90:12:15: error: expected '('
+    instantiate identity_t(real), only: id => identity
+                ^
+probe.f90:12:3: in the context: statement function definition
+    instantiate identity_t(real), only: id => identity
+    ^
+probe.f90:13:5: error: expected end of statement
+  end module
+      ^
+probe.f90:13:1: in the context: END PROGRAM statement
+  end module
+  ^
+probe.f90:12:3: in the context: main program
+    instantiate identity_t(real), only: id => identity
+    ^

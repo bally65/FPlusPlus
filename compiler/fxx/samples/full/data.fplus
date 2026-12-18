@@ -1,0 +1,5 @@
+from stats import center
+x = csv64(1, 3, 2)
+assert dim(x, 1) == 2
+print("Average", mean(x))
+save_csv(2, center(x))

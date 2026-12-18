@@ -1,0 +1,13 @@
+module sample
+  implicit none
+  template identity_t(T)
+    type, deferred :: T
+  contains
+    function identity(x) result(y)
+      type(T), intent(in) :: x
+      type(T) :: y
+      y = x
+    end function
+  end template
+  instantiate identity_t(real), only: id => identity
+end module

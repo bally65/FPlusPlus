@@ -1,0 +1,142 @@
+#!/bin/zsh
+# Build orchestration only. The language front end and Metal host are Fortran.
+set -eu
+here=${0:A:h}
+fc=${FC:-gfortran}
+mode=${1:-help}
+if [[ $mode == *.fplus ]]; then set -- run "$@"; mode=run; fi
+case $mode in
+  repl)
+    (( $# == 1 )) || exit 2
+    cache="${FPLUS_BUILD_DIR:-$here/build/v1}"
+    mkdir -p "$cache"
+    tmp=$(mktemp -d "$cache/session.XXXXXXXX")
+    trap 'rm -rf -- "$tmp"' EXIT
+    export FPLUS_CELL="$tmp/interactive.fplus" FPLUS_DRIVER="${0:A}" FPLUS_MODULE_DIR="$PWD"
+    if [[ -t 0 ]];then export FPLUS_PROMPT=1;fi
+    "$fc" -std=f2018 -O2 "$here/src/repl.f90" -o "$tmp/repl"
+    "$tmp/repl"
+    exit 0;;
+  --version|version) echo "F++ 1.3.0 (Fortran numerical language)"; exit 0;;
+  help|--help|-h)
+    print 'fpp repl     interactive CPU session'
+    print 'fpp run|build|check|emit|llvm|kernel|ir|object|adaptive|hybrid SOURCE [--cpu|--gpu|--auto] [-o PATH]'
+    print '  object SOURCE [-o kernel.o] [--direct]   optimized LLVM object'
+    print '  run or build SOURCE --llvm               CPU via Flang, opt, llc'
+    print '  adaptive SOURCE --weights W.bin -o NEW_DIR    tuned FP32 matrix multiply'
+    print '  hybrid SOURCE --weights W.bin -o NEW_DIR'
+    print '  emit: Fortran source     llvm: full program via Flang'
+    print '  kernel: C ABI Fortran    ir: fused pointwise LLVM IR'
+    print '  build: native binary     run: compile then execute [-- arg1 arg2 ...]'
+    exit 0;;
+  run|build|emit|llvm|kernel|check|ir|object|adaptive|hybrid) ;;
+  *) print -u2 "invalid command $mode"; exit 2;;
+esac
+(( $# >= 2 )) || { print -u2 'source file required'; exit 2; }
+src=${2:A}; shift 2
+[[ -f "$src" ]] || { print -u2 "missing file $src"; exit 2; }
+dest=''
+program_args=()
+export FPLUS_STDLIB="$here/stdlib"
+backend=auto
+jit=0; direct=0; weights=''
+source "$here/src/optimize.sh"
+while (( $# )); do
+  case $1 in
+    --) [[ $mode == run ]] || exit 2;shift;program_args=("$@");break;;
+    --cpu|--gpu|--auto) backend=${1#--};;
+    --llvm) jit=1;;
+    --direct) direct=1;;
+    --weights) (( $# >= 2 )) || exit 2; weights=${2:A}; shift;;
+    -o) (( $# >= 2 )) || exit 2; dest=${2:a};shift;;
+    *) print -u2 "unknown option $1";exit 2;;
+  esac
+  shift
+done
+if (( jit )); then
+  [[ ( $mode == build || $mode == run ) && $backend != gpu ]] || exit 2
+  backend=cpu
+fi
+if (( direct )) && [[ $mode != object ]];then exit 2;fi
+if [[ $mode == hybrid || $mode == adaptive ]];then
+  [[ -n $weights && -f $weights && -n $dest && ! -e $dest && ! -L $dest ]] || { print -u2 'expected weights and a new output directory';exit 2; }
+elif [[ -n $weights ]];then exit 2;fi
+if [[ $mode == object && -z $dest ]]; then dest=${src:r}.o; fi
+if [[ $mode == build && -z $dest ]]; then dest=${src:r}; fi
+if [[ -n $dest && ( $dest == $src || -d $dest || -L $dest ) ]]; then print -u2 'unsafe output path';exit 2; fi
+if [[ -n $dest && ( $mode == run || $mode == check ) ]]; then print -u2 'unexpected -o';exit 2; fi
+cache="${FPLUS_BUILD_DIR:-$here/build/v1}"
+mkdir -p "$cache"
+tmp=$(mktemp -d "$cache/job.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+exe="$cache/fplus"
+sources=("$here"/src/{tree,parser,lower,llvm,main}.f90)
+for file in "$sources[@]" "$here"/src/*.inc(N); do
+  if [[ ! -x $exe || $file -nt $exe ]]; then
+    "$fc" -O2 -std=f2018 -J "$tmp" "$sources[@]" -o "$tmp/front"
+    mv "$tmp/front" "$exe"
+    break
+  fi
+done
+case $mode in
+  hybrid|adaptive) "$here/src/tri/build.sh" "$exe" "$src" "$weights" "$dest" "$tmp" "$mode"; exit 0;;
+  object) backend=object; if (( direct ));then backend=ir;fi;;
+  kernel|ir) backend=$mode;;
+  emit|llvm|check) backend=cpu;;
+esac
+host="$tmp/main.f90"
+device="$tmp/kernels.f90"
+"$exe" "$src" "$backend" "$host" "$device"
+case $mode in
+  check) "$fc" -fsyntax-only -J "$tmp" "$host";print 'OK';exit 0;;
+  llvm|object)
+    if ((direct)) || [[ -f "$device.direct" ]];then cp "$host" "$tmp/raw.ll";else llvm_lower "$host" "$tmp/raw.ll";fi
+    llvm_optimize "$tmp/raw.ll" "$tmp/full.ll"
+    host="$tmp/full.ll"
+    if [[ $mode == object ]];then
+      llvm_object "$host" "$tmp/out.o"
+      host="$tmp/out.o"
+    fi;;
+esac
+if [[ $mode != build && $mode != run ]]; then
+  if [[ -n $dest ]]; then cp "$host" "$dest";else cat "$host";fi
+  exit 0
+fi
+flags=(-O3 -fno-fast-math -ffp-contract=off -J "$tmp")
+if [[ -s "$device" ]]; then
+  export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-27.2}
+  if [[ -z ${METAL_BIN:-} ]] && ! xcrun metal --version >/dev/null 2>&1; then
+    bins=(/var/run/com.apple.security.cryptexd/mnt/*Metal*/Metal.xctoolchain/usr/bin(N))
+    if (( ${#bins}==1 )); then
+      export METAL_BIN=$bins[1] SDKROOT=$(xcrun --sdk macosx --show-sdk-path)
+    fi
+  fi
+  if "$here/../fgpu" "$device" >&2; then
+    flags+=("$here/../objc_rt.f90" "$here/src/metal.f90" -framework Metal -framework Foundation)
+    mv "$tmp/kernels.metallib" "$tmp/app.metallib"
+  elif [[ $backend == auto ]]; then
+    print -u2 'F++ Metal compilation unavailable, using CPU'
+    "$exe" "$src" cpu "$host" "$device"
+  else
+    exit 1
+  fi
+elif [[ $backend == auto ]]; then
+  "$exe" "$src" cpu "$host" "$device"
+fi
+if (( jit ));then
+  llvm_lower "$host" "$tmp/raw.ll"
+  llvm_optimize "$tmp/raw.ll" "$tmp/full.ll"
+  llvm_object "$tmp/full.ll" "$tmp/full.o"
+  flang "$tmp/full.o" -o "$tmp/app"
+else
+  "$fc" "$flags[@]" "$host" -o "$tmp/app"
+fi
+if [[ $mode == run ]]; then
+  "$tmp/app" "${program_args[@]}"
+else
+  if [[ -f "$tmp/app.metallib" ]]; then
+    [[ ! -L "$dest.metallib" && ! -d "$dest.metallib" ]] || exit 2
+    mv "$tmp/app.metallib" "$dest.metallib"
+  fi
+  mv "$tmp/app" "$dest"
+fi

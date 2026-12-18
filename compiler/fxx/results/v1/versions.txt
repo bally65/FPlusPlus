@@ -1,0 +1,10 @@
+Apple M5
+34359738368 bytes
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+GNU Fortran (Homebrew GCC 16.2.0) 16.2.0
+Homebrew flang version 23.1.7
+Apple clang version 21.0.0 (clang-2100.5.3.3)
+g++-16 (Homebrew GCC 16.2.0) 16.2.0
+Homebrew LLVM version 23.1.7

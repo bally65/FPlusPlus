@@ -1,0 +1,3 @@
+x = input(1024,512)
+w = input(512,2048)
+export(x @ w)

@@ -1,0 +1,40 @@
+ scheduled CPU GPU CoreML         256         768           0
+ ANE preferred T
+ corrected words           0 certified words           0
+ bitwise PASS           3     1048576
+ scheduled CPU GPU CoreML          16         976          32
+ ANE preferred T
+ corrected words       32765 certified words           0
+ bitwise PASS           1     1048576
+ scheduled CPU GPU CoreML         256         256           0
+ ANE preferred F
+ corrected words           0 certified words           0
+ bitwise PASS           3      262144
+ scheduled CPU GPU CoreML          16         368         128
+ ANE preferred F
+ corrected words       65536 certified words           0
+ bitwise PASS           1      262144
+ scheduled CPU GPU CoreML          32         736           0
+ ANE preferred F
+ corrected words           0 certified words           0
+ bitwise PASS           3      786432
+ scheduled CPU GPU CoreML          16         624         128
+ ANE preferred F
+ corrected words      131071 certified words           0
+ bitwise PASS           1      786432
+ scheduled CPU GPU CoreML          64         192         768
+ ANE preferred T
+ corrected words           0 certified words     1572864
+ bitwise PASS           3     2097152
+ scheduled CPU GPU CoreML          16         240         768
+ ANE preferred T
+ corrected words           0 certified words     1572864
+ bitwise PASS           1     2097152
+ scheduled CPU GPU CoreML          16         976          32
+ ANE preferred T
+ corrected words       32768 certified words           0
+ bitwise PASS           1     1048576
+ batch records                    3 plans           1
+PASS batch vs verified outputs
+PASS invalid size
+PASS unsupported expression

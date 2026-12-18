@@ -1,0 +1,6 @@
+file,url,sha256
+data/Ce_g.tsv,https://physics.nist.gov/cgi-bin/ASD/energy1.pl?de=0&spectrum=Ce+I&units=0&format=3&output=0&page_size=15&multiplet_ordered=0&conf_out=on&term_out=on&level_out=on&j_out=on&unc_out=1&biblio=on&lande_out=on&g_out=on,e93363050703187b5321d4213b779ecdadc9ab245bf9dc99cc8d2d5c39cdedcc
+data/Th_g.tsv,https://physics.nist.gov/cgi-bin/ASD/energy1.pl?de=0&spectrum=Th+I&units=0&format=3&output=0&page_size=15&multiplet_ordered=0&conf_out=on&term_out=on&level_out=on&j_out=on&unc_out=1&biblio=on&lande_out=on&g_out=on,7f04895e068788c22d7f270fa3cf779162c7fd3d337d57e541a9af6dcc158b3f
+data/zeros3.txt,https://www-users.cse.umn.edu/~odlyzko/zeta_tables/zeros3,75a1f1a978d5e3eddd16518f661d41a95a40b33782389ba02ec4ed0ce0764807
+data/zeros4.txt,https://www-users.cse.umn.edu/~odlyzko/zeta_tables/zeros4,10d9f7dab2bbfff6b8befbe6f765969b0b3f38f6110ed1df423931addd52da8f
+data/zeros5.txt,https://www-users.cse.umn.edu/~odlyzko/zeta_tables/zeros5,250ac4ba722c6face4d07c05777376fc2b9bc021b05232e8f53c91b1eb2b7e0d

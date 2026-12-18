@@ -1,0 +1,3 @@
+x = input(1024, 1024)
+w = input(1024, 1024)
+export(x @ w)

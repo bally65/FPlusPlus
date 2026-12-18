@@ -1,0 +1,4 @@
+PASS disabled, cold, warm, byte-identical output
+PASS same-size corruption, truncation and repair
+PASS OpenMP option key isolation
+PASS missing directory, stale manifest and no temporary remnants

@@ -1,0 +1,3 @@
+ PASS generic dot (i32/f32/f64) and explicit width 64
+ PASS derived types and overloaded vector addition
+PASS case, literals, comments, pass-through, 18 invalid inputs

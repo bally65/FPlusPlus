@@ -1,0 +1,15 @@
+# Numeric summaries. Standard deviation uses population normalization.
+def center(x):
+    return x - mean(x)
+
+def zscore(x):
+    return (x - mean(x)) / max(stddev(x), 1e-20)
+
+def mse(prediction, target):
+    return mean((prediction - target) ** 2)
+
+def mae(prediction, target):
+    return mean(abs(prediction - target))
+
+def rmse(prediction, target):
+    return sqrt(mean((prediction - target) ** 2))
