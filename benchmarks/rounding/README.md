@@ -4,7 +4,7 @@
 
 **Question.** Can an F++ program recover the nearest binary32 result on the inputs where Rattle's ordinary implementation needs a correction?
 
-The [Rattle example](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/rounding) describes proofs for 17 functions and three bounded trigonometric functions. Its [implementation](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/rounding/src/lib.rt) contains 31 corrected function-input pairs across nine functions. We read only those numerical pairs from the pinned file and confirmed all 31 target bit patterns using MPFR. Rattle source and executables are not included. Rattle was not built or timed. Its public correction constants serve as a cross-check on this fixed input set.
+The [Rattle example](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/rounding) describes proofs for 17 functions and three bounded trigonometric functions. Its [implementation](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/rounding/src/lib.rt) contains 31 corrected function-input pairs across nine functions. We read only those numerical pairs from the pinned file and confirmed all 31 target bit patterns using MPFR. Rattle source and executables are not included. The rounding program was not built or timed. The [separate integer study](../matrix_i32/README.md) runs both languages on one CPU. Its public correction constants serve as a cross-check on this fixed input set.
 
 ## What ran
 

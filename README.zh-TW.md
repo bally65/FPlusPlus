@@ -44,6 +44,8 @@ print(energy([3, 4]))
 - **NVIDIA Tesla T4**　[Colab 實測](docs/cloud.zh-TW.md)以 1,000 筆合成影像跑十輪，778 萬個 FP32 值逐位元比對零差異。另一組 30 次配對中，共用 CUDA 環境相對十次分開呼叫的中位加速為 9.12×。[在專用 GPU 執行階段重跑](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb)，完成或失敗時會釋放執行階段。
 - **發行驗證**　[GitHub 簽署聲明](https://github.com/bally65/FPlusPlus/actions/runs/50449564463)涵蓋十個下載檔的核對與來源 SPDX 清單。[48 項中有 47 項](docs/FPlusPlus_General_Language_Review.md)在所列範圍達標，獨立審查和外部採用仍待證明。
 
+**同機整數矩陣**　[Rattle 與 F++ 對照](docs/rattle.zh-TW.md)測了 200 個程序。Rattle 在八個受檢迴圈條件都比較快，F++ 配對耗時為 2.91～23.43 倍。另列 FP64 打包運算的時間與記憶體。
+
 **數值精度**　[與 Rattle 的比較](docs/rattle.zh-TW.md)涵蓋自舉、形式證明與 31 個捨入難例。選用的 F++／Fortran 高精度範例對照 MPFR，兩條後端各有 658,463 組完全一致。這是有限測試。
 
 **[驗收表](docs/acceptance.tsv) · [逐項報告](docs/FPlusPlus_General_Language_Review.md) · [光譜研究](research/spectra/README.zh-TW.md)**　下載後可離線開啟 [48 項互動清單](docs/checklist.html)、[M5 比較圖](docs/measurements.html)及[三裝置時間軸](benchmarks/results/ai/heterogeneous/wide/trace/index.html)。

@@ -44,6 +44,8 @@ The [Qwen3 BF16 path](benchmarks/results/ai/qwen12/summary.csv) shares MLX and m
 - **NVIDIA Tesla T4** matched [7,780,000 FP32 values bit for bit](docs/cloud.md) over ten trials on 1,000 synthetic inputs. A separate 30-pair test measured 9.12× median speedup from retaining the primary context across ten calls. [Run in a dedicated Colab GPU runtime](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb). The notebook releases the runtime on success or failure.
 - **Release checks** include [GitHub attestations](https://github.com/bally65/FPlusPlus/actions/runs/50449564463) for verification of ten downloads and the source SPDX inventory. [47 of 48 criteria](docs/acceptance.tsv) meet their tested scope. Independent review and external adoption remain open.
 
+**Same-host integer matrices** · [Rattle and F++](benchmarks/matrix_i32/README.md) completed 200 processes. Rattle was faster in all eight matched checked-loop cases. F++ took 2.91–23.43× as long. A different FP64 packing path is reported separately.
+
 **Numerical accuracy** · [The Rattle rounding experiment](benchmarks/rounding/README.md) checks 31 hard cases and additional inputs against MPFR. The optional F++/Fortran example matched 658,463 function-input pairs per backend. This is a finite test.
 
 **[Register](docs/acceptance.tsv) · [Detailed review in Chinese](docs/FPlusPlus_General_Language_Review.md) · [Spectral research](research/spectra/README.md)**　After downloading, open the [interactive checklist](docs/checklist.html), [M5 explorer](docs/measurements.html) and [device timeline](benchmarks/results/ai/heterogeneous/wide/trace/index.html) locally.

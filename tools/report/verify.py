@@ -640,4 +640,6 @@ if __name__=="__main__":
         derived(Path(directory))
     sp.run([sys.executable,"-B",ROOT/"ci/verify_cloud.py"],check=True)
     sp.run([sys.executable,"-B",ROOT/"benchmarks/rounding/verify.py"],check=True)
+    sp.run([sys.executable,"-B",ROOT/"benchmarks/matrix_i32/report.py"],check=True,stdout=sp.DEVNULL)
+    print("PASS 200 shared-host matrix measurements and all paired columns")
     print("PASS offline evidence checks")
