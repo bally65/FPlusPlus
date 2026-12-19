@@ -1,0 +1,13 @@
+# Each input row gives n, start, end and stride as signed 64-bit integers.
+parts=read_text(text_arg(1)).split()
+assert len(parts)%4==0
+for i: i64 in range(0,len(parts),4):
+    n=i64(parts[i])
+    a=i64(parts[i+1])
+    b=i64(parts[i+2])
+    step=i64(parts[i+3])
+    v=arange(n)
+    pick=v[a:b:step]
+    print(len(pick))
+    for j: i64 in range(len(pick)):
+        print(i64(pick[j]))

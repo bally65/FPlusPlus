@@ -51,7 +51,11 @@
       call put("write(*,'(a)'"//tail//") "//fstring(s))
     case('display')
       if(is_dynamic(a))then
-        s=name(a)//'%dims('//str(axes(a))//')'
+        if(axes(a)==0)then
+          s='1'
+        else
+          s='max(1,'//name(a)//'%dims('//str(axes(a))//'))'
+        end if
         call put('do i=0,size('//buffer_name(a)//')-1,'//s)
         call put('print *, '//buffer_name(a)//'(i:i+'//s//'-1)')
         call put('end do')
@@ -140,6 +144,7 @@
       if(is_dynamic(a))then
         s='1'
         if(axes(a)==2)s=name(a)//'%dims(2)'
+        if(array_preview)call put('if(size('//buffer_name(a)//')==0)call fpp_error("empty CSV output",'//location(i)//')')
         call put('call write_table('//filepath(i)//',real('//buffer_name(a)//',8),'//s//')')
         return
       end if

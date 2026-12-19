@@ -3,6 +3,7 @@ module lower
   implicit none
   integer::unit,gu,ng,leaves(16),nl,ops,current_first=1,unit_offset=0
   logical::eligible,split_trig
+  logical::gnu_signed_lowering=.false.
   logical,allocatable :: read_only(:)
   integer,allocatable::fixed_text(:),destination(:)
   integer::map_h,map_w,period,fused_maps=0
@@ -658,6 +659,10 @@ contains
       end do
     case('index')
       call put(z//'='//ref(a))
+      if(array_preview)then
+        call put('if('//z//'/=aint('//z//'))error stop "fractional index"')
+        call put('if('//z//'<0)'//z//'='//z//'+'//str(int(v(i)%x)))
+      end if
       call put('if(ibits(transfer(real('//z//',8),0_8),52,11)==2047)error stop "non-finite index"')
       call put('if('//z//'<0.or.'//z//'>='//str(int(v(i)%x))//'.or.'//z//'/=aint('//z//'))error stop "index out of bounds"')
     case('at')
@@ -834,6 +839,7 @@ contains
     end if
     if(uses_tensor)then
       call put('integer,parameter :: fpp_tensor_max='//str(limit))
+      call put('logical,parameter :: array_preview='//merge('.true. ','.false.',array_preview))
       call runtime_part('tensor_decl.inc')
     end if
     call record_declarations()

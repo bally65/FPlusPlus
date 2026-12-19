@@ -93,5 +93,24 @@
     call put(z//'='//z//'+'//s)
     call put('end do')
     if(width/=1)call put('end block')
-    if(text_of(i)%text=='mean')call put(z//'='//z//'/'//bound)
+    if(text_of(i)%text=='mean')then
+      if(array_preview)then
+        call put('if('//bound//'==0)then')
+        call set_empty_nan(i,z)
+        call put('else')
+      end if
+      call put(z//'='//z//'/'//bound)
+      if(array_preview)call put('end if')
+    end if
+  end subroutine
+
+  subroutine set_empty_nan(i,z)
+    integer,intent(in)::i
+    character(*),intent(in)::z
+    ! Materialize the quiet NaN in the destination kind, without narrowing.
+    if(v(i)%prec==4)then
+      call put(z//'=transfer(int(z''7fc00000'',4),0.0_4)')
+    else
+      call put(z//'=transfer(int(z''7ff8000000000000'',8),0.0_8)')
+    end if
   end subroutine

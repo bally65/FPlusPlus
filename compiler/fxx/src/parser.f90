@@ -282,6 +282,22 @@ contains
           k=direct_f64()
           if(k/=0)goto 120
         end if
+        ! An empty dimension tuple is distinct from no argument. Leave
+        ! parenthesized expressions, user procedures and callable names alone.
+        if(array_preview.and.(id=='zeros'.or.id=='ones'))then
+          if(resolve(id,owner(ln))==0.and..not.callable_value(find_binding(id)))then
+            base=idx
+            if(eat('('))then
+              if(eat(')'))then
+                call need(')')
+                k=add(node(op='tensor_init',ty=tensor_type(0,4),prec=4))
+                text_of(k)%text=id
+                goto 120
+              end if
+            end if
+            idx=base
+          end if
+        end if
         if(id=='csv'.or.id=='csv64')then
           k=csv_node(id)
           goto 120
@@ -395,6 +411,11 @@ contains
         k=store_read(k,a,.false.)
       else if(is_text(k))then
         k=text_index(k)
+      else if(array_preview.and.v(k)%ty==0.and.axes(k)>0)then
+        ! Fixed real arrays may produce empty slices. A descriptor keeps
+        ! rank separate from padding and retains the element precision.
+        k=runtime_value(k,max(4,v(k)%prec))
+        k=runtime_section(k)
       else
         k=section_node(k)
       end if

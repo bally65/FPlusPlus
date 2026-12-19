@@ -93,7 +93,19 @@
         end select
         s=s//'(int('//x//',8),int('//y//',8))'
       case default
-        if(v(v(i)%b)%ty>16)then
+        ! The operation and both signed widths are known at translation.
+        ! Any sum, difference or product of two signed 64-bit operands fits
+        ! in signed 128 bits. Preserve the per-operation range check and line.
+        if(gnu_signed_lowering.and.aux(i)>=1.and.aux(i)<=3.and. &
+           v(v(i)%a)%ty>=1.and.v(v(i)%a)%ty<=8.and. &
+           v(v(i)%b)%ty>=1.and.v(v(i)%b)%ty<=8)then
+          select case(aux(i))
+          case(1);s='+'
+          case(2);s='-'
+          case(3);s='*'
+          end select
+          s='narrow_i(int('//x//',16)'//s//'int('//y//',16)'//tail
+        else if(v(v(i)%b)%ty>16)then
           s='checked_i('//str(aux(i))//',int('//x//',8),narrow_i('//y//',8,'//location(i)//')'//tail
         else
           s='checked_i('//str(aux(i))//',int('//x//',8),int('//y//',8)'//tail

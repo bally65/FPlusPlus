@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Build orchestration only. The language front end and Metal host are Fortran.
 set -eu
+unset FPP_ARRAY_PREVIEW
 here=${0:A:h}
 fc=${FC:-gfortran}
 if [[ $fc == */* ]];then fc=${fc:a};fi
@@ -10,6 +11,7 @@ if [[ -f "$here/../../.fplus.sha256" && -z ${FPLUS_BUILD_DIR:-} ]];then
   key=$(shasum -a 256 "$here/../../.fplus.sha256" |awk '{print $1}')
   export FPLUS_BUILD_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/fplusplus/$key"
 fi
+unset FPP_GNU_SIGNED_LOWERING
 source "$here/src/build_cache.sh"
 source "$here/src/tool_cache.sh"
 # Do not embed a random job directory or a private checkout name in
@@ -118,6 +120,7 @@ case $mode in
     print '  --incremental caches GNU CPU modules, --lto adds link-time optimization'
     print '  check --used-only       skip samples for unused, untyped functions'
     print '  check --diagnostics=json  return structured front-end diagnostics'
+    print '  --array-preview        experimental shapes for CPU run, build, emit and check'
     print '  --deny-unsafe          reject unsafe declarations, pointer reads and explicit --link'
     print '  --stats prints graph counts and cache use to stderr'
     print '  run, build, ir or object --sme           explicit static FP32 products with fused rounding'
@@ -172,6 +175,7 @@ while (( $# )); do
     --stats) stats=1;;
     --locked|--offline) locked=1;;
     --deny-unsafe) export FPP_DENY_UNSAFE=1;;
+    --array-preview) export FPP_ARRAY_PREVIEW=1;;
     --used-only) [[ $mode == check ]] || exit 2;used_only=1;;
     --diagnostics=json) [[ $mode == check ]] || exit 2;export FPLUS_DIAGNOSTICS=json;json_diags=1;;
     --target) (( $#>=2 )) && [[ -n $2 ]] || exit 2;cross=$2;shift;;
@@ -217,6 +221,12 @@ while (( $# )); do
   esac
   shift
 done
+if [[ -n ${FPP_ARRAY_PREVIEW:-} ]];then
+  [[ ( $mode == run || $mode == build || $mode == emit || $mode == check ) && $backend != gpu &&
+     $sme == 0 && -z $cross && -z $instrument ]] || {
+    print -ru2 'fpp: --array-preview supports CPU run, build, emit and check';exit 2; }
+  backend=cpu
+fi
 if [[ -n "$instrument" ]];then
   [[ $backend != gpu && $jit == 0 && $sme == 0 && $system_runtime == 0 && -z $cross && $lto == 0 ]] || {
     print -u2 'source observation uses a single-threaded native CPU program';exit 2; }
@@ -431,6 +441,12 @@ if [[ $instrument == profile ]];then
 fi
 if [[ $instrument == debug ]];then backend=debugger;fi
 if [[ -n "$instrument" && $incremental == 1 ]];then backend="${backend}_units";fi
+# Specialize only a direct GNU program build. Other backends retain
+# the original lowering even if their front end itself uses GNU.
+if [[ $jit == 0 && $debug == 0 && $incremental == 0 && $backend == (cpu|auto) &&
+      $mode == (build|run|emit) && ${fc:t} == (gfortran|gfortran-<->) ]];then
+  export FPP_GNU_SIGNED_LOWERING=1
+fi
 host="$tmp/main.f90"
 device="$tmp/kernels.f90"
 if ((project_cache));then

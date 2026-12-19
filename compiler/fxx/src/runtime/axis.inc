@@ -23,6 +23,24 @@ subroutine tensor_axis_fold(a,raw,keep,op,p,line,z)
   end if
   call tensor_allocate(z,dims,p,line)
   n=a%dims(axis)
+  if(array_preview.and.any(dims==0))return
+  if(array_preview.and.n==0)then
+    select case(op)
+    case('sum','norm')
+      number=0.0_8
+    case('mean','variance','stddev')
+      number=transfer(int(z'7ff8000000000000',8),number)
+    case default
+      call fpp_error("empty reduction has no extremum",line)
+      return
+    end select
+    if(allocated(z%x8))then
+      z%x8(:)=number
+    else
+      z%x4(:)=real(number,4)
+    end if
+    return
+  end if
   outer=product(a%dims(:axis-1))
   inner=product(a%dims(axis+1:))
   wide=allocated(a%x8)

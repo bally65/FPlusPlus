@@ -5,7 +5,7 @@
     call need('[');name=ident()
     if(name/='f32'.and.name/='f64')call fail('tensor element type must be f32 or f64')
     p=merge(4,8,name=='f32')
-    call need(',');call ws();q=number();r=whole(q,.false.);call need(']')
+    call need(',');call ws();q=number();r=whole(q,array_preview);call need(']')
     if(r>max_rank)call fail('rank exceeds FPP_MAX_RANK')
     ty=tensor_type(r,p)
   end function
@@ -15,6 +15,7 @@
     integer,allocatable::ids(:,:),mask(:)
     logical trailing
     r=axes(a);p=v(a)%prec
+    if(r==0)call fail('rank-zero tensor has no subscript axes')
     allocate(ids(3,r),mask(r));ids=0;mask=0;trailing=.false.;sub=0
     do j=1,r
       flags=0;first=0;last=0;step=0
