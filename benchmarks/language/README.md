@@ -50,7 +50,7 @@ This is a same-machine experiment on a 32 GiB Apple M5 running macOS 27.2.1. The
 | bias | 512 × 129 and a repeated 129-element bias, followed by ReLU | FP32 |
 | permute | Last-axis transpose of 8 × 32 × 35, then add | FP32 |
 
-[Caller and reference](compare.f90) · [C++ comparison](extra.cpp) · [Additional C++ tiles](../../compiler/fxx/bench/v1/cpp.cpp) · [Runner](run.sh) · [Summary calculation](summarize.py)
+[Caller and reference](compare.f90) · [C++ comparison](extra.cpp) · [Additional C++ tiles](../../compiler/fxx/bench/v1/cpp.cpp) · [Runner](run.sh) · [Summary calculation](summarize.fplus)
 
 Run on an Apple Silicon system with zsh, gfortran, g++-16, Xcode command-line tools, Flang, LLVM with llvm-objcopy and Python 3. Both output directories must be new. No extra Python packages are needed for these two benchmarks.
 

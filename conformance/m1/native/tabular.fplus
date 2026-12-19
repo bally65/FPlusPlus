@@ -34,6 +34,10 @@ elif test==10:
     print(len(wire.little(256,1)))
 elif test==11:
     unused2=byte_chr(999)
+elif test==12:
+    bad=format_general(f64(3),18)
+elif test==13:
+    bad=format_shortest(fp_from_bits(u32(2139095040)))
 else:
     value="中文🙂,"+q+"test"+q+cr+lf+"two"
     lines=s+"1,"+csv.csv_field(value)+","+lf+"2,,3"+cr+"3,y,4"
@@ -49,4 +53,9 @@ else:
     assert format_fixed(f64(2.5),0)=="2"
     assert format_fixed(f64(-0.0001),2)=="-0.00"
     assert format_fixed(f64(7),3)=="7.000"
+    assert format_shortest(f32(0.1))=="0.1"
+    assert format_shortest(f64(f32(0.1)))=="0.10000000149011612"
+    assert format_shortest(fp_from_bits(u64(1)))=="5e-324"
+    assert format_general(f64(0.00001),1)=="1e-05"
+    assert format_general(f64(9.5),1)=="1e+01"
     print("PASS tabular and wire formats")

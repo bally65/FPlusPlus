@@ -4,7 +4,7 @@
 
 ## Check existing records
 
-Python 3.11 or later can verify the saved observations without a network, GPU or external models. The two commands cover the older reports and the separately identified M1 experiments.
+Use Python 3.11 or later for independent reference checks, zsh and GNU Fortran for native report generators. These two commands verify the saved observations offline without a GPU or external models. They cover the older reports and the separately identified M1 experiments.
 
 ```sh
 python3 -B tools/report/verify.py

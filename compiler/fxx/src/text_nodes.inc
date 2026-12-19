@@ -39,7 +39,7 @@
     integer a,b,ty,j
     k=0;a=args(1);b=args(2)
     select case(id)
-    case('byte_chr','base64_encode','format_fixed')
+    case('byte_chr','base64_encode','format_fixed','format_shortest','format_general')
       if(.not.m1_profile)call fail(id//' requires --std=m1')
       select case(id)
       case('byte_chr')
@@ -49,8 +49,11 @@
       case('base64_encode')
         if(n/=1.or.v(a)%ty/=bytes_kind)call fail('base64_encode expects bytes')
         k=add(node(op=id,a=a,ty=text_kind,prec=8))
-      case('format_fixed')
-        if(n/=2.or.v(a)%ty/=0.or.v(a)%d(1)/=0)call fail('format_fixed expects a real scalar and digit count')
+      case('format_shortest')
+        if(n/=1.or.v(a)%ty/=0.or.v(a)%d(1)/=0.or.v(a)%prec==0)call fail('format_shortest expects one real scalar')
+        k=add(node(op=id,a=a,ty=text_kind,prec=8))
+      case('format_fixed','format_general')
+        if(n/=2.or.v(a)%ty/=0.or.v(a)%d(1)/=0)call fail(id//' expects a real scalar and digit count')
         call require_index(b)
         k=add(node(op=id,a=a,b=b,ty=text_kind,prec=8))
       end select

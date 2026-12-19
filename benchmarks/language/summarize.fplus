@@ -1,0 +1,140 @@
+# Pair each trial with the same trial in the fastest eligible reference.
+import reporting as report
+import delimited as csv
+
+def sorted_names(s: str) -> list[str]:
+    a=split(s)
+    for i: i64 in range(1,len(a)):
+        item=a[i]
+        j=i
+        while j>0 and a[j-1]>item:
+            a[j]=a[j-1]
+            j=j-1
+        a[j]=item
+    return a
+
+def interval(data: list[f64]) -> str:
+    assert len(data)==10
+    a=report.order(data)
+    return format_shortest(report.middle(a))+","+format_shortest(a[1])+","+format_shortest(a[-2])
+
+def compare(folder: str, filename: str, references: str, cases: dict[str,str], med: dict[str,f64], times: dict[str,f64]) -> i64:
+    fp=split("F++GNU F++LLVM")
+    header="case,fastest_reference,reference_us,accelerate_us"
+    if filename=="comparison.csv":
+        header="case,fastest_cpp,cpp_us,accelerate_us"
+    for label in fp:
+        header=header+","+label+"_us,"+label+"_relative,"+label+"_lo,"+label+"_hi"
+    lines=list[str]()
+    lines.append(header)
+    ratios=dict[str,f64]()
+    for case in cases:
+        best=""
+        for name in sorted_names(cases[case]):
+            for stem in split(references):
+                if name.startswith(stem):
+                    if best=="" or med[case+"/"+name]<med[case+"/"+best]:
+                        best=name
+        assert best!=""
+        ref=case+"/"+best
+        row=case+","+best+","+format_shortest(med[ref])+","
+        if has(med,case+"/Accelerate"):
+            row=row+format_shortest(med[case+"/Accelerate"])
+        for imp in fp:
+            key=case+"/"+imp
+            trials=list[f64]()
+            for j: i64 in range(1,11):
+                suffix="/"+str(j)
+                ratio=times[ref+suffix]/times[key+suffix]
+                trials.append(ratio)
+                ratios[key+suffix]=ratio
+            row=row+","+format_shortest(med[key])+","+interval(trials)
+        lines.append(row)
+        cells=split(row,",")
+        msg=report.pad(case,12)+" "+report.pad(best,11)
+        print(msg+"  GNU "+format_fixed(f64(cells[5]),3)+"x     LLVM "+format_fixed(f64(cells[9]),3)+"x")
+    summary="geomean,,,"
+    for backend in fp:
+        paired=list[f64]()
+        for trial: i64 in range(1,11):
+            block=list[f64]()
+            for example in cases:
+                block.append(ratios[example+"/"+backend+"/"+str(trial)])
+            paired.append(report.geometric(block))
+        summary=summary+",,"+interval(paired)
+    lines.append(summary)
+    fields=split(summary,",")
+    print("paired geometric mean       GNU "+format_fixed(f64(fields[5]),3)+"x     LLVM "+format_fixed(f64(fields[9]),3)+"x")
+    write_text(folder+"/"+filename,join(lines,chr(10))+chr(10))
+    return len(cases)
+
+root=text_arg(1)
+data=csv.read_csv(root+"/raw.csv")
+methods=dict[str,str]()
+seen=set[str]()
+raw=dict[str,f64]()
+other=dict[str,i64]()
+total=dict[str,i64]()
+peak=dict[str,f64]()
+for i: i64 in range(data.rows):
+    case_id=csv.cell(data,i,"case")
+    method=csv.cell(data,i,"implementation")
+    assert find(case_id,"/")<0 and find(method,"/")<0 and len(split(method))==1
+    pair=case_id+"/"+method
+    if not has(seen,pair):
+        seen.add(pair)
+        methods[case_id]=methods.get(case_id,"")+method+" "
+    trial_id=i64(csv.cell(data,i,"trial"))
+    sample=i64(csv.cell(data,i,"round"))
+    assert trial_id>=1 and trial_id<=10
+    us=f64(csv.cell(data,i,"microseconds"))
+    assert isfinite(us) and us>=0
+    mismatch=i64(csv.cell(data,i,"mismatches"))
+    count=i64(csv.cell(data,i,"elements"))
+    assert mismatch>=0 and mismatch<=count
+    if i64(csv.cell(data,i,"nonbinary")):
+        sample=i64(8)
+        assert method=="Accelerate" or mismatch==0
+        other[pair]=other.get(pair,i64(0))+mismatch
+        total[pair]=total.get(pair,i64(0))+count
+        diff=f64(csv.cell(data,i,"max_abs"))
+        assert isfinite(diff) and diff>=0
+        peak[pair]=max(peak.get(pair,f64(0)),diff)
+    else:
+        assert mismatch==0 and sample>=0 and sample<8
+    pk=pair+"/"+str(trial_id)+"/"+str(sample)
+    assert not has(raw,pk)
+    raw[pk]=us
+assert len(methods)==9 and data.rows==90*len(seen)
+rows=list[str]()
+rows.append("case,compiler,n,cold_us,warm_us,lower_us,upper_us,other_mismatches,other_elements,max_abs")
+times=dict[str,f64]()
+times_med=dict[str,f64]()
+have_rust=i64(1)
+for name in methods:
+    found=i64(0)
+    for compiler in sorted_names(methods[name]):
+        if compiler.startswith("Rust"):
+            found=i64(1)
+        label=name+"/"+compiler
+        cold=list[f64]()
+        medians=list[f64]()
+        for r: i64 in range(1,11):
+            group=label+"/"+str(r)
+            cold.append(raw[group+"/0"])
+            assert has(raw,group+"/8")
+            warm=list[f64]()
+            for m: i64 in range(1,8):
+                warm.append(raw[group+"/"+str(m)])
+            times[group]=report.median(warm)
+            medians.append(times[group])
+        times_med[label]=report.median(medians)
+        line=name+","+compiler+",10,"+format_shortest(report.median(cold))+","+interval(medians)
+        rows.append(line+","+str(other[label])+","+str(total[label])+","+format_shortest(peak[label]))
+    have_rust=have_rust*found
+write_text(root+"/measurements.csv",join(rows,chr(10))+chr(10))
+assert compare(root,"comparison.csv","GCC Clang",methods,times_med,times)==9
+if have_rust:
+    assert compare(root,"rust.csv","Rust",methods,times_med,times)==9
+    assert compare(root,"strongest.csv","Clang GCC Rust",methods,times_med,times)==9
+print("Correctness comparisons include all individual elements and both data families.")

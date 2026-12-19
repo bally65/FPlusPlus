@@ -48,3 +48,63 @@ def positive(text: str) -> f64:
     v=f64(text)
     assert isfinite(v) and v>0
     return v
+
+# Sum finite observations as non-overlapping residuals. Recombine the
+# expansion from the large end and resolve halfway cases with the tail.
+def accurate_total(values: list[f64]) -> f64:
+    partial=list[f64]()
+    count=i64(0)
+    for item in values:
+        x=item
+        assert isfinite(x)
+        next=i64(0)
+        for j: i64 in range(count):
+            y=partial[j]
+            if abs(x)<abs(y):
+                old=x
+                x=y
+                y=old
+            high=x+y
+            assert isfinite(high)
+            low=y-(high-x)
+            if low!=0:
+                partial[next]=low
+                next=next+1
+            x=high
+        if x!=0:
+            if next==len(partial):
+                partial.append(x)
+            else:
+                partial[next]=x
+            next=next+1
+        count=next
+    if count==0:
+        return f64(0)
+    k=count-1
+    s=partial[k]
+    tail=f64(0)
+    while k>0:
+        k=k-1
+        original=s
+        s=s+partial[k]
+        tail=partial[k]-(s-original)
+        if tail!=0:
+            break
+    if k>0 and ((tail>0 and partial[k-1]>0) or (tail<0 and partial[k-1]<0)):
+        corrected=s+2*tail
+        if corrected-s==2*tail:
+            s=corrected
+    return s
+
+def geometric(values: list[f64]) -> f64:
+    assert len(values)>0
+    terms=list[f64]()
+    for v in values:
+        assert v>0 and isfinite(v)
+        terms.append(log(v))
+    return exp(accurate_total(terms)/f64(len(terms)))
+
+def pad(text: str, width: i64) -> str:
+    if len(text)>=width:
+        return text
+    return text+" "*(width-len(text))

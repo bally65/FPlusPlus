@@ -1,0 +1,84 @@
+# Recompute paired XOR kernel timings in the original group order.
+import delimited as csv
+import reporting as report
+
+def index_for(t: csv.Table, i: i64) -> str:
+    a=i64(csv.cell(t,i,"n"))
+    b=i64(csv.cell(t,i,"cols"))
+    assert a>0 and b>0 and i64(csv.cell(t,i,"checked"))==a*b
+    return str(a)+","+str(b)
+
+def three(x: f64) -> str:
+    return format_fixed(x,3)
+
+folder=text_arg(1)
+t=csv.read_csv(folder+"/raw.csv")
+groups=dict[str,i64]()
+ids=dict[str,i64]()
+trials=dict[str,str]()
+safe=set[str]()
+for i: i64 in range(t.rows):
+    group=index_for(t,i)
+    mode=i64(csv.cell(t,i,"mode"))
+    trial=str(i64(csv.cell(t,i,"trial")))
+    method=csv.cell(t,i,"method")
+    assert mode==1 or mode==2
+    if mode==1:
+        assert f64(csv.cell(t,i,"max_abs_diff"))==0
+    groups[group]=groups.get(group,i64(0))+1
+    tag=group+"/"+str(mode)+"/"+method+"/"+trial
+    assert not has(ids,tag)
+    ids[tag]=i
+    if method=="Accelerate" and mode==1:
+        trials[group]=trials.get(group,"")+trial+" "
+    if method=="FPP-certified":
+        safe.add(group)
+
+lines=list[str]()
+lines.append("n,columns,method,trials,median_us,accelerate_us,speedup_median,min,max,exact_different_bits,nonbinary_different_bits,nonbinary_total,max_abs_diff,peak_normalized")
+for item in groups:
+    parts=split(item,",")
+    n=i64(parts[0])
+    c=i64(parts[1])
+    tests=split(trials[item])
+    count=len(tests)
+    assert count>0
+    methods=split("FPP-GNU FPP-LLVM FPP-check+GNU")
+    if has(safe,item):
+        methods.append("FPP-certified")
+    assert groups[item]==count*(5+len(methods))
+    base=list[f64]()
+    for run in tests:
+        j=ids[item+"/1/Accelerate/"+run]
+        base.append(report.positive(csv.cell(t,j,"us")))
+        assert has(ids,item+"/2/Accelerate/"+run)
+    for kind in methods:
+        us=list[f64]()
+        ratios=list[f64]()
+        exact=i64(0)
+        missed=i64(0)
+        biggest=f64(0)
+        peak=f64(0)
+        for k: i64 in range(count):
+            trial_id=tests[k]
+            row=ids[item+"/1/"+kind+"/"+trial_id]
+            duration=report.positive(csv.cell(t,row,"us"))
+            us.append(duration)
+            ratios.append(base[k]/duration)
+            exact=exact+i64(csv.cell(t,row,"different_bits"))
+            if kind!="FPP-certified":
+                second=ids[item+"/2/"+kind+"/"+trial_id]
+                missed=missed+i64(csv.cell(t,second,"different_bits"))
+                biggest=max(biggest,f64(csv.cell(t,second,"max_abs_diff")))
+                peak=max(peak,f64(csv.cell(t,second,"max_abs_diff_over_peak")))
+        ordered=report.order(ratios)
+        mid=report.middle(ordered)
+        start=item+","+kind+","+str(count)+","+format_shortest(report.median(us))+","+format_shortest(report.median(base))
+        start=start+","+format_shortest(mid)+","+format_shortest(ordered[0])+","+format_shortest(ordered[-1])+","+str(exact)
+        tail=",0,,"
+        if kind!="FPP-certified":
+            tail=str(missed)+","+str(count*n*c)+","+format_shortest(biggest)+","+format_shortest(peak)
+        lines.append(start+","+tail)
+        print(parts[0]+"x"+parts[1]+" "+kind+": "+three(mid)+" x ["+three(ordered[0])+", "+three(ordered[-1])+"]")
+nl=chr(13)+chr(10)
+write_text(folder+"/summary.csv",join(lines,nl)+nl)

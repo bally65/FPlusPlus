@@ -52,4 +52,4 @@ for trial in {1..10};do
   }
   print "PASS $trial/10"
 done
-python3 summarize.py "$out"
+"$root/fpp" run "$here/summarize.fplus" --std=m1 --cpu --cache --deny-unsafe -- "$out"

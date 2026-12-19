@@ -212,14 +212,14 @@
   {
     "module": "reporting",
     "case": "positive",
-    "source_sha256": "c45f9e19260b5185a929e420a81fb762880db6e84c9a1d1ffdb4a92445a8086d",
+    "source_sha256": "0aae0b1a4b364e4eaa3aa30af355459e6ed60a04f06230c2cee4d8f4978ac49e",
     "status": "pass",
     "exit": 0
   },
   {
     "module": "reporting",
     "case": "negative",
-    "source_sha256": "c45f9e19260b5185a929e420a81fb762880db6e84c9a1d1ffdb4a92445a8086d",
+    "source_sha256": "0aae0b1a4b364e4eaa3aa30af355459e6ed60a04f06230c2cee4d8f4978ac49e",
     "status": "pass",
     "exit": 1
   },

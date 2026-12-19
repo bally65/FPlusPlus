@@ -48,4 +48,4 @@ for shape in $shapes;do
   for i in {1..$trials};do "$tmp/run" "$i" >>"$out/raw.csv";done
   print "PASS $shape"
 done
-python3 summarize.py "$out"
+"$repo/fpp" run "$here/summarize.fplus" --std=m1 --cpu --cache --deny-unsafe -- "$out"
