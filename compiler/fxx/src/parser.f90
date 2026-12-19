@@ -394,7 +394,7 @@ contains
           if(t/=0)then
             if(records(t)%enumeration)then
               call need('.')
-              b=member_number(t,ident())
+              b=member_number(t,ident(),.true.)
               k=add(node(op='enum',ty=record_key-t,prec=8,ival=int(b-1,int64)))
               goto 120
             end if

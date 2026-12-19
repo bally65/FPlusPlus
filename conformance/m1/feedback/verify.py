@@ -52,7 +52,7 @@ def verify(directory, backends, scipy):
     for source, message in [
         ("a=i64(3)\nb=f64(4)\nc = a + b\nprint(c)", "incompatible types"),
         ("if int_arg(1,1):\n    x=3\nprint(x)", "undefined"),
-        ((HERE/"solve.fplus").read_text().replace("solution.x[", "solution.value["), "value")]:
+        ((HERE/"solve.fplus").read_text().replace("solution.x[", "solution.value["), "ok, x, steps, residual, message")]:
         invalid.write_text(source+"\n")
         err = run(FPP, "check", invalid, ok=1)
         assert message in err and "^" in err, err

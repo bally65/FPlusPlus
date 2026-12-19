@@ -149,17 +149,17 @@
     ],
     [
       "amd_gpu",
-      "unverified",
-      "none",
-      "none",
-      "no hardware evidence"
+      "compile-only",
+      "1.4",
+      "OpenCL",
+      "Offline device image. No hardware evidence"
     ],
     [
       "intel_gpu",
-      "unverified",
-      "none",
-      "none",
-      "no hardware evidence"
+      "compile-only",
+      "1.4",
+      "OpenCL",
+      "Offline device image. No hardware evidence"
     ],
     [
       "wasm",
