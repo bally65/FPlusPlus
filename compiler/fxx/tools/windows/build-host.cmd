@@ -8,10 +8,12 @@ if exist "%out%" goto existing
 set "root=%~dp0..\.."
 set "src=%root%\src"
 set "compiler=gfortran.exe"
+set "c_compiler=gcc.exe"
 set "flags=-O1 -std=f2018 -ffp-contract=off -fno-fast-math -ffree-line-length-none"
 set "libs=-static -Wl,--stack,33554432"
 if "%~2"=="--flang" (
   set "compiler=flang.exe"
+  set "c_compiler=clang.exe"
   set "flags=-O1 -ffree-form -ffp-contract=off -fno-fast-math"
   set "libs=--rtlib=compiler-rt -fuse-ld=lld -static -Wl,--stack,33554432 -lc++ -lc++abi -lunwind -lwinpthread"
 )
@@ -27,11 +29,15 @@ copy /b "%root%\stdlib\*.fplus" stdlib\ >nul || goto failed
 copy /b "%root%\..\..\LICENSE" LICENSE >nul || goto failed
 copy /b "%root%\..\..\THIRD_PARTY_NOTICES.md" THIRD_PARTY_NOTICES.md >nul || goto failed
 pushd objects || goto failed
-if "%~2"=="--flang" (
-  clang.exe -std=gnu11 -O2 -ffp-contract=off -fno-fast-math -c "%src%\system\runtime.c" -o ..\system.o || goto compilefailed
-) else (
-  gcc.exe -std=gnu11 -O2 -ffp-contract=off -fno-fast-math -c "%src%\system\runtime.c" -o ..\system.o || goto compilefailed
+"%c_compiler%" -std=gnu11 -O2 -ffp-contract=off -fno-fast-math -c "%src%\system\runtime.c" -o ..\system.o || goto compilefailed
+if "%FPP_WINDOWS_SERVICES%"=="1" (
+  "%c_compiler%" -std=gnu11 -O2 -DFPP_LOCAL_SERVICES -ffp-contract=off -fno-fast-math -c "%src%\system\runtime.c" -o ..\services.o || goto compilefailed
 )
+for %%F in (digest manifest archive resolve cli) do (
+  "%compiler%" %flags% -I"%src%\packages" -c "%src%\packages\%%F.f90" -o pkg-%%F.o || goto compilefailed
+)
+"%compiler%" pkg-digest.o pkg-manifest.o pkg-archive.o pkg-resolve.o pkg-cli.o %libs% -o ..\fpp-package.exe || goto compilefailed
+copy /b "%~dp0offline.ps1" ..\offline.ps1 >nul || goto compilefailed
 for %%F in (tree parser lower llvm main) do (
   echo Building %%F
   "%compiler%" %flags% -I"%src%" -c "%src%\%%F.f90" -o %%F.o || goto compilefailed

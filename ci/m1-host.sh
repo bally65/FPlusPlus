@@ -33,3 +33,7 @@ mv "$d/catalog" "$d/offline"
 echo "PASS M1 package lock and offline compilation"
 ./fpp run compiler/fxx/tests/system/db_cases.fplus --cpu --services
 echo "PASS M1 host service profile SQLite"
+./fpp run "$prefix/library/openssl_checks.fplus" --cpu --services
+python3 -B "$prefix/language/grammar.py"
+python3 -B "$prefix/feedback/diagnostics.py" cpu
+python3 -B "$prefix/matmul/session.py"

@@ -1,0 +1,12 @@
+# OpenSSL services profile. Length is public. Byte copies live in ordinary
+# F++ memory. Do not treat this API as a secret store or a locked allocator.
+from system_status import NativeBytes, copied
+
+unsafe extern def random_payload(count: i64) -> NativeBytes = "fpp_random_payload"
+unsafe extern def compare_payloads(a: bytes, b: bytes) -> i32 = "fpp_equal_payloads"
+
+def secure_random(count: i64) -> Result[bytes]:
+    return copied(random_payload(count))
+
+def equal_bytes(a: bytes, b: bytes) -> i32:
+    return compare_payloads(a,b)

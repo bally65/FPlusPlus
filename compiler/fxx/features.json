@@ -110,14 +110,21 @@
       "optional",
       "1.4",
       "--services",
-      "Unix builds with matching client libraries"
+      "Unix TLS, SQLite and PostgreSQL. Optional Windows local SQLite only"
+    ],
+    [
+      "security",
+      "optional",
+      "1.4",
+      "--services",
+      "OpenSSL random bytes and fixed-length comparison"
     ],
     [
       "packages",
       "preview",
       "1.4",
-      "Unix",
-      "repository-local locked sources and offline builds"
+      "Unix and Windows",
+      "Locked archives. The Windows adapter uses an existing lock"
     ],
     [
       "metal",
@@ -184,7 +191,9 @@
       "build",
       "--system",
       "--borrow-check",
-      "--stable-output"
+      "--stable-output",
+      "--link",
+      "--services"
     ],
     "windows": [
       "check",
@@ -193,7 +202,9 @@
       "--system",
       "--borrow-check",
       "--stable-output",
-      "--flang"
+      "--flang",
+      "--link",
+      "--services"
     ]
   },
   "options": [

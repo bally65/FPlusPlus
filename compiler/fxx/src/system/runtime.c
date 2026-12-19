@@ -144,8 +144,11 @@ int64_t fpp_now_ns(void){
 #endif
 }
 
-#ifdef FPP_SERVICES
+#if defined(FPP_SERVICES) || defined(FPP_LOCAL_SERVICES)
 #include "services.h"
+#include "security.inc"
+#ifdef FPP_SERVICES
 #include "network.inc"
+#endif
 #include "database.inc"
 #endif

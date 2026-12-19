@@ -1,0 +1,206 @@
+[
+  {
+    "module": "accelerate",
+    "flags": [
+      "--accelerate"
+    ],
+    "counterpart": "Accelerate BLAS",
+    "positive": "import accelerate as lib\nassert lib.matmul(f64(ones(2,2)),f64(ones(2,2)))[0,0]==2\nprint(\"PASS\")\n",
+    "negative": "import accelerate as lib\nassert not lib.peak_bin(f64(zeros(8,1)),1).ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Apple CPU only and explicit opt-in"
+  },
+  {
+    "module": "autodiff",
+    "flags": [
+      "--portable-ad"
+    ],
+    "counterpart": "PyTorch autograd",
+    "positive": "import autodiff as lib\nassert lib.start(40,4096)==0\na=lib.parameter(dynamic([[1.0,2.0],[3.0,4.0]]))\nassert lib.value(a,0,1)==2\nassert lib.close()==0\nprint(\"PASS\")\n",
+    "negative": "import autodiff as lib\nassert lib.start(40,4096)==0\na=lib.parameter(dynamic([[1.0,2.0],[3.0,4.0]]))\nassert lib.close()==0\nprint(lib.forward(a))\nprint(\"CONTROL\")\n",
+    "expected_error": "F++ autodiff stale handle",
+    "scope": "Local FP32 tape and explicit lifecycle"
+  },
+  {
+    "module": "banded",
+    "flags": [
+      "--science"
+    ],
+    "counterpart": "SciPy sparse.linalg",
+    "positive": "import banded as lib\nimport linalg as la\nassert lib.prepare(la.poisson1d(5)).ok\nprint(\"PASS\")\n",
+    "negative": "import banded as lib\nimport linalg as la\na=la.poisson1d(3)\nbad=la.CSR(3,4,a.offsets,a.indices,a.values)\nassert not lib.prepare(bad).ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Checked square tridiagonal subset"
+  },
+  {
+    "module": "database",
+    "flags": [
+      "--services"
+    ],
+    "counterpart": "Python sqlite3",
+    "positive": "import database as lib\ndb=lib.sqlite(\":memory:\").value\nassert lib.scalar(db,\"SELECT 7\",list[str]()).value==bytes(\"7\")\nassert lib.close(db).ok\nprint(\"PASS\")\n",
+    "negative": "import database as lib\ndb=lib.sqlite(\":memory:\").value\nassert not lib.scalar(db,\"SELECT 1; SELECT 2\",list[str]()).ok\nassert lib.close(db).ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "SQLite checked here. The optional local PostgreSQL service has a separate suite"
+  },
+  {
+    "module": "fourier",
+    "flags": [],
+    "counterpart": "NumPy fft",
+    "positive": "import fourier as lib\nplan=lib.fourier_plan(4,0)\nassert plan.length==4\nprint(\"PASS\")\n",
+    "negative": "import fourier as lib\nplan=lib.fourier_plan(0,0)\nprint(plan.length)\nprint(\"CONTROL\")\n",
+    "expected_error": "assertion failed",
+    "scope": "Two-column FP64 complex representation"
+  },
+  {
+    "module": "http",
+    "flags": [],
+    "counterpart": "Python http.server",
+    "positive": "import http as lib\nend=chr(13)+chr(10)\nassert lib.request(bytes(\"GET / HTTP/1.1\"+end+\"Host: local\"+end+end)).status==200\nprint(\"PASS\")\n",
+    "negative": "import http as lib\nend=chr(13)+chr(10)\nassert lib.request(bytes(\"GET / HTTP/1.1\"+end+\"Host: local\"+end+\"Host: other\"+end+end)).status==400\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Origin-form GET with bounded framing"
+  },
+  {
+    "module": "json",
+    "flags": [],
+    "counterpart": "Python json",
+    "positive": "import json as lib\nassert lib.json_parse('{\"number\":9007199254740993}').values[\"/number\"]==\"9007199254740993\"\nprint(\"PASS\")\n",
+    "negative": "import json as lib\nassert not lib.json_parse('{\"a\":1,\"a\":2}').ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Duplicate object keys rejected, numeric lexemes preserved"
+  },
+  {
+    "module": "json_syntax",
+    "flags": [],
+    "counterpart": "JSONTestSuite",
+    "positive": "import json_syntax as lib\nassert lib.json_syntax('{\"a\":1,\"a\":2}').ok\nprint(\"PASS\")\n",
+    "negative": "import json_syntax as lib\nassert not lib.json_syntax('[1,]').ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Syntax only with no object conversion"
+  },
+  {
+    "module": "linalg",
+    "flags": [],
+    "counterpart": "NumPy linalg.solve",
+    "positive": "import linalg as lib\na=lib.solve_dense(f64([[2,0],[0,4]]),f64([6,8]))\nassert a.ok and a.x[0]==3\nprint(\"PASS\")\n",
+    "negative": "import linalg as lib\nassert not lib.solve_dense(f64([[1,1],[1,1]]),f64([1,1])).ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Dense FP64 solve with pivot checks"
+  },
+  {
+    "module": "memory",
+    "flags": [
+      "--borrow-check"
+    ],
+    "counterpart": "Rust borrowing and runtime bounds",
+    "positive": "import memory as lib\na=lib.allocate_buffer(64,16,0).value\nassert lib.aligned(a)==1\nassert lib.release_buffer(a).ok\nprint(\"PASS\")\n",
+    "negative": "import memory as lib\na=lib.allocate_buffer(64,16,0).value\noffset=int_arg(1,64)\nassert not lib.borrow(a,offset,1).ok\nassert lib.release_buffer(a).ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Conservative static profile with dynamic bounds"
+  },
+  {
+    "module": "network",
+    "flags": [
+      "--services"
+    ],
+    "counterpart": "Python socket and ssl",
+    "positive": "import network as lib\nserver=lib.listen(0,8,5000,\"\",\"\").value\nassert lib.port(server).value>0\nassert lib.release(server).ok\nprint(\"PASS\")\n",
+    "negative": "import network as lib\nassert not lib.listen(-1,1,2000,\"\",\"\").ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Loopback only in this test. TLS and invalid certificates have separate coverage"
+  },
+  {
+    "module": "nn",
+    "flags": [],
+    "counterpart": "PyTorch nn.functional",
+    "positive": "import nn as lib\nassert lib.silu(f64(0))==0 and lib.leaky_relu(f64(-2),f64(0.5))==-1\nprint(\"PASS\")\n",
+    "negative": "import nn as lib\nprint(lib.silu(\"bad\"))\nprint(\"CONTROL\")\n",
+    "expected_error": "[FPP",
+    "scope": "A small set of activation functions"
+  },
+  {
+    "module": "process",
+    "flags": [
+      "--system"
+    ],
+    "counterpart": "Python multiprocessing",
+    "positive": "import process as lib\npacket=lib.message(bytes(\"abc\")).value\nassert lib.consume(packet).value==bytes(\"abc\")\nprint(\"PASS\")\n",
+    "negative": "import process as lib\npacket=lib.message(bytes(\"abc\")).value\nassert lib.drop_message(packet).ok\nassert not lib.copy_message(packet).ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Immutable messages tested without launching external programs"
+  },
+  {
+    "module": "schedule",
+    "flags": [],
+    "counterpart": "Host task admission policy",
+    "positive": "import schedule as lib\nassert lib.admit(lib.Work(1,0,0,1,1),lib.Limits(2,2,10,0))\nprint(\"PASS\")\n",
+    "negative": "import schedule as lib\nassert not lib.admit(lib.Work(1,1,0,1,1),lib.Limits(2,2,10,3))\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Admission and measured cost, no implicit execution"
+  },
+  {
+    "module": "security",
+    "flags": [
+      "--services"
+    ],
+    "counterpart": "OpenSSL RAND_bytes and CRYPTO_memcmp",
+    "positive": "import security as lib\nblob=lib.secure_random(32).value\nassert len(blob)==32 and lib.equal_bytes(blob,blob)\nprint(\"PASS\")\n",
+    "negative": "import security as lib\nassert not lib.secure_random(-1).ok and not lib.equal_bytes(bytes(\"A\"),bytes(\"B\"))\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Public lengths, ordinary memory, no key store"
+  },
+  {
+    "module": "stats",
+    "flags": [],
+    "counterpart": "Python statistics and NumPy",
+    "positive": "import stats as lib\nassert lib.mse(f64([1,2]),f64([2,3]))==1\nprint(\"PASS\")\n",
+    "negative": "import stats as lib\nprint(lib.mse(f64([1,2]),f64([1,2,3])))\nprint(\"CONTROL\")\n",
+    "expected_error": "[FPP",
+    "scope": "Population deviation and selected loss functions"
+  },
+  {
+    "module": "streams",
+    "flags": [
+      "--system"
+    ],
+    "counterpart": "Python io and pathlib",
+    "positive": "import streams as lib\nfile=lib.create(\"unique.tmp\").value\nassert lib.write(file,bytes(\"abc\")).ok\nassert lib.close(file).ok\nassert lib.length(\"unique.tmp\").value==3\nprint(\"PASS\")\n",
+    "negative": "import streams as lib\nassert not lib.open_read(\"not-created.tmp\").ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Files created only in the disposable working directory"
+  },
+  {
+    "module": "stringsim",
+    "flags": [
+      "--science"
+    ],
+    "counterpart": "Numerical time integration",
+    "positive": "import stringsim as lib\na=lib.history(7,f64(0.03125),8)\nassert dim(a,1)==4\nprint(\"PASS\")\n",
+    "negative": "import stringsim as lib\na=lib.history(7,f64(1),8)\nprint(len(a))\nprint(\"CONTROL\")\n",
+    "expected_error": "assertion failed",
+    "scope": "Uniform string, fixed ends, explicit step constraint"
+  },
+  {
+    "module": "system_status",
+    "flags": [
+      "--system"
+    ],
+    "counterpart": "POSIX operation status",
+    "positive": "import system_status as lib\nassert lib.handles()==0 and lib.payload_count()==0\nprint(\"PASS\")\n",
+    "negative": "import system_status as lib\nassert not lib.checked(lib.SystemValue(1,0)).ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Checked status mapping for F++ runtime handles"
+  },
+  {
+    "module": "threads",
+    "flags": [
+      "--system"
+    ],
+    "counterpart": "C11 atomics and POSIX threads",
+    "positive": "import threads as lib\na=lib.atomic(2).value\nassert lib.fetch_add(a,3).value==2 and lib.current(a).value==5\nassert lib.drop_atomic(a).ok\nprint(\"PASS\")\n",
+    "negative": "import threads as lib\nq=lib.channel(1).value\nassert not lib.receive(q,0).ok\nassert lib.drop_channel(q).ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Sequential consistency and finite timeout"
+  }
+]

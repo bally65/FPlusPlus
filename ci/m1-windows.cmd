@@ -45,6 +45,13 @@ m1order.exe 1024 >m1order.txt || goto failed
 echo PASS M1 memory, mutex, channel, thread cancellation and order
 call :translate "%m1%\numeric\smoke.fplus" m1fp "--std=m1" || goto failed
 m1fp.exe || goto failed
+call :translate "%m1%\library\openssl_checks.fplus" m1crypto --services || goto failed
+m1crypto.exe || goto failed
+call :translate "%~dp0..\compiler\fxx\tests\system\db_cases.fplus" m1sqlite --services || goto failed
+m1sqlite.exe || goto failed
+set "pkgflag="
+if "%provider%"=="--flang" set "pkgflag=-Flang"
+pwsh.exe -NoProfile -File "%~dp0m1-locked.ps1" -HostDirectory "%host%" %pkgflag% || goto failed
 echo PASS M1 checked Windows profile
 popd
 exit /b 0
