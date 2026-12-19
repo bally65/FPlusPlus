@@ -44,7 +44,7 @@ fpp_project_key() {
     printf '%s\0' "${MACOSX_DEPLOYMENT_TARGET:-}" "${SDKROOT:-}" "${LIBRARY_PATH:-}" \
       "${CPATH:-}" "${GCC_EXEC_PREFIX:-}" "${COMPILER_PATH:-}" "${DEVELOPER_DIR:-}" "${SOURCE_DATE_EPOCH:-}"
     for item in ${(ok)parameters};do
-      if [[ $item == FPP_MAX_* || $item == FPP_DENY_UNSAFE || $item == FPP_ARRAY_PREVIEW || $item == FPP_STABLE_OUTPUT || $item == FPP_DISABLE_I32_LOOPS || $item == FPP_UNROLL ]];then
+      if [[ $item == FPP_MAX_* || $item == FPP_DENY_UNSAFE || $item == FPP_ARRAY_PREVIEW || $item == FPP_STABLE_OUTPUT || $item == FPP_BORROW_CHECK || $item == FPP_M1 || $item == FPP_DISABLE_I32_LOOPS || $item == FPP_UNROLL ]];then
         printf '%s\0%s\0' "$item" "${(P)item}"
       fi
     done

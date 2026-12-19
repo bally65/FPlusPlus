@@ -23,14 +23,6 @@
     t=result_record(ty,p)
   end function
 
-  logical function is_result_node(k)result(ok)
-    integer,intent(in)::k
-    ok=.false.
-    if(k<1)return
-    if(.not.is_record(k))return
-    ok=records(record_key-v(k)%ty)%is_result
-  end function
-
   integer function result_builtin(id,args,n)result(k)
     character(*),intent(in)::id
     integer,intent(in)::args(:),n
@@ -58,7 +50,8 @@
     integer call_id,k,a,slot,snapshot,id,j,chain
     integer,allocatable::args(:)
     slot=return_slot(level)
-    if(level/=1.or.margin/=4.or.slot==0)call fail('defer needs the outer block of a typed function')
+    if(level/=1.or.slot==0.or.(margin/=4.and..not.m1_profile)) &
+      call fail('defer needs the outer block of a typed function, use --std=m1 for nested blocks')
     if(v(slot)%op/='nresult')call fail('defer requires a typed function')
     call_id=expr(1)
     if(v(call_id)%op/='call'.or.call_id/=nn)call fail('defer expects a direct typed function call')
@@ -68,7 +61,8 @@
     allocate(args(procs(id)%argc))
     do j=size(args),1,-1
       a=v(k)%b;snapshot=a
-      if(is_store(a).or.is_dynamic(a))snapshot=add(node(op='copy',a=a,ty=v(a)%ty,prec=v(a)%prec))
+      if(is_store(a).or.is_dynamic(a).or.(m1_profile.and.v(a)%op=='carry')) &
+        snapshot=add(node(op='copy',a=a,ty=v(a)%ty,prec=v(a)%prec))
       args(j)=snapshot
       k=v(k)%a
     end do

@@ -53,11 +53,35 @@
     character(:),allocatable::t
     t=str(source_line(v(i)%origin))
   end function
+  logical function unit_range(id)result(ok)
+    ! With 0 <= i < stop <= INT64_MAX both the trip count and the
+    ! post-loop value are representable. Negative stops give zero trips.
+    integer,intent(in)::id
+    integer a,b,step
+    ok=.false.
+    if(id<=0.or.id>nn)return
+    if(v(id)%op/='rangestart'.or.v(id)%ty/=8)return
+    a=v(id)%a;b=v(id)%b;step=aux(id)
+    if(min(a,b,step)<1)return
+    if(v(a)%op/='iconst'.or.v(a)%ival/=0.or.v(b)%ty/=8)return
+    ok=v(step)%op=='iconst'.and.v(step)%ival==1
+  end function
+
   function integer_expression(i,x,y)result(s)
     integer,intent(in)::i
     character(*),intent(in)::x,y
     character(:),allocatable::s,tail
     integer b,width,bits,count
+    if(v(i)%op=='iop'.and.aux(i)==1.and.v(i)%ty==8)then
+      b=v(i)%b
+      if(v(v(i)%a)%op=='iterator'.and.unit_range(aux(v(i)%a)))then
+        if((v(b)%op=='const'.and.v(b)%prec==0.and.v(b)%x==1).or. &
+           (v(b)%op=='iconst'.and.v(b)%ival==1))then
+          s='('//x//'+1_8)'
+          return
+        end if
+      end if
+    end if
     ! A scalar literal has no effects. Only valid shifts bypass the dynamic
     ! check. In particular, an unreachable invalid count must not trap here.
     if(v(i)%op=='iop'.and.aux(i)>=9.and.aux(i)<=11)then

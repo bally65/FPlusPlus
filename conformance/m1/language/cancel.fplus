@@ -1,0 +1,35 @@
+import threads as th
+import memory as mem
+from system_status import handles
+
+def wait_for_cancel(ready: th.Channel) -> Result[i64]:
+    first=try(mem.allocate_buffer(64,16,1))
+    defer mem.release_buffer(first)
+    for i: i64 in range(2):
+        second=try(mem.allocate_buffer(64,16,1))
+        defer mem.release_buffer(second)
+        part=try(mem.borrow(second,0,32))
+        changed=try(mem.write_byte(part,0,83))
+        sent=try(th.send(ready,1,5000))
+        slept=try(th.delay(5000))
+    return ok(0)
+
+def worker(job: th.Work) -> i64:
+    outcome=wait_for_cancel(th.Channel(job.inbox))
+    if not outcome.ok and outcome.error=="cancelled":
+        return 61
+    return -1
+
+n=int_arg(1,32)
+assert handles()==0
+q=th.channel(1).value
+for i: i64 in range(n):
+    t=th.spawn(worker,th.Work(q.handle,0,0,i)).value
+    assert th.receive(q,5000).value==1
+    assert mem.allocation_stats().live_bytes==128
+    assert th.cancel(t).ok
+    assert th.join(t,5000).value==61
+    assert mem.allocation_stats().live_bytes==0 and handles()==1
+assert th.drop_channel(q).ok
+assert handles()==0
+print("CANCEL-OK",n)

@@ -44,6 +44,7 @@
           cycle
         end select
         idx=a
+        if(.not.deny_unsafe)call fail("borrow check rejects raw native access",1504)
         call fail("unsafe operation blocked by --deny-unsafe",1404)
       end select
     end do

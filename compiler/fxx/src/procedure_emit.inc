@@ -79,8 +79,19 @@
           if(v(i)%material)call declare(i)
         end do
         if(profiling.and..not.spec%foreign)call put('integer :: fp_caller')
+        cleanup_slot=0
+        if(m1_profile)then
+          do i=spec%first,spec%last
+            if(v(i)%op=='deferred'.and.is_result_node(i))cleanup_slot=spec%retval
+          end do
+        end if
+        if(cleanup_slot>0)then
+          call put('integer :: fpp_cleanup_line')
+          call put('character(:),allocatable :: fpp_cleanup_error')
+        end if
         call trace_local()
         call trace_connect()
+        if(cleanup_slot>0)call put('fpp_cleanup_line=0')
         if(profiling.and..not.spec%foreign)call put('fp_caller=fp_last')
         current_first=spec%first
         call trace_stmt('fpp_depth=fdep;fpp_frame(fdep)='//str(h))

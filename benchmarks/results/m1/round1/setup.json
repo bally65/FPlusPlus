@@ -1,0 +1,24 @@
+{
+  "commit": "2b147851a0d2528aa9a5ab47764beb1ee022fde5",
+  "run_id": 50464668914,
+  "job_id": 155711893040,
+  "url": "https://github.com/bally65/FPlusPlus/actions/runs/50464668914/job/155711893040",
+  "machine": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpu": 0,
+    "seed": 140091,
+    "reps": {
+      "128": 7,
+      "256": 5,
+      "512": 3,
+      "1024": 3
+    }
+  },
+  "fortran": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "rattle_compile": "Rattle build with proofs 578.12 seconds, launcher peak 95400 KiB",
+  "artifacts": {
+    "fmat": "58c49b6c180652f851a03275d62845765b242971dacf7bfe47d886de346d953e",
+    "rmat": "cf1752c911a8c4c41c6e6c8cf8815c68773e8b1b26f93b1dea10eb5ba17a6128",
+    "rcells": "aec719fb445f44bd324833be86bfbb77024c167fdc96a0ae2355490dee3cbe8f"
+  }
+}

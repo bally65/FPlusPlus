@@ -47,6 +47,7 @@ contains
   include 'check_inline.inc'
   include 'symbols.inc'
   include 'unsafe_policy.inc'
+  include 'borrow_check.inc'
   include 'modules.inc'
   include 'statements.inc'
   include 'loops.inc'
@@ -561,6 +562,22 @@ contains
     indent=verify(line(j)%text,' ')-1
   end function
   recursive subroutine block_parse(first,last,margin,ret)
+    integer,intent(in) :: first,last,margin
+    integer,intent(out) :: ret
+    integer start,k
+    start=nn+1
+    call parse_block_body(first,last,margin,ret)
+    if(.not.m1_profile.or.level/=1.or.margin<=4)return
+    ! A lexical defer runs once at fall-through. The closing event also
+    ! bounds the interval in which a nonlocal exit must invoke it.
+    do k=nn,start,-1
+      if(v(k)%op/='deferred'.or.v(k)%cleanup_end/=0)cycle
+      call event('cleanup',k)
+      v(k)%cleanup_end=nn
+    end do
+  end subroutine
+
+  recursive subroutine parse_block_body(first,last,margin,ret)
     integer,intent(in)::first,last,margin
     integer,intent(out)::ret
     integer::i,k,beg,finish,range_ids(3),source,returned,j_range
@@ -723,6 +740,7 @@ contains
       root_bindings=binding(:nb)
     end if
     call compile_procedures()
+    if(borrow_check)call check_borrowed_storage()
     if(watchpoints.and.len_trim(focus_point)>0.and.focus_unit==0) &
       call fail('no executable statement at debug focus '//trim(focus_point))
     if(auditing)then

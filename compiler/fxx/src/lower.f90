@@ -3,7 +3,7 @@ module lower
   implicit none
   integer::unit,gu,ng,leaves(16),nl,ops,current_first=1,unit_offset=0
   integer,allocatable :: last_read(:)
-  integer :: checked_end=0,count_last=0
+  integer :: checked_end=0,count_last=0,cleanup_slot=0
   logical::eligible,split_trig
   logical::gnu_signed_lowering=.false.
   logical,allocatable :: read_only(:),emit_body(:)
@@ -154,7 +154,7 @@ contains
          'argmin','argmax','minval','maxval')
       v(i)%material=.true.
       barrier=.true.
-    case('sourcepoint', &
+    case('sourcepoint','cleanup', &
          'display','label','assertion','branch','otherwise','endbranch','loopstart','loopguard','loopend','update','save', &
          'csv','arg','argc','join','carry','copy','slice','index')
       barrier=.true.
@@ -325,7 +325,7 @@ contains
       return
     end if
     select case(v(i)%op)
-    case('sourcepoint', &
+    case('sourcepoint','cleanup', &
          'display','label','assertion','branch','otherwise','endbranch','loopstart','loopguard','loopend','update','save', &
          'body','endbody','setret','rangestart','break','continue','writefile','push_item','put_item','add_key', &
          'clear_store','remove','discard','reserve','tensor_put')

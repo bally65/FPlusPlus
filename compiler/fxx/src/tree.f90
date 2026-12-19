@@ -3,12 +3,13 @@ module tree
   use iso_fortran_env, only: int64,real64,error_unit
   implicit none
   integer,parameter::text_kind=-1,bytes_kind=-2,ptr_kind=-3
+  logical::m1_profile=.false.
   logical::uses_ffi=.false.,export_module=.false.
   integer,parameter::elem_type(12)=[1,2,4,8,0,0,text_kind,bytes_kind,17,18,20,24]
   integer,parameter::elem_prec(12)=[8,8,8,8,4,8,8,8,8,8,8,8]
   integer,parameter :: symbol_width=512
   integer :: maxarg,max_rank,text_cap,container_cap,max_identifier,max_fields,max_params,max_power
-  logical::system_mode=.false.,flang_arm_abi=.false.
+  logical::system_mode=.false.,flang_arm_abi=.false.,borrow_check=.false.
   logical :: separate=.false.
   logical :: deny_unsafe=.false.,array_preview=.false.,stable_output=.false.
   logical :: checking=.false.,auditing=.false.,session=.false.,save_frame=.false.,sme_host=.false.
@@ -51,7 +52,7 @@ module tree
     integer(16) :: ival=0
     real(real64) :: x=0
     logical :: material=.false.,live=.false.,gpu=.false.
-    integer :: refs=0
+    integer :: refs=0,cleanup_end=0
   end type
   type(node),allocatable :: v(:)
   integer :: nn=0,ln=0,idx=1,ns=0,nin=0,outid=0
@@ -92,6 +93,14 @@ contains
     t=trim(b)
   end function
   include 'diagnostics.inc'
+  logical function is_result_node(k)result(ok)
+    integer,intent(in)::k
+    ok=.false.
+    if(k<1)return
+    if(.not.is_record(k))return
+    ok=records(record_key-v(k)%ty)%is_result
+  end function
+
   integer function add(t)result(k)
     type(node),intent(in)::t
     integer(int64) :: n

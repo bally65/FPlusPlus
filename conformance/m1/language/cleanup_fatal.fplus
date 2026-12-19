@@ -1,0 +1,14 @@
+def finish() -> i32:
+    print("last-cleanup")
+    return 1
+
+def failed() -> Result[i64]:
+    return err("failed to close")
+
+def run() -> i64:
+    defer finish()
+    defer failed()
+    return 0
+
+x=run()
+print(x)

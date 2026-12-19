@@ -133,6 +133,11 @@
       call put('loop'//local_number(i)//': do')
     case('rangestart')
       call put('block')
+      if(unit_range(i))then
+        call put('integer(8) :: ri'//local_number(i))
+        call put('loop'//local_number(i)//': do ri'//local_number(i)//'=0_8,max(0_8,'//ref(b)//')-1_8')
+        return
+      end if
       if(v(i)%ty==8)then
         ! The exclusive stop and the final increment can both lie outside
         ! signed 64 bits. Narrow only the actual values seen by the body.
@@ -150,9 +155,13 @@
       end if
       call put('if(fstep==0)error stop "zero step in range at line '//str(source_line(ln))//'"')
       call put('loop'//local_number(i)//': do ri'//local_number(i)//'=fstart,fstop-sign('//s//',fstep),fstep')
+    case('cleanup')
+      call run_cleanup(a)
     case('continue')
+      if(m1_profile)call unwind_until(i,aux(i)+1)
       call put('cycle loop'//local_number(aux(i)))
     case('break')
+      if(m1_profile)call unwind_until(i,aux(i)+1)
       call put('exit loop'//local_number(aux(i)))
     case('loopguard')
       call put('if('//ref(a)//'==0)exit')
