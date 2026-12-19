@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import runpy
 import subprocess as sp
 import sys
 
@@ -168,6 +169,18 @@ def frequency(values,rounds):
 
 
 def ownership():
+    generator=M1/"borrow/ranges.py"
+    ranges=read(CHECKS/"borrow-ranges.json")
+    need(digest(generator)==ranges["generator"],"range generator changed")
+    reference=runpy.run_path(str(generator))
+    expected=[[j,profile,kind,result,sha256(program.encode()).hexdigest()]
+              for j,(kind,result,program) in enumerate(reference["programs"]())
+              for profile in reference["PROFILES"]]
+    counts={key:sum(r[3]==key for r in expected) for key in ("ok","FPP1607","FPP1608")}
+    need(ranges["programs"]==773 and ranges["checks"]==len(expected)==1546 and
+         ranges["cases"]==expected and counts==ranges["decisions"]=={"ok":1166,"FPP1607":100,"FPP1608":280},
+         "borrowed interval classifications")
+    print("PASS 1546 static interval decisions in two profiles")
     order=read(CHECKS/"ordering.json")
     need([order["oracle"][k]["mask"]for k in ("SB","MP","IRIW")]==[14,11,64511],"SC masks")
     need(sum(s["schedules"]for s in order["oracle"].values())==192,"modeled schedules")
