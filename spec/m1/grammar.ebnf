@@ -40,7 +40,7 @@
 (* G039 *) native = "unsafe" ( "extern" "def" name "(" [formal { "," formal }] ")" "->" (type | "void") [ "like" name ] | "export" qualified ) "=" string ;
 (* G040 *) expr = and_expr { "or" and_expr } ;
 (* G041 *) and_expr = negation { "and" negation } ;
-(* G042 *) negation = [ "not" ] comparison ;
+(* G042 *) negation = { "not" } comparison ;
 (* G043 *) comparison = sum_expr [ relation sum_expr ] ;
 (* G044 *) relation = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
 (* G045 *) sum_expr = product { ( "+" | "-" ) product } ;

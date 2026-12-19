@@ -12,11 +12,15 @@ prefix=conformance/m1
 ./fpp run "$prefix/numeric/smoke.fplus" --std=m1 --cpu --deny-unsafe
 ./fpp run "$prefix/arrays/array_ok.fplus" --std=m1 --cpu --deny-unsafe -- 7
 ./fpp run "$prefix/matmul/packed.fplus" --cpu --deny-unsafe
+./fpp run "$prefix/arrays/layout_contract.fplus" --std=m1 --cpu --deny-unsafe
 python3 -B "$prefix/language/unit_range.py" cpu
+python3 -B "$prefix/arrays/index_proof.py" --modes cpu
 python3 -B "$prefix/borrow/verify.py" --modes cpu
 python3 -B "$prefix/language/verify_cleanup.py" --rounds 32
 python3 -B "$prefix/system/check.py" --rounds 2000
 python3 -B "$prefix/feedback/verify.py" --modes cpu
+./fpp run examples/science/hydrogen_pair.fplus --std=m1 --deny-unsafe --cpu -- 100
+python3 -B "$prefix/feedback/frontend.py" --controls
 python3 -B "$prefix/language/integer_edges.py" --modes cpu
 python3 -B "$prefix/matmul/differential.py" --modes cpu
 echo "PASS M1 native semantics, memory and integer matrix"
@@ -33,3 +37,7 @@ mv "$d/catalog" "$d/offline"
 echo "PASS M1 package lock and offline compilation"
 ./fpp run compiler/fxx/tests/system/db_cases.fplus --cpu --services
 echo "PASS M1 host service profile SQLite"
+./fpp run "$prefix/library/openssl_checks.fplus" --cpu --services
+python3 -B "$prefix/language/grammar.py"
+python3 -B "$prefix/feedback/diagnostics.py" cpu
+python3 -B "$prefix/matmul/session.py"

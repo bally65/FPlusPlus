@@ -1,0 +1,44 @@
+{
+  "source_sha256": "75e6af6a58f9d8777ed3dc283acfd9521d84e0161679195caf067969442af0d4",
+  "profile": "json_probe.fplus",
+  "syntax_sha256": null,
+  "git_commit": "bbdd9a8627e0605cca491509995122b2563f7bde",
+  "corpus": "1ef36fa01286573e846ac449e8683f8833c5b26a",
+  "sha256": "67acb466bce06a390e56a2738e9a0fdb351a40d310a8adf54456a639ca137adb",
+  "counts": {
+    "GNU": {
+      "i_policy": 35,
+      "n_pass": 188,
+      "y_pass": 93,
+      "y_fail": 2
+    },
+    "LLVM": {
+      "i_policy": 35,
+      "n_pass": 188,
+      "y_pass": 93,
+      "y_fail": 2
+    }
+  },
+  "skipped": 0,
+  "rejected_before_parse": 50,
+  "accept_reparse_problem": 0,
+  "strict_object_contract": true,
+  "syntax_corpus_deviations": [
+    [
+      "GNU",
+      "y_object_duplicated_key.json"
+    ],
+    [
+      "GNU",
+      "y_object_duplicated_key_and_value.json"
+    ],
+    [
+      "LLVM",
+      "y_object_duplicated_key.json"
+    ],
+    [
+      "LLVM",
+      "y_object_duplicated_key_and_value.json"
+    ]
+  ]
+}

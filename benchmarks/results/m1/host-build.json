@@ -1,0 +1,179 @@
+{
+  "seed": 33022,
+  "rounds": 10,
+  "system": "Darwin",
+  "machine": "arm64",
+  "source": "c742e9a9d4ca1b6794918dafafdac673fc35499ede867ee183b12c12c800b071",
+  "fc": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "trials": [
+    {
+      "trial": 0,
+      "jobs": "3",
+      "cold_ns": 4129057958,
+      "warm_ns": 21811250,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 0,
+      "jobs": "1",
+      "cold_ns": 8939408625,
+      "warm_ns": 22637584,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 1,
+      "jobs": "1",
+      "cold_ns": 8933804000,
+      "warm_ns": 22677250,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 1,
+      "jobs": "3",
+      "cold_ns": 4103132209,
+      "warm_ns": 23016584,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 2,
+      "jobs": "3",
+      "cold_ns": 4177530958,
+      "warm_ns": 22435500,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 2,
+      "jobs": "1",
+      "cold_ns": 8940958250,
+      "warm_ns": 22811708,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 3,
+      "jobs": "1",
+      "cold_ns": 8911056542,
+      "warm_ns": 22434167,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 3,
+      "jobs": "3",
+      "cold_ns": 4142900083,
+      "warm_ns": 22248208,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 4,
+      "jobs": "1",
+      "cold_ns": 8927299417,
+      "warm_ns": 22582958,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 4,
+      "jobs": "3",
+      "cold_ns": 4172485458,
+      "warm_ns": 22581083,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 5,
+      "jobs": "3",
+      "cold_ns": 4184484500,
+      "warm_ns": 23072917,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 5,
+      "jobs": "1",
+      "cold_ns": 8926442625,
+      "warm_ns": 23795000,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 6,
+      "jobs": "3",
+      "cold_ns": 4155207583,
+      "warm_ns": 20816917,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 6,
+      "jobs": "1",
+      "cold_ns": 8923659584,
+      "warm_ns": 22971917,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 7,
+      "jobs": "1",
+      "cold_ns": 8958274833,
+      "warm_ns": 20944917,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 7,
+      "jobs": "3",
+      "cold_ns": 4185314459,
+      "warm_ns": 22997875,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 8,
+      "jobs": "3",
+      "cold_ns": 4198513875,
+      "warm_ns": 22245125,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 8,
+      "jobs": "1",
+      "cold_ns": 8939907250,
+      "warm_ns": 22973541,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 9,
+      "jobs": "1",
+      "cold_ns": 8958167875,
+      "warm_ns": 22007834,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    },
+    {
+      "trial": 9,
+      "jobs": "3",
+      "cold_ns": 4202988584,
+      "warm_ns": 21091709,
+      "native_sha256": "4dff840e4c0d70bbf9cfcb40e197d2dea2a46a6eab632fe1b3220724a8ca0a01",
+      "fortran_sha256": "9d4a2ab8d226c61ed50d544a9eb97a7ea4344c8899175bd7ca1b4dd6d0a94cf4"
+    }
+  ],
+  "summary": {
+    "median_speedup": 2.1403280317503555,
+    "min_speedup": 2.1293027762114995,
+    "max_speedup": 2.177313219497091,
+    "1_cold_ns": 8936606312.5,
+    "1_warm_ns": 22657417.0,
+    "3_cold_ns": 4175008208.0,
+    "3_warm_ns": 22341854.0
+  }
+}

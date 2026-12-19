@@ -1,0 +1,27 @@
+{
+  "cpu": {
+    "ok": 240,
+    "zero step in range": 8,
+    "tensor index out of bounds": 120
+  },
+  "llvm": {
+    "ok": 240,
+    "zero step in range": 8,
+    "tensor index out of bounds": 120
+  },
+  "debug": {
+    "ok": 240,
+    "zero step in range": 8,
+    "tensor index out of bounds": 120
+  },
+  "incremental": {
+    "ok": 240,
+    "zero step in range": 8,
+    "tensor index out of bounds": 120
+  },
+  "lto": {
+    "ok": 240,
+    "zero step in range": 8,
+    "tensor index out of bounds": 120
+  }
+}

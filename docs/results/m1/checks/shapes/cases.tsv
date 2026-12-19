@@ -1,0 +1,315 @@
+configuration	group	case	status	observed
+GNU	accepted	2	pass	positive shape assertions
+GNU	accepted	3	pass	positive shape assertions
+GNU	accepted	4	pass	positive shape assertions
+GNU	accepted	5	pass	positive shape assertions
+GNU	accepted	7	pass	positive shape assertions
+GNU	accepted	8	pass	positive shape assertions
+GNU	accepted	9	pass	positive shape assertions
+GNU	accepted	15	pass	positive shape assertions
+GNU	accepted	16	pass	positive shape assertions
+GNU	accepted	17	pass	positive shape assertions
+GNU	accepted	31	pass	positive shape assertions
+GNU	accepted	32	pass	positive shape assertions
+GNU	accepted	33	pass	positive shape assertions
+GNU	accepted	64	pass	positive shape assertions
+GNU	expected diagnostic	1	pass	F++ tensor index out of bounds at line 8
+GNU	expected diagnostic	2	pass	F++ tensor index out of bounds at line 10
+GNU	expected diagnostic	3	pass	F++ tensor index out of bounds at line 12
+GNU	expected diagnostic	4	pass	F++ tensor index out of bounds at line 14
+GNU	expected diagnostic	5	pass	F++ zero step in tensor slice at line 16
+GNU	expected diagnostic	6	pass	F++ zero step in tensor slice at line 18
+GNU	expected diagnostic	7	pass	F++ invalid tensor dimension at line 20
+GNU	expected diagnostic	8	pass	F++ tensor broadcast mismatch at line 22
+GNU	expected diagnostic	9	pass	F++ matmul inner dimensions differ at line 24
+GNU	expected diagnostic	10	pass	F++ reshape changes element count at line 26
+GNU	expected diagnostic	11	pass	F++ empty reduction has no extremum at line 28
+GNU	expected diagnostic	12	pass	F++ empty reduction has no extremum at line 30
+GNU	expected diagnostic	13	pass	F++ empty reduction has no extremum at line 32
+GNU	expected diagnostic	14	pass	F++ empty reduction has no extremum at line 34
+GNU	expected diagnostic	15	pass	F++ empty reduction has no extremum at line 36
+GNU	expected diagnostic	16	pass	F++ empty reduction has no extremum at line 38
+GNU	expected diagnostic	17	pass	F++ tensor index out of bounds at line 40
+GNU	expected diagnostic	18	pass	F++ tensor index out of bounds at line 44
+GNU	expected diagnostic	19	pass	F++ tensor index out of bounds at line 46
+GNU	expected diagnostic	20	pass	F++ tensor index out of bounds at line 48
+GNU	expected diagnostic	21	pass	F++ tensor index out of bounds at line 50
+GNU	expected diagnostic	22	pass	F++ tensor axis out of range at line 52
+GNU	expected diagnostic	23	pass	F++ reduction axis out of range at line 54
+GNU	expected diagnostic	24	pass	F++ tensor element limit at line 56
+GNU	expected diagnostic	25	pass	F++ empty specialized operand at line 58
+GNU	expected diagnostic	26	pass	F++ empty specialized operand at line 60
+GNU	expected diagnostic	27	pass	F++ matmul inner dimensions differ at line 62
+GNU	expected diagnostic	28	pass	F++ only one inferred reshape dimension is allowed at line 64
+GNU	expected diagnostic	29	pass	F++ cannot infer a reshape dimension from a zero product at line 66
+GNU	expected diagnostic	30	pass	F++ reshape changes element count at line 68
+GNU	expected diagnostic	31	pass	F++ reshape changes element count at line 70
+GNU	Python slicing	4096	pass	b6387934917700988d33035b0fbb18931f9d44e40c1e2b9090be5f21e1233482
+LLVM	accepted	2	pass	positive shape assertions
+LLVM	accepted	3	pass	positive shape assertions
+LLVM	accepted	4	pass	positive shape assertions
+LLVM	accepted	5	pass	positive shape assertions
+LLVM	accepted	7	pass	positive shape assertions
+LLVM	accepted	8	pass	positive shape assertions
+LLVM	accepted	9	pass	positive shape assertions
+LLVM	accepted	15	pass	positive shape assertions
+LLVM	accepted	16	pass	positive shape assertions
+LLVM	accepted	17	pass	positive shape assertions
+LLVM	accepted	31	pass	positive shape assertions
+LLVM	accepted	32	pass	positive shape assertions
+LLVM	accepted	33	pass	positive shape assertions
+LLVM	accepted	64	pass	positive shape assertions
+LLVM	expected diagnostic	1	pass	F++ tensor index out of bounds at line 8
+LLVM	expected diagnostic	2	pass	F++ tensor index out of bounds at line 10
+LLVM	expected diagnostic	3	pass	F++ tensor index out of bounds at line 12
+LLVM	expected diagnostic	4	pass	F++ tensor index out of bounds at line 14
+LLVM	expected diagnostic	5	pass	F++ zero step in tensor slice at line 16
+LLVM	expected diagnostic	6	pass	F++ zero step in tensor slice at line 18
+LLVM	expected diagnostic	7	pass	F++ invalid tensor dimension at line 20
+LLVM	expected diagnostic	8	pass	F++ tensor broadcast mismatch at line 22
+LLVM	expected diagnostic	9	pass	F++ matmul inner dimensions differ at line 24
+LLVM	expected diagnostic	10	pass	F++ reshape changes element count at line 26
+LLVM	expected diagnostic	11	pass	F++ empty reduction has no extremum at line 28
+LLVM	expected diagnostic	12	pass	F++ empty reduction has no extremum at line 30
+LLVM	expected diagnostic	13	pass	F++ empty reduction has no extremum at line 32
+LLVM	expected diagnostic	14	pass	F++ empty reduction has no extremum at line 34
+LLVM	expected diagnostic	15	pass	F++ empty reduction has no extremum at line 36
+LLVM	expected diagnostic	16	pass	F++ empty reduction has no extremum at line 38
+LLVM	expected diagnostic	17	pass	F++ tensor index out of bounds at line 40
+LLVM	expected diagnostic	18	pass	F++ tensor index out of bounds at line 44
+LLVM	expected diagnostic	19	pass	F++ tensor index out of bounds at line 46
+LLVM	expected diagnostic	20	pass	F++ tensor index out of bounds at line 48
+LLVM	expected diagnostic	21	pass	F++ tensor index out of bounds at line 50
+LLVM	expected diagnostic	22	pass	F++ tensor axis out of range at line 52
+LLVM	expected diagnostic	23	pass	F++ reduction axis out of range at line 54
+LLVM	expected diagnostic	24	pass	F++ tensor element limit at line 56
+LLVM	expected diagnostic	25	pass	F++ empty specialized operand at line 58
+LLVM	expected diagnostic	26	pass	F++ empty specialized operand at line 60
+LLVM	expected diagnostic	27	pass	F++ matmul inner dimensions differ at line 62
+LLVM	expected diagnostic	28	pass	F++ only one inferred reshape dimension is allowed at line 64
+LLVM	expected diagnostic	29	pass	F++ cannot infer a reshape dimension from a zero product at line 66
+LLVM	expected diagnostic	30	pass	F++ reshape changes element count at line 68
+LLVM	expected diagnostic	31	pass	F++ reshape changes element count at line 70
+LLVM	Python slicing	4096	pass	b6387934917700988d33035b0fbb18931f9d44e40c1e2b9090be5f21e1233482
+checked	accepted	2	pass	positive shape assertions
+checked	accepted	3	pass	positive shape assertions
+checked	accepted	4	pass	positive shape assertions
+checked	accepted	5	pass	positive shape assertions
+checked	accepted	7	pass	positive shape assertions
+checked	accepted	8	pass	positive shape assertions
+checked	accepted	9	pass	positive shape assertions
+checked	accepted	15	pass	positive shape assertions
+checked	accepted	16	pass	positive shape assertions
+checked	accepted	17	pass	positive shape assertions
+checked	accepted	31	pass	positive shape assertions
+checked	accepted	32	pass	positive shape assertions
+checked	accepted	33	pass	positive shape assertions
+checked	accepted	64	pass	positive shape assertions
+checked	expected diagnostic	1	pass	F++ tensor index out of bounds at line 8
+checked	expected diagnostic	2	pass	F++ tensor index out of bounds at line 10
+checked	expected diagnostic	3	pass	F++ tensor index out of bounds at line 12
+checked	expected diagnostic	4	pass	F++ tensor index out of bounds at line 14
+checked	expected diagnostic	5	pass	F++ zero step in tensor slice at line 16
+checked	expected diagnostic	6	pass	F++ zero step in tensor slice at line 18
+checked	expected diagnostic	7	pass	F++ invalid tensor dimension at line 20
+checked	expected diagnostic	8	pass	F++ tensor broadcast mismatch at line 22
+checked	expected diagnostic	9	pass	F++ matmul inner dimensions differ at line 24
+checked	expected diagnostic	10	pass	F++ reshape changes element count at line 26
+checked	expected diagnostic	11	pass	F++ empty reduction has no extremum at line 28
+checked	expected diagnostic	12	pass	F++ empty reduction has no extremum at line 30
+checked	expected diagnostic	13	pass	F++ empty reduction has no extremum at line 32
+checked	expected diagnostic	14	pass	F++ empty reduction has no extremum at line 34
+checked	expected diagnostic	15	pass	F++ empty reduction has no extremum at line 36
+checked	expected diagnostic	16	pass	F++ empty reduction has no extremum at line 38
+checked	expected diagnostic	17	pass	F++ tensor index out of bounds at line 40
+checked	expected diagnostic	18	pass	F++ tensor index out of bounds at line 44
+checked	expected diagnostic	19	pass	F++ tensor index out of bounds at line 46
+checked	expected diagnostic	20	pass	F++ tensor index out of bounds at line 48
+checked	expected diagnostic	21	pass	F++ tensor index out of bounds at line 50
+checked	expected diagnostic	22	pass	F++ tensor axis out of range at line 52
+checked	expected diagnostic	23	pass	F++ reduction axis out of range at line 54
+checked	expected diagnostic	24	pass	F++ tensor element limit at line 56
+checked	expected diagnostic	25	pass	F++ empty specialized operand at line 58
+checked	expected diagnostic	26	pass	F++ empty specialized operand at line 60
+checked	expected diagnostic	27	pass	F++ matmul inner dimensions differ at line 62
+checked	expected diagnostic	28	pass	F++ only one inferred reshape dimension is allowed at line 64
+checked	expected diagnostic	29	pass	F++ cannot infer a reshape dimension from a zero product at line 66
+checked	expected diagnostic	30	pass	F++ reshape changes element count at line 68
+checked	expected diagnostic	31	pass	F++ reshape changes element count at line 70
+checked	Python slicing	4096	pass	b6387934917700988d33035b0fbb18931f9d44e40c1e2b9090be5f21e1233482
+incremental	accepted	2	pass	positive shape assertions
+incremental	accepted	3	pass	positive shape assertions
+incremental	accepted	4	pass	positive shape assertions
+incremental	accepted	5	pass	positive shape assertions
+incremental	accepted	7	pass	positive shape assertions
+incremental	accepted	8	pass	positive shape assertions
+incremental	accepted	9	pass	positive shape assertions
+incremental	accepted	15	pass	positive shape assertions
+incremental	accepted	16	pass	positive shape assertions
+incremental	accepted	17	pass	positive shape assertions
+incremental	accepted	31	pass	positive shape assertions
+incremental	accepted	32	pass	positive shape assertions
+incremental	accepted	33	pass	positive shape assertions
+incremental	accepted	64	pass	positive shape assertions
+incremental	expected diagnostic	1	pass	F++ tensor index out of bounds at line 8
+incremental	expected diagnostic	2	pass	F++ tensor index out of bounds at line 10
+incremental	expected diagnostic	3	pass	F++ tensor index out of bounds at line 12
+incremental	expected diagnostic	4	pass	F++ tensor index out of bounds at line 14
+incremental	expected diagnostic	5	pass	F++ zero step in tensor slice at line 16
+incremental	expected diagnostic	6	pass	F++ zero step in tensor slice at line 18
+incremental	expected diagnostic	7	pass	F++ invalid tensor dimension at line 20
+incremental	expected diagnostic	8	pass	F++ tensor broadcast mismatch at line 22
+incremental	expected diagnostic	9	pass	F++ matmul inner dimensions differ at line 24
+incremental	expected diagnostic	10	pass	F++ reshape changes element count at line 26
+incremental	expected diagnostic	11	pass	F++ empty reduction has no extremum at line 28
+incremental	expected diagnostic	12	pass	F++ empty reduction has no extremum at line 30
+incremental	expected diagnostic	13	pass	F++ empty reduction has no extremum at line 32
+incremental	expected diagnostic	14	pass	F++ empty reduction has no extremum at line 34
+incremental	expected diagnostic	15	pass	F++ empty reduction has no extremum at line 36
+incremental	expected diagnostic	16	pass	F++ empty reduction has no extremum at line 38
+incremental	expected diagnostic	17	pass	F++ tensor index out of bounds at line 40
+incremental	expected diagnostic	18	pass	F++ tensor index out of bounds at line 44
+incremental	expected diagnostic	19	pass	F++ tensor index out of bounds at line 46
+incremental	expected diagnostic	20	pass	F++ tensor index out of bounds at line 48
+incremental	expected diagnostic	21	pass	F++ tensor index out of bounds at line 50
+incremental	expected diagnostic	22	pass	F++ tensor axis out of range at line 52
+incremental	expected diagnostic	23	pass	F++ reduction axis out of range at line 54
+incremental	expected diagnostic	24	pass	F++ tensor element limit at line 56
+incremental	expected diagnostic	25	pass	F++ empty specialized operand at line 58
+incremental	expected diagnostic	26	pass	F++ empty specialized operand at line 60
+incremental	expected diagnostic	27	pass	F++ matmul inner dimensions differ at line 62
+incremental	expected diagnostic	28	pass	F++ only one inferred reshape dimension is allowed at line 64
+incremental	expected diagnostic	29	pass	F++ cannot infer a reshape dimension from a zero product at line 66
+incremental	expected diagnostic	30	pass	F++ reshape changes element count at line 68
+incremental	expected diagnostic	31	pass	F++ reshape changes element count at line 70
+incremental	Python slicing	4096	pass	b6387934917700988d33035b0fbb18931f9d44e40c1e2b9090be5f21e1233482
+LTO	accepted	2	pass	positive shape assertions
+LTO	accepted	3	pass	positive shape assertions
+LTO	accepted	4	pass	positive shape assertions
+LTO	accepted	5	pass	positive shape assertions
+LTO	accepted	7	pass	positive shape assertions
+LTO	accepted	8	pass	positive shape assertions
+LTO	accepted	9	pass	positive shape assertions
+LTO	accepted	15	pass	positive shape assertions
+LTO	accepted	16	pass	positive shape assertions
+LTO	accepted	17	pass	positive shape assertions
+LTO	accepted	31	pass	positive shape assertions
+LTO	accepted	32	pass	positive shape assertions
+LTO	accepted	33	pass	positive shape assertions
+LTO	accepted	64	pass	positive shape assertions
+LTO	expected diagnostic	1	pass	F++ tensor index out of bounds at line 8
+LTO	expected diagnostic	2	pass	F++ tensor index out of bounds at line 10
+LTO	expected diagnostic	3	pass	F++ tensor index out of bounds at line 12
+LTO	expected diagnostic	4	pass	F++ tensor index out of bounds at line 14
+LTO	expected diagnostic	5	pass	F++ zero step in tensor slice at line 16
+LTO	expected diagnostic	6	pass	F++ zero step in tensor slice at line 18
+LTO	expected diagnostic	7	pass	F++ invalid tensor dimension at line 20
+LTO	expected diagnostic	8	pass	F++ tensor broadcast mismatch at line 22
+LTO	expected diagnostic	9	pass	F++ matmul inner dimensions differ at line 24
+LTO	expected diagnostic	10	pass	F++ reshape changes element count at line 26
+LTO	expected diagnostic	11	pass	F++ empty reduction has no extremum at line 28
+LTO	expected diagnostic	12	pass	F++ empty reduction has no extremum at line 30
+LTO	expected diagnostic	13	pass	F++ empty reduction has no extremum at line 32
+LTO	expected diagnostic	14	pass	F++ empty reduction has no extremum at line 34
+LTO	expected diagnostic	15	pass	F++ empty reduction has no extremum at line 36
+LTO	expected diagnostic	16	pass	F++ empty reduction has no extremum at line 38
+LTO	expected diagnostic	17	pass	F++ tensor index out of bounds at line 40
+LTO	expected diagnostic	18	pass	F++ tensor index out of bounds at line 44
+LTO	expected diagnostic	19	pass	F++ tensor index out of bounds at line 46
+LTO	expected diagnostic	20	pass	F++ tensor index out of bounds at line 48
+LTO	expected diagnostic	21	pass	F++ tensor index out of bounds at line 50
+LTO	expected diagnostic	22	pass	F++ tensor axis out of range at line 52
+LTO	expected diagnostic	23	pass	F++ reduction axis out of range at line 54
+LTO	expected diagnostic	24	pass	F++ tensor element limit at line 56
+LTO	expected diagnostic	25	pass	F++ empty specialized operand at line 58
+LTO	expected diagnostic	26	pass	F++ empty specialized operand at line 60
+LTO	expected diagnostic	27	pass	F++ matmul inner dimensions differ at line 62
+LTO	expected diagnostic	28	pass	F++ only one inferred reshape dimension is allowed at line 64
+LTO	expected diagnostic	29	pass	F++ cannot infer a reshape dimension from a zero product at line 66
+LTO	expected diagnostic	30	pass	F++ reshape changes element count at line 68
+LTO	expected diagnostic	31	pass	F++ reshape changes element count at line 70
+LTO	Python slicing	4096	pass	b6387934917700988d33035b0fbb18931f9d44e40c1e2b9090be5f21e1233482
+GNU	unchanged default	broadcast	pass	accepted
+GNU	preview	broadcast	pass	accepted
+LLVM	unchanged default	broadcast	pass	accepted
+LLVM	preview	broadcast	pass	accepted
+checked	unchanged default	broadcast	pass	accepted
+checked	preview	broadcast	pass	accepted
+GNU	unchanged default	reverse	pass	accepted
+GNU	preview	reverse	pass	accepted
+LLVM	unchanged default	reverse	pass	accepted
+LLVM	preview	reverse	pass	accepted
+checked	unchanged default	reverse	pass	accepted
+checked	preview	reverse	pass	accepted
+GNU	unchanged default	negative-static	pass	rejected
+GNU	preview	negative-static	pass	accepted
+LLVM	unchanged default	negative-static	pass	rejected
+LLVM	preview	negative-static	pass	accepted
+checked	unchanged default	negative-static	pass	rejected
+checked	preview	negative-static	pass	accepted
+GNU	unchanged default	negative-dynamic	pass	rejected
+GNU	preview	negative-dynamic	pass	accepted
+LLVM	unchanged default	negative-dynamic	pass	rejected
+LLVM	preview	negative-dynamic	pass	accepted
+checked	unchanged default	negative-dynamic	pass	rejected
+checked	preview	negative-dynamic	pass	accepted
+GNU	unchanged default	zero-static	pass	rejected
+GNU	preview	zero-static	pass	accepted
+LLVM	unchanged default	zero-static	pass	rejected
+LLVM	preview	zero-static	pass	accepted
+checked	unchanged default	zero-static	pass	rejected
+checked	preview	zero-static	pass	accepted
+GNU	unchanged default	zero-dynamic	pass	rejected
+GNU	preview	zero-dynamic	pass	accepted
+LLVM	unchanged default	zero-dynamic	pass	rejected
+LLVM	preview	zero-dynamic	pass	accepted
+checked	unchanged default	zero-dynamic	pass	rejected
+checked	preview	zero-dynamic	pass	accepted
+GNU	unchanged default	empty-slice	pass	rejected
+GNU	preview	empty-slice	pass	accepted
+LLVM	unchanged default	empty-slice	pass	rejected
+LLVM	preview	empty-slice	pass	accepted
+checked	unchanged default	empty-slice	pass	rejected
+checked	preview	empty-slice	pass	accepted
+GNU	unchanged default	zero-reduction	pass	rejected
+GNU	preview	zero-reduction	pass	accepted
+LLVM	unchanged default	zero-reduction	pass	rejected
+LLVM	preview	zero-reduction	pass	accepted
+checked	unchanged default	zero-reduction	pass	rejected
+checked	preview	zero-reduction	pass	accepted
+GNU	unchanged default	empty-inner-product	pass	rejected
+GNU	preview	empty-inner-product	pass	accepted
+LLVM	unchanged default	empty-inner-product	pass	rejected
+LLVM	preview	empty-inner-product	pass	accepted
+checked	unchanged default	empty-inner-product	pass	rejected
+checked	preview	empty-inner-product	pass	accepted
+GNU	unchanged default	broadcast-zero	pass	rejected
+GNU	preview	broadcast-zero	pass	accepted
+LLVM	unchanged default	broadcast-zero	pass	rejected
+LLVM	preview	broadcast-zero	pass	accepted
+checked	unchanged default	broadcast-zero	pass	rejected
+checked	preview	broadcast-zero	pass	accepted
+GNU	unchanged default	rank-zero	pass	rejected
+GNU	preview	rank-zero	pass	accepted
+LLVM	unchanged default	rank-zero	pass	rejected
+LLVM	preview	rank-zero	pass	accepted
+checked	unchanged default	rank-zero	pass	rejected
+checked	preview	rank-zero	pass	accepted
+cached	cache transition	0	pass	preview
+cached	cache transition	1	pass	preview
+cached	cache transition	2	pass	default
+cached	cache transition	3	pass	preview
+cached	cache transition	4	pass	default
+cached	cache transition	5	pass	default
+project cache	cache transition	0	pass	preview
+project cache	cache transition	1	pass	preview
+project cache	cache transition	2	pass	default
+project cache	cache transition	3	pass	preview
+project cache	cache transition	4	pass	default
+project cache	cache transition	5	pass	default
+GNU	invalid shape expression	print(len(zeros(())))	pass	rejected
+GNU	invalid shape expression	print(ones(())[-1])	pass	rejected
+GNU	invalid shape expression	print(arange(3)[-4])	pass	rejected
+GNU	invalid shape expression	print(zeros(-1,3))	pass	rejected
+GNU	invalid shape expression	print(zeros(4)[::0])	pass	rejected
+GPU	explicit unsupported mode	--gpu	pass	explicit refusal

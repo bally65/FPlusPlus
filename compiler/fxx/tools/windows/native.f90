@@ -88,12 +88,12 @@ program fpp_windows
   end interface
   character(*),parameter::nul=c_null_char
   character(260) buf
-  character(512) args(32)
+  character(512) args(40)
   character(:),allocatable::extra
   character(:),allocatable::directory,mode,input,destination,tmp,host,device,binary,operator,action
   integer n,i,count
   integer(c_intptr_t) rc
-  logical exists,deny,use_flang,m1,stable,native,borrow,selected
+  logical exists,deny,use_flang,m1,stable,native,borrow,selected,services
   host=''
   device=''
   binary=''
@@ -119,7 +119,7 @@ program fpp_windows
   input=full_name(arg(2))
   deny=.false.
   use_flang=.false.;m1=.false.;stable=.false.;native=.false.;borrow=.false.;selected=.false.
-  extra=''
+  extra='';services=.false.
   i=3
   do while(i<=count)
     select case(arg(i))
@@ -131,6 +131,8 @@ program fpp_windows
       selected=.true.;m1=arg(i)=="--std=m1"
     case("--stable-output")
       stable=.true.
+    case("--services")
+      native=.true.;services=.true.
     case("--system")
       native=.true.
     case("--borrow-check")
@@ -163,6 +165,11 @@ program fpp_windows
   call environment("FPLUS_MODULE_DIR","")
   call environment("FPLUS_LSP_OVERLAY","")
   call environment("FPLUS_PACKAGE_DIR","")
+  if(services.and.(borrow.or.m1.or.deny))call fail("local services need the explicit 1.4 native interface")
+  if(services.and.mode=="build")then
+    inquire(file=directory//"services.o",exist=exists)
+    if(.not.exists)call fail("rebuild the host with FPP_WINDOWS_SERVICES=1 and the OpenSSL and SQLite packages")
+  end if
   if((m1.or.borrow.or.deny).and.len(extra)>0)call fail("checked programs cannot link native inputs")
   call environment("FPP_M1",merge("1","0",m1))
   call environment("FPP_ARRAY_PREVIEW",merge("1","0",m1))
@@ -253,7 +260,11 @@ contains
   subroutine native_objects()
     if(.not.native.and.len(extra)==0)return
     args(n+1)="-x";args(n+2)="none";n=n+2
-    if(native)then
+    if(services)then
+      n=n+1;args(n)=directory//"services.o"
+      args(n+1:n+7)=[character(512)::"-lsqlite3","-lcrypto","-lcrypt32","-lws2_32","-lbcrypt","-ladvapi32","-luser32"]
+      n=n+7
+    else if(native)then
       n=n+1;args(n)=directory//"system.o"
     end if
     if(len(extra)>0)then

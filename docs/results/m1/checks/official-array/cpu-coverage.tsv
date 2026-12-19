@@ -1,0 +1,1387 @@
+node	result	profile
+array_api_tests/test_array_object.py::test_getitem	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_setitem	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_getitem_masking	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_setitem_masking	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_getitem_arrays_and_ints_1[1]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_getitem_arrays_and_ints_1[None]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_getitem_arrays_and_ints_2[1]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_getitem_arrays_and_ints_2[None]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__bool__(bool)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__int__(uint8)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__int__(uint16)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__int__(uint32)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__int__(uint64)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__int__(int8)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__int__(int16)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__int__(int32)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__int__(int64)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__index__(uint8)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__index__(uint16)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__index__(uint32)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__index__(uint64)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__index__(int8)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__index__(int16)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__index__(int32)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__index__(int64)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__float__(float32)]	not run	outside the selected structural profile
+array_api_tests/test_array_object.py::test_scalar_casting[__float__(float64)]	not run	outside the selected structural profile
+array_api_tests/test_constants.py::test_irrational_numbers[e-2.718281828459045]	not run	outside the selected structural profile
+array_api_tests/test_constants.py::test_irrational_numbers[pi-3.141592653589793]	not run	outside the selected structural profile
+array_api_tests/test_constants.py::test_inf	not run	outside the selected structural profile
+array_api_tests/test_constants.py::test_nan	not run	outside the selected structural profile
+array_api_tests/test_constants.py::test_newaxis	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_arange	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_asarray_scalars	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_asarray_arrays	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_empty	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_empty_like	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_eye	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_tril	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_triu	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_full	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_full_like	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_linspace	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_meshgrid	not run	outside the selected structural profile
+array_api_tests/test_creation_functions.py::test_ones	pass	F++ structure and index mapping
+array_api_tests/test_creation_functions.py::test_ones_like	pass	F++ structure and index mapping
+array_api_tests/test_creation_functions.py::test_zeros	pass	F++ structure and index mapping
+array_api_tests/test_creation_functions.py::test_zeros_like	pass	F++ structure and index mapping
+array_api_tests/test_data_type_functions.py::test_astype	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_broadcast_arrays	pass	F++ structure and index mapping
+array_api_tests/test_data_type_functions.py::TestBroadcastShapes::test_broadcast_shapes	pass	F++ structure and index mapping
+array_api_tests/test_data_type_functions.py::TestBroadcastShapes::test_empty	pass	F++ structure and index mapping
+array_api_tests/test_data_type_functions.py::TestBroadcastShapes::test_error	pass	F++ structure and index mapping
+array_api_tests/test_data_type_functions.py::test_broadcast_to	pass	F++ structure and index mapping
+array_api_tests/test_data_type_functions.py::test_can_cast	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_finfo[float32]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_finfo[float64]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_finfo[complex64]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_finfo[complex128]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_finfo_dtype[float32]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_finfo_dtype[float64]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_finfo_dtype[complex64]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_finfo_dtype[complex128]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo[int8]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo[int16]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo[int32]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo[int64]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo[uint8]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo[uint16]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo[uint32]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo[uint64]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo_dtype[int8]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo_dtype[int16]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo_dtype[int32]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo_dtype[int64]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo_dtype[uint8]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo_dtype[uint16]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo_dtype[uint32]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_iinfo_dtype[uint64]	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::test_isdtype	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::TestResultType::test_result_type	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::TestResultType::test_shuffled	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::TestResultType::test_arrays_and_dtypes	not run	outside the selected structural profile
+array_api_tests/test_data_type_functions.py::TestResultType::test_with_scalars	not run	outside the selected structural profile
+array_api_tests/test_dlpack.py::test_dlpack_device	not run	outside the selected structural profile
+array_api_tests/test_dlpack.py::test_dunder_dlpack	not run	outside the selected structural profile
+array_api_tests/test_dlpack.py::test_from_dlpack	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_fft	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_ifft	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_fftn	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_ifftn	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_rfft	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_irfft	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_rfftn	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_irfftn	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_hfft	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_ihfft	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_fftfreq	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_rfftfreq	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_shift_func[fftshift]	not run	outside the selected structural profile
+array_api_tests/test_fft.py::test_shift_func[ifftshift]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-cholesky]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-cross]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-det]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-diagonal]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-eigh]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-eigvalsh]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-inv]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-matmul]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-matrix_norm]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-matrix_power]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-matrix_rank]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-matrix_transpose]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-outer]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-pinv]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-qr]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-slogdet]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-solve]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-svd]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-svdvals]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-tensordot]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-trace]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-vecdot]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linalg-vector_norm]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-fft]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-ifft]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-fftn]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-ifftn]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-rfft]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-irfft]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-rfftn]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-irfftn]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-hfft]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-ihfft]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-fftfreq]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-rfftfreq]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-fftshift]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[fft-ifftshift]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[statistical-cumulative_sum]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[statistical-cumulative_prod]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[statistical-max]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[statistical-mean]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[statistical-min]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[statistical-prod]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[statistical-std]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[statistical-sum]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[statistical-var]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[set-isin]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[set-unique_all]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[set-unique_counts]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[set-unique_inverse]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[set-unique_values]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[searching-argmax]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[searching-argmin]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[searching-count_nonzero]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[searching-nonzero]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[searching-searchsorted]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[searching-where]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-arange]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-asarray]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-empty]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-empty_like]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-eye]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-from_dlpack]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-full]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-full_like]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-linspace]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-meshgrid]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-ones]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-ones_like]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-tril]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-triu]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-zeros]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[creation-zeros_like]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[utility-all]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[utility-any]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[utility-diff]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-broadcast_arrays]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-broadcast_shapes]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-broadcast_to]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-concat]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-expand_dims]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-flip]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-moveaxis]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-permute_dims]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-repeat]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-reshape]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-roll]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-squeeze]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-stack]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-tile]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[manipulation-unstack]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[sorting-argsort]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[sorting-sort]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[data_type-astype]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[data_type-can_cast]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[data_type-finfo]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[data_type-iinfo]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[data_type-isdtype]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[data_type-result_type]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-abs]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-acos]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-acosh]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-add]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-asin]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-asinh]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-atan]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-atan2]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-atanh]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-bitwise_and]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-bitwise_left_shift]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-bitwise_invert]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-bitwise_or]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-bitwise_right_shift]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-bitwise_xor]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-ceil]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-clip]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-conj]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-copysign]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-cos]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-cosh]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-divide]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-equal]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-exp]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-expm1]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-floor]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-floor_divide]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-greater]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-greater_equal]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-hypot]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-imag]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-isfinite]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-isinf]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-isnan]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-less]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-less_equal]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-log]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-log1p]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-log2]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-log10]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-logaddexp]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-logical_and]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-logical_not]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-logical_or]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-logical_xor]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-maximum]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-minimum]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-multiply]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-negative]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-nextafter]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-not_equal]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-positive]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-pow]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-real]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-reciprocal]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-remainder]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-round]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-sign]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-signbit]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-sin]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-sinh]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-square]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-sqrt]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-subtract]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-tan]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-tanh]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[elementwise-trunc]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linear_algebra-matmul]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linear_algebra-matrix_transpose]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linear_algebra-tensordot]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[linear_algebra-vecdot]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[indexing-take]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[indexing-take_along_axis]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[info-__array_namespace_info__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__abs__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__add__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__and__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__array_namespace__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__bool__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__complex__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__dlpack__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__dlpack_device__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__eq__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__float__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__floordiv__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__ge__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__getitem__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__gt__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__index__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__int__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__invert__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__le__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__lshift__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__lt__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__matmul__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__mod__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__mul__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__ne__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__neg__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__or__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__pos__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__pow__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__rshift__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__setitem__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__sub__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__truediv__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-__xor__]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_method-to_device]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_attribute-T]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_attribute-device]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_attribute-dtype]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_attribute-mT]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_attribute-ndim]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_attribute-shape]	not run	outside the selected structural profile
+array_api_tests/test_has_names.py::test_has_names[array_attribute-size]	not run	outside the selected structural profile
+array_api_tests/test_indexing_functions.py::test_take	not run	outside the selected structural profile
+array_api_tests/test_indexing_functions.py::test_take_along_axis	not run	outside the selected structural profile
+array_api_tests/test_inspection_functions.py::TestInspection::test_capabilities	not run	outside the selected structural profile
+array_api_tests/test_inspection_functions.py::TestInspection::test_devices	not run	outside the selected structural profile
+array_api_tests/test_inspection_functions.py::TestInspection::test_default_dtypes	not run	outside the selected structural profile
+array_api_tests/test_inspection_functions.py::test_array_namespace_info_dtypes	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_cholesky	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_cross	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_det	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_diagonal	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_eigh	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_eigvalsh	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_eig	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_eigvals	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_inv	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_linalg_matmul	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_matmul	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_matrix_norm	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_matrix_power	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_matrix_rank	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_linalg_matrix_transpose	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_matrix_transpose	pass	F++ structure and index mapping
+array_api_tests/test_linalg.py::test_outer	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_pinv	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_qr	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_slogdet	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_solve	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_svd	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_svdvals	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_linalg_tensordot	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_tensordot	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_trace	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_linalg_vecdot	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_vecdot	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_vecdot_conj	not run	outside the selected structural profile
+array_api_tests/test_linalg.py::test_vector_norm	not run	outside the selected structural profile
+array_api_tests/test_manipulation_functions.py::test_concat	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::TestExpandDims::test_expand_dims	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::TestExpandDims::test_expand_dims_tuples	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_moveaxis	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_squeeze	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_flip	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_permute_dims	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_repeat	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_reshape	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_roll	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_stack	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_tile	pass	F++ structure and index mapping
+array_api_tests/test_manipulation_functions.py::test_unstack	pass	F++ structure and index mapping
+array_api_tests/test_operators_and_elementwise_functions.py::test_abs[abs]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_abs[__abs__]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_acos	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_acosh	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_add[add(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_add[__add__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_add[__add__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_add[__iadd__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_add[__iadd__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_asin	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_asinh	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_atan	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_atan2	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_atanh	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_and[bitwise_and(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_and[__and__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_and[__and__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_and[__iand__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_and[__iand__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_left_shift[bitwise_left_shift(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_left_shift[__lshift__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_left_shift[__lshift__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_left_shift[__ilshift__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_left_shift[__ilshift__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_invert[bitwise_invert]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_invert[__invert__]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_or[bitwise_or(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_or[__or__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_or[__or__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_or[__ior__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_or[__ior__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_right_shift[bitwise_right_shift(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_right_shift[__rshift__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_right_shift[__rshift__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_right_shift[__irshift__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_right_shift[__irshift__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_xor[bitwise_xor(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_xor[__xor__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_xor[__xor__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_xor[__ixor__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_bitwise_xor[__ixor__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_ceil	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_clip	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_conj	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_copysign	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_cos	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_cosh	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_divide[divide(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_divide[__truediv__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_divide[__truediv__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_divide[__itruediv__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_divide[__itruediv__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_equal[equal(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_equal[__eq__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_equal[__eq__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_exp	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_expm1	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_floor	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_floor_divide[floor_divide(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_floor_divide[__floordiv__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_floor_divide[__floordiv__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_floor_divide[__ifloordiv__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_floor_divide[__ifloordiv__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_greater[greater(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_greater[__gt__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_greater[__gt__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_greater_equal[greater_equal(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_greater_equal[__ge__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_greater_equal[__ge__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_hypot	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_imag	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_isfinite	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_isinf	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_isnan	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_less[less(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_less[__lt__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_less[__lt__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_less_equal[less_equal(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_less_equal[__le__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_less_equal[__le__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_log	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_log1p	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_log2	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_log10	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_logaddexp	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_logical_not	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_logical_and	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_logical_or	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_logical_xor	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_maximum	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_minimum	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_multiply[multiply(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_multiply[__mul__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_multiply[__mul__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_multiply[__imul__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_multiply[__imul__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_negative[negative]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_negative[__neg__]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_not_equal[not_equal(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_not_equal[__ne__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_not_equal[__ne__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_nextafter	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_positive[positive]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_positive[__pos__]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_pow[pow(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_pow[__pow__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_pow[__pow__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_pow[__ipow__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_pow[__ipow__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_real	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_reciprocal	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_remainder[remainder(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_remainder[__mod__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_remainder[__mod__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_remainder[__imod__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_remainder[__imod__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_round	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_signbit	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_sign	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_sin	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_sinh	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_square	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_sqrt	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_subtract[subtract(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_subtract[__sub__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_subtract[__sub__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_subtract[__isub__(x1, x2)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_subtract[__isub__(x, s)]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_tan	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_tanh	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_trunc	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[add]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[atan2]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[copysign]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[divide]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[hypot]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[logaddexp]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[nextafter]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[maximum]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[minimum]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[multiply]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[subtract]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[equal]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[not_equal]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[less]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[less_equal]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[greater]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[greater_equal]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_real[pow]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_bool[logical_and]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_bool[logical_or]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_bool[logical_xor]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_int[floor_divide]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_int[remainder]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_bitwise[bitwise_and]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_bitwise[bitwise_or]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_bitwise[bitwise_xor]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_bitwise_shifts[bitwise_left_shift]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_binary_with_scalars_bitwise_shifts[bitwise_right_shift]	not run	outside the selected structural profile
+array_api_tests/test_operators_and_elementwise_functions.py::test_where_with_scalars	not run	outside the selected structural profile
+array_api_tests/test_searching_functions.py::test_argmax	not run	outside the selected structural profile
+array_api_tests/test_searching_functions.py::test_argmin	not run	outside the selected structural profile
+array_api_tests/test_searching_functions.py::test_count_nonzero	not run	outside the selected structural profile
+array_api_tests/test_searching_functions.py::test_nonzero_zerodim_error	not run	outside the selected structural profile
+array_api_tests/test_searching_functions.py::test_nonzero	not run	outside the selected structural profile
+array_api_tests/test_searching_functions.py::test_where	not run	outside the selected structural profile
+array_api_tests/test_searching_functions.py::test_searchsorted	not run	outside the selected structural profile
+array_api_tests/test_searching_functions.py::test_searchsorted_with_scalars	not run	outside the selected structural profile
+array_api_tests/test_set_functions.py::test_unique_all	not run	outside the selected structural profile
+array_api_tests/test_set_functions.py::test_unique_counts	not run	outside the selected structural profile
+array_api_tests/test_set_functions.py::test_unique_inverse	not run	outside the selected structural profile
+array_api_tests/test_set_functions.py::test_unique_values	not run	outside the selected structural profile
+array_api_tests/test_set_functions.py::TestIsin::test_isin	not run	outside the selected structural profile
+array_api_tests/test_set_functions.py::TestIsin::test_isin_scalars	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[cumulative_sum]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[cumulative_prod]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[max]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[mean]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[min]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[prod]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[std]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[sum]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[var]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[isin]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[unique_all]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[unique_counts]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[unique_inverse]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[unique_values]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[argmax]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[argmin]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[count_nonzero]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[nonzero]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[searchsorted]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[where]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[arange]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[asarray]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[empty]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[empty_like]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[eye]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[from_dlpack]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[full]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[full_like]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[linspace]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[meshgrid]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[ones]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[ones_like]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[tril]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[triu]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[zeros]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[zeros_like]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[all]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[any]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[diff]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[broadcast_arrays]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[broadcast_shapes]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[broadcast_to]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[concat]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[expand_dims]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[flip]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[moveaxis]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[permute_dims]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[repeat]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[reshape]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[roll]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[squeeze]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[stack]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[tile]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[unstack]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[argsort]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[sort]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[astype]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[can_cast]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[finfo]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[iinfo]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[isdtype]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[result_type]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[abs]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[acos]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[acosh]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[add]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[asin]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[asinh]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[atan]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[atan2]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[atanh]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[bitwise_and]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[bitwise_left_shift]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[bitwise_invert]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[bitwise_or]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[bitwise_right_shift]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[bitwise_xor]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[ceil]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[clip]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[conj]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[copysign]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[cos]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[cosh]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[divide]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[equal]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[exp]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[expm1]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[floor]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[floor_divide]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[greater]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[greater_equal]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[hypot]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[imag]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[isfinite]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[isinf]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[isnan]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[less]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[less_equal]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[log]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[log1p]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[log2]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[log10]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[logaddexp]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[logical_and]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[logical_not]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[logical_or]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[logical_xor]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[maximum]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[minimum]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[multiply]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[negative]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[nextafter]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[not_equal]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[positive]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[pow]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[real]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[reciprocal]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[remainder]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[round]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[sign]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[signbit]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[sin]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[sinh]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[square]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[sqrt]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[subtract]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[tan]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[tanh]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[trunc]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[matmul]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[matrix_transpose]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[tensordot]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[vecdot]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[take]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[take_along_axis]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_func_signature[__array_namespace_info__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.cholesky]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.cross]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.det]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.diagonal]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.eigh]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.eigvalsh]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.inv]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.matmul]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.matrix_norm]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.matrix_power]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.matrix_rank]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.matrix_transpose]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.outer]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.pinv]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.qr]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.slogdet]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.solve]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.svd]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.svdvals]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.tensordot]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.trace]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.vecdot]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[linalg.vector_norm]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.fft]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.ifft]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.fftn]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.ifftn]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.rfft]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.irfft]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.rfftn]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.irfftn]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.hfft]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.ihfft]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.fftfreq]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.rfftfreq]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.fftshift]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_extension_func_signature[fft.ifftshift]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__abs__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__add__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__and__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__array_namespace__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__bool__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__complex__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__dlpack__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__dlpack_device__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__eq__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__float__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__floordiv__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__ge__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__getitem__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__gt__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__index__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__int__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__invert__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__le__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__lshift__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__lt__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__matmul__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__mod__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__mul__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__ne__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__neg__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__or__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__pos__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__pow__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__rshift__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__setitem__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__sub__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__truediv__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[__xor__]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_array_method_signature[to_device]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_info_func_signature[capabilities]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_info_func_signature[default_device]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_info_func_signature[default_dtypes]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_info_func_signature[devices]	not run	outside the selected structural profile
+array_api_tests/test_signatures.py::test_info_func_signature[dtypes]	not run	outside the selected structural profile
+array_api_tests/test_sorting_functions.py::test_argsort	not run	outside the selected structural profile
+array_api_tests/test_sorting_functions.py::test_sort	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[abs(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[abs(x_i is -0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[abs(x_i is -infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[__abs__(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[__abs__(x_i is -0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[__abs__(x_i is -infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(x_i > 1) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(x_i < -1) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(x_i is 1) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos((real(x_i) is +0 or real(x_i) == -0) and imag(x_i) is +0) -> \u03c0/2 - 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos((real(x_i) is +0 or real(x_i) == -0) and imag(x_i) is NaN) -> \u03c0/2 + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(isfinite(real(x_i)) and imag(x_i) is +infinity) -> \u03c0/2 - infinity j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(isfinite(real(x_i)) and real(x_i) != 0 and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(real(x_i) is -infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> \u03c0 - infinity j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(real(x_i) is +infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +0 - infinity j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(real(x_i) is -infinity and imag(x_i) is +infinity) -> 3\u03c0/4 - infinity j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(real(x_i) is +infinity and imag(x_i) is +infinity) -> \u03c0/4 - infinity j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos((real(x_i) is +infinity or real(x_i) == -infinity) and imag(x_i) is NaN) -> NaN \xb1 infinity j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(real(x_i) is NaN and isfinite(imag(x_i))) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(real(x_i) is NaN and imag(x_i) is +infinity) -> NaN - infinity j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acos(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(x_i < 1) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(x_i is 1) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh((real(x_i) is +0 or real(x_i) == -0) and imag(x_i) is +0) -> +0 + \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(isfinite(real(x_i)) and imag(x_i) is +infinity) -> +infinity + \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(isfinite(real(x_i)) and real(x_i) != 0 and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(real(x_i) is +0 and imag(x_i) is NaN) -> NaN \xb1 \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(real(x_i) is -infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +infinity + \u03c0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(real(x_i) is +infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(real(x_i) is -infinity and imag(x_i) is +infinity) -> +infinity + 3\u03c0j/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(real(x_i) is +infinity and imag(x_i) is +infinity) -> +infinity + \u03c0j/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh((real(x_i) is +infinity or real(x_i) == -infinity) and imag(x_i) is NaN) -> +infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(real(x_i) is NaN and isfinite(imag(x_i))) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(real(x_i) is NaN and imag(x_i) is +infinity) -> +infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[acosh(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asin(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asin(x_i > 1) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asin(x_i < -1) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asin(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asin(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(x_i is -infinity) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(real(x_i) is +0 and imag(x_i) is +0) -> +0 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(isfinite(real(x_i)) and real(x_i) > 0 and imag(x_i) is +infinity) -> +infinity + \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(isfinite(real(x_i)) and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(real(x_i) is +infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(real(x_i) is +infinity and imag(x_i) is +infinity) -> +infinity + \u03c0j/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(real(x_i) is NaN and imag(x_i) is +0) -> NaN + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(real(x_i) is NaN and isfinite(imag(x_i)) and imag(x_i) != 0) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(real(x_i) is NaN and imag(x_i) is +infinity) -> \xb1infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[asinh(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atan(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atan(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atan(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atan(x_i is +infinity) -> roughly +pi/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atan(x_i is -infinity) -> roughly -pi/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(x_i < -1) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(x_i > 1) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(x_i is -1) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(x_i is +1) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(real(x_i) is +0 and imag(x_i) is +0) -> +0 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(real(x_i) is +0 and imag(x_i) is NaN) -> +0 + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(real(x_i) is 1 and imag(x_i) is +0) -> +infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(isfinite(real(x_i)) and real(x_i) > 0 and imag(x_i) is +infinity) -> +0 + \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(isfinite(real(x_i)) and real(x_i) != 0 and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(real(x_i) is +infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +0 + \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(real(x_i) is +infinity and imag(x_i) is +infinity) -> +0 + \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(real(x_i) is +infinity and imag(x_i) is NaN) -> +0 + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(real(x_i) is NaN and isfinite(imag(x_i))) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(real(x_i) is NaN and imag(x_i) is +infinity) -> \xb10 + \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[atanh(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[ceil(x_i.is_integer()) -> x_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[clip(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cos(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cos(x_i is +0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cos(x_i is -0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cos(x_i is +infinity) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cos(x_i is -infinity) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(x_i is +0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(x_i is -0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(x_i is -infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(real(x_i) is +0 and imag(x_i) is +0) -> 1 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(real(x_i) is +0 and imag(x_i) is +infinity) -> NaN + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(real(x_i) is +0 and imag(x_i) is NaN) -> NaN + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(isfinite(real(x_i)) and real(x_i) != 0 and imag(x_i) is +infinity) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(isfinite(real(x_i)) and real(x_i) != 0 and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(real(x_i) is +infinity and imag(x_i) is +0) -> +infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(real(x_i) is +infinity and imag(x_i) is +infinity) -> +infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(real(x_i) is +infinity and imag(x_i) is NaN) -> +infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(real(x_i) is NaN and (imag(x_i) is +0 or imag(x_i) == -0)) -> NaN + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(real(x_i) is NaN and isfinite(imag(x_i)) and imag(x_i) != 0) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[cosh(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(x_i is +0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(x_i is -0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(x_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp((real(x_i) is +0 or real(x_i) == -0) and imag(x_i) is +0) -> 1 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(isfinite(real(x_i)) and imag(x_i) is +infinity) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(isfinite(real(x_i)) and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(real(x_i) is +infinity and imag(x_i) is +0) -> infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(real(x_i) is -infinity and imag(x_i) is +infinity) -> 0 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(real(x_i) is +infinity and imag(x_i) is +infinity) -> infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(real(x_i) is -infinity and imag(x_i) is NaN) -> 0 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(real(x_i) is +infinity and imag(x_i) is NaN) -> infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(real(x_i) is NaN and imag(x_i) is +0) -> NaN + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(real(x_i) is NaN and not imag(x_i) == 0) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[exp(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(x_i is -infinity) -> -1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1((real(x_i) is +0 or real(x_i) == -0) and imag(x_i) is +0) -> 0 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(isfinite(real(x_i)) and imag(x_i) is +infinity) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(isfinite(real(x_i)) and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(real(x_i) is +infinity and imag(x_i) is +0) -> +infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(real(x_i) is -infinity and imag(x_i) is +infinity) -> -1 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(real(x_i) is +infinity and imag(x_i) is +infinity) -> infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(real(x_i) is -infinity and imag(x_i) is NaN) -> -1 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(real(x_i) is +infinity and imag(x_i) is NaN) -> infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(real(x_i) is NaN and imag(x_i) is +0) -> NaN + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(real(x_i) is NaN and not imag(x_i) == 0) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[expm1(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[floor(x_i.is_integer()) -> x_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[isfinite((x_i is +infinity or x_i == -infinity)) -> False]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[isfinite(x_i is NaN) -> False]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[isfinite(isfinite(x_i)) -> True]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[isinf((x_i is +infinity or x_i == -infinity)) -> True]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[isnan(x_i is NaN) -> True]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(x_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log((x_i is +0 or x_i == -0)) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(x_i is 1) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(real(x_i) is -0 and imag(x_i) is +0) -> -infinity + \u03c0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(real(x_i) is +0 and imag(x_i) is +0) -> -infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(isfinite(real(x_i)) and imag(x_i) is +infinity) -> +infinity + \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(isfinite(real(x_i)) and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(real(x_i) is -infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +infinity + \u03c0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(real(x_i) is +infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(real(x_i) is -infinity and imag(x_i) is +infinity) -> +infinity + 3\u03c0j/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(real(x_i) is +infinity and imag(x_i) is +infinity) -> +infinity + \u03c0j/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log((real(x_i) is +infinity or real(x_i) == -infinity) and imag(x_i) is NaN) -> +infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(real(x_i) is NaN and isfinite(imag(x_i))) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(real(x_i) is NaN and imag(x_i) is +infinity) -> +infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(x_i < -1) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(x_i is -1) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(real(x_i) is -1 and imag(x_i) is +0) -> -infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(isfinite(real(x_i)) and imag(x_i) is +infinity) -> +infinity + \u03c0j/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(isfinite(real(x_i)) and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(real(x_i) is -infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +infinity + \u03c0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(real(x_i) is +infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(real(x_i) is -infinity and imag(x_i) is +infinity) -> +infinity + 3\u03c0j/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(real(x_i) is +infinity and imag(x_i) is +infinity) -> +infinity + \u03c0j/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p((real(x_i) is +infinity or real(x_i) == -infinity) and imag(x_i) is NaN) -> +infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(real(x_i) is NaN and isfinite(imag(x_i))) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(real(x_i) is NaN and imag(x_i) is +infinity) -> +infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log1p(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log2(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log2(x_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log2((x_i is +0 or x_i == -0)) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log2(x_i is 1) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log2(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log10(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log10(x_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log10((x_i is +0 or x_i == -0)) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log10(x_i is 1) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[log10(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[round(x_i.is_integer()) -> x_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[round(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[round(x_i is -infinity) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[round(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[round(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[round(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[round(modf(i)[0] == 0.5) -> Decimal(i).to_integral_exact(ROUND_HALF_EVEN)]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sign(x_i < 0) -> -1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sign((x_i is -0 or x_i == +0)) -> 0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sign(x_i > 0) -> +1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sign(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sign((real(x_i) is -0 or real(x_i) == +0) and (imag(x_i) is -0 or imag(x_i) == +0)) -> 0 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[signbit(x_i is +0) -> False]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[signbit(x_i is -0) -> True]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[signbit(x_i is +infinity) -> False]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[signbit(x_i is -infinity) -> True]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[signbit(isfinite(x_i) and x_i > 0) -> False]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[signbit(isfinite(x_i) and x_i < 0) -> True]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[signbit(x_i is +NaN) -> False]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[signbit(x_i is -NaN) -> True]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sin(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sin(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sin(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sin((x_i is +infinity or x_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(x_i is -infinity) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(real(x_i) is +0 and imag(x_i) is +0) -> +0 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(real(x_i) is +0 and imag(x_i) is +infinity) -> 0 + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(real(x_i) is +0 and imag(x_i) is NaN) -> 0 + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(isfinite(real(x_i)) and real(x_i) > 0 and imag(x_i) is +infinity) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(isfinite(real(x_i)) and real(x_i) > 0 and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(real(x_i) is +infinity and imag(x_i) is +0) -> +infinity + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(real(x_i) is +infinity and imag(x_i) is +infinity) -> infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(real(x_i) is +infinity and imag(x_i) is NaN) -> infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(real(x_i) is NaN and imag(x_i) is +0) -> NaN + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(real(x_i) is NaN and isfinite(imag(x_i)) and imag(x_i) != 0) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sinh(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(x_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(x_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt((real(x_i) is +0 or real(x_i) == -0) and imag(x_i) is +0) -> +0 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(isfinite(real(x_i)) and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(real(x_i) is +infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> +infinity + 0 j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(real(x_i) is -infinity and imag(x_i) is NaN) -> NaN + infinity j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(real(x_i) is +infinity and imag(x_i) is NaN) -> +infinity + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[sqrt(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tan(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tan(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tan(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tan((x_i is +infinity or x_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(x_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(x_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(x_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(x_i is +infinity) -> +1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(x_i is -infinity) -> -1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(real(x_i) is +0 and imag(x_i) is +0) -> +0 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(isfinite(real(x_i)) and real(x_i) != 0 and imag(x_i) is +infinity) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(real(x_i) is +0 and imag(x_i) is +infinity) -> +0 + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(isfinite(real(x_i)) and real(x_i) != 0 and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(real(x_i) is +0 and imag(x_i) is NaN) -> +0 + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(real(x_i) is +infinity and isfinite(imag(x_i)) and imag(x_i) > 0) -> 1 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(real(x_i) is +infinity and imag(x_i) is +infinity) -> 1 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(real(x_i) is +infinity and imag(x_i) is NaN) -> 1 + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(real(x_i) is NaN and imag(x_i) is +0) -> NaN + 0j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[tanh(real(x_i) is NaN and imag(x_i) is NaN) -> NaN + NaN j]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_unary[trunc(x_i.is_integer()) -> x_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is +infinity and x2_i is -infinity) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is -infinity and x2_i is +infinity) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is +infinity and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is -infinity and x2_i is -infinity) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is +infinity and isfinite(x2_i)) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is -infinity and isfinite(x2_i)) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(isfinite(x1_i) and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(isfinite(x1_i) and x2_i is -infinity) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is -0 and x2_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is -0 and x2_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is +0 and x2_i is -0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(x1_i is +0 and x2_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add((x1_i is +0 or x1_i == -0) and isfinite(x2_i) and x2_i != 0) -> x2_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(isfinite(x1_i) and x1_i != 0 and (x2_i is +0 or x2_i == -0)) -> x1_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[add(isfinite(x1_i) and x1_i != 0 and x2_i == -x1_i) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is +infinity and x2_i is -infinity) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is -infinity and x2_i is +infinity) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is +infinity and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is -infinity and x2_i is -infinity) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is +infinity and isfinite(x2_i)) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is -infinity and isfinite(x2_i)) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(isfinite(x1_i) and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(isfinite(x1_i) and x2_i is -infinity) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is -0 and x2_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is -0 and x2_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is +0 and x2_i is -0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(x1_i is +0 and x2_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__((x1_i is +0 or x1_i == -0) and isfinite(x2_i) and x2_i != 0) -> x2_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(isfinite(x1_i) and x1_i != 0 and (x2_i is +0 or x2_i == -0)) -> x1_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__add__(isfinite(x1_i) and x1_i != 0 and x2_i == -x1_i) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i > 0 and x2_i is +0) -> roughly +pi/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i > 0 and x2_i is -0) -> roughly +pi/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is +0 and x2_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is +0 and x2_i is -0) -> roughly +pi]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is +0 and x2_i < 0) -> roughly +pi]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is -0 and x2_i > 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is -0 and x2_i is +0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is -0 and x2_i is -0) -> roughly -pi]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is -0 and x2_i < 0) -> roughly -pi]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i < 0 and x2_i is +0) -> roughly -pi/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i < 0 and x2_i is -0) -> roughly -pi/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i > 0 and isfinite(x1_i) and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i > 0 and isfinite(x1_i) and x2_i is -infinity) -> roughly +pi]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i < 0 and isfinite(x1_i) and x2_i is +infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i < 0 and isfinite(x1_i) and x2_i is -infinity) -> roughly -pi]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is +infinity and isfinite(x2_i)) -> roughly +pi/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is -infinity and isfinite(x2_i)) -> roughly -pi/2]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is +infinity and x2_i is +infinity) -> roughly +pi/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is +infinity and x2_i is -infinity) -> roughly +3pi/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is -infinity and x2_i is +infinity) -> roughly -pi/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[atan2(x1_i is -infinity and x2_i is -infinity) -> roughly -3pi/4]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[copysign(x1_i is NaN and x2_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[copysign(x1_i is NaN and x2_i is -0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[copysign(x1_i is NaN and x2_i is +0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[copysign(x1_i is NaN and x2_i > 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide((x1_i is +infinity or x1_i == -infinity) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide((x1_i is +0 or x1_i == -0) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i is -0 and x2_i > 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i is +0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i is -0 and x2_i < 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i > 0 and x2_i is +0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i > 0 and x2_i is -0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i < 0 and x2_i is +0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i < 0 and x2_i is -0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i is +infinity and isfinite(x2_i) and x2_i > 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i is +infinity and isfinite(x2_i) and x2_i < 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i is -infinity and isfinite(x2_i) and x2_i > 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(x1_i is -infinity and isfinite(x2_i) and x2_i < 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(isfinite(x1_i) and x1_i > 0 and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(isfinite(x1_i) and x1_i > 0 and x2_i is -infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(isfinite(x1_i) and x1_i < 0 and x2_i is +infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(isfinite(x1_i) and x1_i < 0 and x2_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(copysign(1, x1_i) == copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> positive sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[divide(copysign(1, x1_i) != copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> negative sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__((x1_i is +infinity or x1_i == -infinity) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__((x1_i is +0 or x1_i == -0) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i is -0 and x2_i > 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i is +0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i is -0 and x2_i < 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i > 0 and x2_i is +0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i > 0 and x2_i is -0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i < 0 and x2_i is +0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i < 0 and x2_i is -0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i is +infinity and isfinite(x2_i) and x2_i > 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i is +infinity and isfinite(x2_i) and x2_i < 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i is -infinity and isfinite(x2_i) and x2_i > 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(x1_i is -infinity and isfinite(x2_i) and x2_i < 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(isfinite(x1_i) and x1_i > 0 and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(isfinite(x1_i) and x1_i > 0 and x2_i is -infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(isfinite(x1_i) and x1_i < 0 and x2_i is +infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(isfinite(x1_i) and x1_i < 0 and x2_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(copysign(1, x1_i) == copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> positive sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__truediv__(copysign(1, x1_i) != copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> negative sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide((x1_i is +infinity or x1_i == -infinity) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide((x1_i is +0 or x1_i == -0) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i is -0 and x2_i > 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i is +0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i is -0 and x2_i < 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i > 0 and x2_i is +0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i > 0 and x2_i is -0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i < 0 and x2_i is +0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i < 0 and x2_i is -0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i is +infinity and isfinite(x2_i) and x2_i > 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i is +infinity and isfinite(x2_i) and x2_i < 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i is -infinity and isfinite(x2_i) and x2_i > 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(x1_i is -infinity and isfinite(x2_i) and x2_i < 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(isfinite(x1_i) and x1_i > 0 and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(isfinite(x1_i) and x1_i > 0 and x2_i is -infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(isfinite(x1_i) and x1_i < 0 and x2_i is +infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(isfinite(x1_i) and x1_i < 0 and x2_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(copysign(1, x1_i) == copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> positive sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[floor_divide(copysign(1, x1_i) != copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> negative sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__((x1_i is +infinity or x1_i == -infinity) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__((x1_i is +0 or x1_i == -0) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i is -0 and x2_i > 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i is +0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i is -0 and x2_i < 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i > 0 and x2_i is +0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i > 0 and x2_i is -0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i < 0 and x2_i is +0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i < 0 and x2_i is -0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i is +infinity and isfinite(x2_i) and x2_i > 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i is +infinity and isfinite(x2_i) and x2_i < 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i is -infinity and isfinite(x2_i) and x2_i > 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(x1_i is -infinity and isfinite(x2_i) and x2_i < 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(isfinite(x1_i) and x1_i > 0 and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(isfinite(x1_i) and x1_i > 0 and x2_i is -infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(isfinite(x1_i) and x1_i < 0 and x2_i is +infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(isfinite(x1_i) and x1_i < 0 and x2_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(copysign(1, x1_i) == copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> positive sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__floordiv__(copysign(1, x1_i) != copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> negative sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[logaddexp(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[logaddexp(x1_i is +infinity and not x2_i is NaN) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[logaddexp(not x1_i is NaN and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[maximum(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[minimum(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[multiply(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[multiply((x1_i is +infinity or x1_i == -infinity) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[multiply((x1_i is +0 or x1_i == -0) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[multiply(copysign(1, x1_i) == copysign(1, x2_i)) -> positive sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[multiply(copysign(1, x1_i) != copysign(1, x2_i)) -> negative sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mul__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mul__((x1_i is +infinity or x1_i == -infinity) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mul__((x1_i is +0 or x1_i == -0) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mul__(copysign(1, x1_i) == copysign(1, x2_i)) -> positive sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mul__(copysign(1, x1_i) != copysign(1, x2_i)) -> negative sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[nextafter(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[nextafter(x1_i is -0 and x2_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[nextafter(x1_i is +0 and x2_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(not x1_i == 1 and x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x2_i is +0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x2_i is -0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is NaN and not x2_i == 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(abs(x1_i) > 1 and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(abs(x1_i) > 1 and x2_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(abs(x1_i) is 1 and x2_i is +infinity) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(abs(x1_i) is 1 and x2_i is -infinity) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is 1 and not x2_i is NaN) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(abs(x1_i) < 1 and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(abs(x1_i) < 1 and x2_i is -infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is +infinity and x2_i > 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is +infinity and x2_i < 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is -infinity and x2_i > 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is -infinity and x2_i > 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is -infinity and x2_i < 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is -infinity and x2_i < 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is +0 and x2_i < 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is -0 and x2_i > 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is -0 and x2_i > 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is -0 and x2_i < 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i is -0 and x2_i < 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[pow(x1_i < 0 and isfinite(x1_i) and isfinite(x2_i) and not x2_i.is_integer()) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(not x1_i == 1 and x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x2_i is +0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x2_i is -0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is NaN and not x2_i == 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(abs(x1_i) > 1 and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(abs(x1_i) > 1 and x2_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(abs(x1_i) is 1 and x2_i is +infinity) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(abs(x1_i) is 1 and x2_i is -infinity) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is 1 and not x2_i is NaN) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(abs(x1_i) < 1 and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(abs(x1_i) < 1 and x2_i is -infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is +infinity and x2_i > 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is +infinity and x2_i < 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is -infinity and x2_i > 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is -infinity and x2_i > 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is -infinity and x2_i < 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is -infinity and x2_i < 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is +0 and x2_i < 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is -0 and x2_i > 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is -0 and x2_i > 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is -0 and x2_i < 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i is -0 and x2_i < 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__pow__(x1_i < 0 and isfinite(x1_i) and isfinite(x2_i) and not x2_i.is_integer()) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder((x1_i is +infinity or x1_i == -infinity) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder((x1_i is +0 or x1_i == -0) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i is -0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i is +0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i is -0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i > 0 and x2_i is +0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i > 0 and x2_i is -0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i < 0 and x2_i is +0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i < 0 and x2_i is -0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i is +infinity and isfinite(x2_i) and x2_i > 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i is +infinity and isfinite(x2_i) and x2_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i is -infinity and isfinite(x2_i) and x2_i > 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(x1_i is -infinity and isfinite(x2_i) and x2_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(isfinite(x1_i) and x1_i > 0 and x2_i is +infinity) -> x1_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(isfinite(x1_i) and x1_i > 0 and x2_i is -infinity) -> x2_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(isfinite(x1_i) and x1_i < 0 and x2_i is +infinity) -> x2_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[remainder(isfinite(x1_i) and x1_i < 0 and x2_i is -infinity) -> x1_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__((x1_i is +infinity or x1_i == -infinity) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__((x1_i is +0 or x1_i == -0) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i is -0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i is +0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i is -0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i > 0 and x2_i is +0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i > 0 and x2_i is -0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i < 0 and x2_i is +0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i < 0 and x2_i is -0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i is +infinity and isfinite(x2_i) and x2_i > 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i is +infinity and isfinite(x2_i) and x2_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i is -infinity and isfinite(x2_i) and x2_i > 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(x1_i is -infinity and isfinite(x2_i) and x2_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(isfinite(x1_i) and x1_i > 0 and x2_i is +infinity) -> x1_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(isfinite(x1_i) and x1_i > 0 and x2_i is -infinity) -> x2_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(isfinite(x1_i) and x1_i < 0 and x2_i is +infinity) -> x2_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_binary[__mod__(isfinite(x1_i) and x1_i < 0 and x2_i is -infinity) -> x1_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is +infinity and x2_i is -infinity) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is -infinity and x2_i is +infinity) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is +infinity and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is -infinity and x2_i is -infinity) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is +infinity and isfinite(x2_i)) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is -infinity and isfinite(x2_i)) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(isfinite(x1_i) and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(isfinite(x1_i) and x2_i is -infinity) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is -0 and x2_i is -0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is -0 and x2_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is +0 and x2_i is -0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(x1_i is +0 and x2_i is +0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__((x1_i is +0 or x1_i == -0) and isfinite(x2_i) and x2_i != 0) -> x2_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(isfinite(x1_i) and x1_i != 0 and (x2_i is +0 or x2_i == -0)) -> x1_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__iadd__(isfinite(x1_i) and x1_i != 0 and x2_i == -x1_i) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__((x1_i is +infinity or x1_i == -infinity) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__((x1_i is +0 or x1_i == -0) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i is -0 and x2_i > 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i is +0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i is -0 and x2_i < 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i > 0 and x2_i is +0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i > 0 and x2_i is -0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i < 0 and x2_i is +0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i < 0 and x2_i is -0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i is +infinity and isfinite(x2_i) and x2_i > 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i is +infinity and isfinite(x2_i) and x2_i < 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i is -infinity and isfinite(x2_i) and x2_i > 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(x1_i is -infinity and isfinite(x2_i) and x2_i < 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(isfinite(x1_i) and x1_i > 0 and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(isfinite(x1_i) and x1_i > 0 and x2_i is -infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(isfinite(x1_i) and x1_i < 0 and x2_i is +infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(isfinite(x1_i) and x1_i < 0 and x2_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(copysign(1, x1_i) == copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> positive sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__itruediv__(copysign(1, x1_i) != copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> negative sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__((x1_i is +infinity or x1_i == -infinity) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__((x1_i is +0 or x1_i == -0) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i is -0 and x2_i > 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i is +0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i is -0 and x2_i < 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i > 0 and x2_i is +0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i > 0 and x2_i is -0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i < 0 and x2_i is +0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i < 0 and x2_i is -0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i is +infinity and isfinite(x2_i) and x2_i > 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i is +infinity and isfinite(x2_i) and x2_i < 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i is -infinity and isfinite(x2_i) and x2_i > 0) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(x1_i is -infinity and isfinite(x2_i) and x2_i < 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(isfinite(x1_i) and x1_i > 0 and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(isfinite(x1_i) and x1_i > 0 and x2_i is -infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(isfinite(x1_i) and x1_i < 0 and x2_i is +infinity) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(isfinite(x1_i) and x1_i < 0 and x2_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(copysign(1, x1_i) == copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> positive sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ifloordiv__(copysign(1, x1_i) != copysign(1, x2_i) and isfinite(x1_i) and x1_i != 0 and isfinite(x2_i) and x2_i != 0) -> negative sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imul__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imul__((x1_i is +infinity or x1_i == -infinity) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imul__((x1_i is +0 or x1_i == -0) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imul__(copysign(1, x1_i) == copysign(1, x2_i)) -> positive sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imul__(copysign(1, x1_i) != copysign(1, x2_i)) -> negative sign]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(not x1_i == 1 and x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x2_i is +0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x2_i is -0) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is NaN and not x2_i == 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(abs(x1_i) > 1 and x2_i is +infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(abs(x1_i) > 1 and x2_i is -infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(abs(x1_i) is 1 and x2_i is +infinity) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(abs(x1_i) is 1 and x2_i is -infinity) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is 1 and not x2_i is NaN) -> 1]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(abs(x1_i) < 1 and x2_i is +infinity) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(abs(x1_i) < 1 and x2_i is -infinity) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is +infinity and x2_i > 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is +infinity and x2_i < 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is -infinity and x2_i > 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is -infinity and x2_i > 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is -infinity and x2_i < 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is -infinity and x2_i < 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is +0 and x2_i < 0) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is -0 and x2_i > 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is -0 and x2_i > 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is -0 and x2_i < 0 and x2_i.is_integer() and x2_i % 2 == 1) -> -infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i is -0 and x2_i < 0 and not (x2_i.is_integer() and x2_i % 2 == 1)) -> +infinity]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__ipow__(x1_i < 0 and isfinite(x1_i) and isfinite(x2_i) and not x2_i.is_integer()) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i is NaN or x2_i is NaN) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__((x1_i is +infinity or x1_i == -infinity) and (x2_i is +infinity or x2_i == -infinity)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__((x1_i is +0 or x1_i == -0) and (x2_i is +0 or x2_i == -0)) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i is +0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i is -0 and x2_i > 0) -> +0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i is +0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i is -0 and x2_i < 0) -> -0]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i > 0 and x2_i is +0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i > 0 and x2_i is -0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i < 0 and x2_i is +0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i < 0 and x2_i is -0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i is +infinity and isfinite(x2_i) and x2_i > 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i is +infinity and isfinite(x2_i) and x2_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i is -infinity and isfinite(x2_i) and x2_i > 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(x1_i is -infinity and isfinite(x2_i) and x2_i < 0) -> NaN]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(isfinite(x1_i) and x1_i > 0 and x2_i is +infinity) -> x1_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(isfinite(x1_i) and x1_i > 0 and x2_i is -infinity) -> x2_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(isfinite(x1_i) and x1_i < 0 and x2_i is +infinity) -> x2_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_iop[__imod__(isfinite(x1_i) and x1_i < 0 and x2_i is -infinity) -> x1_i]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_empty_arrays[mean]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_empty_arrays[prod]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_empty_arrays[std]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_empty_arrays[sum]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_empty_arrays[var]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_nan_propagation[max]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_nan_propagation[mean]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_nan_propagation[min]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_nan_propagation[prod]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_nan_propagation[std]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_nan_propagation[sum]	not run	outside the selected structural profile
+array_api_tests/test_special_cases.py::test_nan_propagation[var]	not run	outside the selected structural profile
+array_api_tests/test_statistical_functions.py::test_cumulative_sum	not run	outside the selected structural profile
+array_api_tests/test_statistical_functions.py::test_cumulative_prod	not run	outside the selected structural profile
+array_api_tests/test_statistical_functions.py::test_max	not run	outside the selected structural profile
+array_api_tests/test_statistical_functions.py::test_mean	not run	outside the selected structural profile
+array_api_tests/test_statistical_functions.py::test_min	not run	outside the selected structural profile
+array_api_tests/test_statistical_functions.py::test_prod	not run	outside the selected structural profile
+array_api_tests/test_statistical_functions.py::test_std	not run	outside the selected structural profile
+array_api_tests/test_statistical_functions.py::test_sum	not run	outside the selected structural profile
+array_api_tests/test_statistical_functions.py::test_var	not run	outside the selected structural profile
+array_api_tests/test_utility_functions.py::test_all	not run	outside the selected structural profile
+array_api_tests/test_utility_functions.py::test_any	not run	outside the selected structural profile
+array_api_tests/test_utility_functions.py::test_diff	not run	outside the selected structural profile
+array_api_tests/test_utility_functions.py::test_diff_append_prepend	not run	outside the selected structural profile

@@ -1,0 +1,27 @@
+{
+  "source": "bbdd9a8627e0605cca491509995122b2563f7bde",
+  "seed": 20261219,
+  "modes": {
+    "GNU": "--cpu",
+    "LLVM": "--llvm",
+    "checked": "--debug",
+    "incremental": "--incremental",
+    "LTO": "--lto"
+  },
+  "input_sha256": "09dc3819ddd36d9aa718a079b4cdc2dbbb20a14c42e917db9a3b3088567a7494",
+  "python_output_sha256": "b6387934917700988d33035b0fbb18931f9d44e40c1e2b9090be5f21e1233482",
+  "slice_cases_per_mode": 4096,
+  "values_compared_per_mode": 9209,
+  "positive_assertions_per_shape": 71,
+  "cases": 314,
+  "counts": {
+    "pass": 314
+  },
+  "programs": {
+    "verify.py": "f211fe76f7d5fca638f49a163efd73fee90f6fd8cc266ef16a1b8be1beee1871",
+    "array_errors.fplus": "a99b03e0e68eade2cbc99a3fda4beceb64fe306ac91d8cd6be2758dc98e635a3",
+    "array_ok.fplus": "d40a04c3db44a5de6fd6ae5e38302e3c05e0de184f34138762014306af633154",
+    "slice_diff.fplus": "8646e039a76079057cc49540223287bc480246b6b6fbaeab11a8e0acc907b93a",
+    "migration.json": "d33e33be887f513d5bff83c11cdf11f1c9b9e64e12dd8f77a860270b6b15ab53"
+  }
+}

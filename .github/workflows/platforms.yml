@@ -7,7 +7,7 @@ on:
         description: Native target set
         required: true
         default: all
-        options: [all, windows, linux, mac]
+        options: [all, windows, linux, mac, opencl]
 
 permissions:
   contents: read
@@ -22,13 +22,13 @@ jobs:
           - runner: windows-2025
             architecture: X64
             msystem: UCRT64
-            packages: mingw-w64-ucrt-x86_64-gcc-fortran
+            packages: mingw-w64-ucrt-x86_64-gcc-fortran mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-sqlite3
             provider: gfortran
             pe: "8664"
           - runner: windows-11-arm
             architecture: ARM64
             msystem: CLANGARM64
-            packages: mingw-w64-clang-aarch64-flang mingw-w64-clang-aarch64-clang mingw-w64-clang-aarch64-lld
+            packages: mingw-w64-clang-aarch64-flang mingw-w64-clang-aarch64-clang mingw-w64-clang-aarch64-lld mingw-w64-clang-aarch64-openssl mingw-w64-clang-aarch64-sqlite3
             provider: flang
             pe: "AA64"
     name: Windows ${{ matrix.architecture }}
@@ -51,6 +51,8 @@ jobs:
           cygpath -w "$MINGW_PREFIX/bin" >> "$GITHUB_PATH"
           ${{ matrix.provider }} --version
       - name: Build the compiler, applications and bootstrap on Windows
+        env:
+          FPP_WINDOWS_SERVICES: "1"
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -87,7 +89,7 @@ jobs:
           }
           if ($LASTEXITCODE) { throw "M1 Windows tests failed ($LASTEXITCODE)" }
           $files = @(Get-ChildItem -Path (Join-Path $work "checks") -Filter "m1*.exe")
-          if ($files.Count -ne 12) { throw "Missing M1 Windows executable" }
+          if ($files.Count -ne 17) { throw "Missing M1 Windows executable" }
           foreach ($file in $files) {
             $data = [IO.File]::ReadAllBytes($file.FullName)
             $offset = [BitConverter]::ToInt32($data, 60)
@@ -193,3 +195,19 @@ jobs:
           done
           export PKG_CONFIG_PATH="$(brew --prefix libpq)/lib/pkgconfig:$(brew --prefix openssl@3)/lib/pkgconfig:$(brew --prefix sqlite)/lib/pkgconfig"
           ci/m1-host.sh
+
+  opencl:
+    name: AMD and Intel offline device compilation
+    if: inputs.suite == 'all' || inputs.suite == 'opencl'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install device compilers and native front end dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gfortran zsh intel-ocloc libigdfcl1 libigc1 clang-17 lld-17 llvm-17 rocm-device-libs-17
+      - name: Compile the three F++ layers offline
+        run: ci/opencl-cross.sh

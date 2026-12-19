@@ -1,0 +1,20 @@
+from security import secure_random, equal_bytes
+from system_status import handles, payload_count
+
+assert handles()==0 and payload_count()==0
+assert not secure_random(-1).ok
+assert not secure_random(16777217).ok
+assert len(secure_random(0).value)==0
+assert equal_bytes(bytes(""),bytes(""))
+assert not equal_bytes(bytes(""),bytes("a"))
+zero=bytes(chr(0))
+assert equal_bytes(bytes("a")+zero+bytes("字"),bytes("a")+zero+bytes("字"))
+assert not equal_bytes(bytes("a")+zero+bytes("b"),bytes("a")+zero+bytes("c"))
+for n: i64 in range(1,65):
+    blob=secure_random(n).value
+    assert len(blob)==n
+    assert equal_bytes(blob,blob)
+    assert not equal_bytes(blob,blob+zero)
+    assert payload_count()==0
+assert handles()==0 and payload_count()==0
+print("SECURITY-OK")

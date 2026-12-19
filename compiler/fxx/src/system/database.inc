@@ -1,15 +1,27 @@
 /* Text parameters are distinct from SQL. SQLite and PostgreSQL have separate
    placeholder syntax. A connection belongs to one event-loop thread. */
+#ifndef FPP_LOCAL_SERVICES
 #include <libpq-fe.h>
+#endif
 #include <sqlite3.h>
 #include <stdio.h>
 #include <ctype.h>
-typedef struct {resource base;pthread_t owner;sqlite3 *lite;sqlite3_stmt *saved;PGconn *pg;} database;
+typedef struct {
+    resource base;
+    pthread_t owner;
+    sqlite3 *lite;
+    sqlite3_stmt *saved;
+#ifndef FPP_LOCAL_SERVICES
+    PGconn *pg;
+#endif
+} database;
 static void dispose_db(resource *p) {
     database *db=(database*)p;
     if(db->saved)sqlite3_finalize(db->saved);
     if(db->lite)sqlite3_close_v2(db->lite);
+#ifndef FPP_LOCAL_SERVICES
     if(db->pg)PQfinish(db->pg);
+#endif
     free(db);
 }
 fpp_result fpp_database_open(int32_t type,const char *address,const char *db_name,const char *user,int32_t port){
@@ -32,6 +44,10 @@ fpp_result fpp_database_open(int32_t type,const char *address,const char *db_nam
 #endif
         }
     }else{
+#ifdef FPP_LOCAL_SERVICES
+        (void)db_name;(void)user;(void)port;
+        rc=FPP_RANGE;
+#else
         if(*address!='/'||strchr(address,',')||!*db_name||!*user||port<1||port>65535)rc=FPP_RANGE;
         else{
             char port_text[16];snprintf(port_text,sizeof port_text,"%d",port);
@@ -40,6 +56,7 @@ fpp_result fpp_database_open(int32_t type,const char *address,const char *db_nam
             db->pg=PQconnectdbParams(keys,vals,0);
             if(!db->pg||PQstatus(db->pg)!=CONNECTION_OK)rc=FPP_IO;
         }
+#endif
     }
     if(rc){dispose_db(&db->base);return err(rc);}
     return publish(&db->base,DB,dispose_db);
@@ -86,6 +103,7 @@ done:
     }else if(stmt)sqlite3_finalize(stmt);
     return result;
 }
+#ifndef FPP_LOCAL_SERVICES
 static fpp_bytes query_pg(database *db,const char *sql,int count,const char **params,bool scalar){
     PGresult *result=PQexecParams(db->pg,sql,count,NULL,params,NULL,NULL,0);
     if(!result)return bytes_error(FPP_IO);
@@ -100,6 +118,7 @@ static fpp_bytes query_pg(database *db,const char *sql,int count,const char **pa
     PQclear(result);
     return out;
 }
+#endif
 static fpp_bytes execute_database(int64_t id,const char *sql,const unsigned char *args,size_t n,bool one){
     if(n>MAX_CHUNK || (n&&args[n-1]!=0) || !*sql)return bytes_error(FPP_RANGE);
     const char *params[128];
@@ -115,7 +134,9 @@ static fpp_bytes execute_database(int64_t id,const char *sql,const unsigned char
     fpp_bytes result=bytes_error(FPP_OWNER);
     if(pthread_equal(db->owner,pthread_self())){
         if(db->lite)result=query_sqlite(db,sql,count,params,one);
+#ifndef FPP_LOCAL_SERVICES
         else result=query_pg(db,sql,count,params,one);
+#endif
     }
     unpin(&db->base);
     return result;

@@ -1,0 +1,84 @@
+{
+  "seed": 781264,
+  "random_triples_per_width": 2048,
+  "gmpy2": "2.3.2",
+  "mpfr": "MPFR 4.2.2",
+  "input_sha256": "1281e938c864a4ede7c489891fa31ce20a0adebebdca576caacf8681bc3709a0",
+  "modes": {
+    "cpu": {
+      "total": 116564,
+      "issues": {},
+      "examples": [],
+      "flags": {
+        "0": 9584,
+        "1": 8520,
+        "2": 24,
+        "16": 81086,
+        "24": 7420,
+        "20": 9930
+      },
+      "canonical_sha256": "c9be7cb1b03ab7d24c68478490cbbf119c14ef11ad9d896648b553408fabc765",
+      "stdout_sha256": "9eb446d34868523824caa023d0e5acc11504c0186352baf37785d256b9e4738d"
+    },
+    "llvm": {
+      "total": 116564,
+      "issues": {},
+      "examples": [],
+      "flags": {
+        "0": 9584,
+        "1": 8520,
+        "2": 24,
+        "16": 81086,
+        "24": 7420,
+        "20": 9930
+      },
+      "canonical_sha256": "c9be7cb1b03ab7d24c68478490cbbf119c14ef11ad9d896648b553408fabc765",
+      "stdout_sha256": "9eb446d34868523824caa023d0e5acc11504c0186352baf37785d256b9e4738d"
+    },
+    "debug": {
+      "total": 116564,
+      "issues": {},
+      "examples": [],
+      "flags": {
+        "0": 9584,
+        "1": 8520,
+        "2": 24,
+        "16": 81086,
+        "24": 7420,
+        "20": 9930
+      },
+      "canonical_sha256": "c9be7cb1b03ab7d24c68478490cbbf119c14ef11ad9d896648b553408fabc765",
+      "stdout_sha256": "9eb446d34868523824caa023d0e5acc11504c0186352baf37785d256b9e4738d"
+    },
+    "incremental": {
+      "total": 116564,
+      "issues": {},
+      "examples": [],
+      "flags": {
+        "0": 9584,
+        "1": 8520,
+        "2": 24,
+        "16": 81086,
+        "24": 7420,
+        "20": 9930
+      },
+      "canonical_sha256": "c9be7cb1b03ab7d24c68478490cbbf119c14ef11ad9d896648b553408fabc765",
+      "stdout_sha256": "9eb446d34868523824caa023d0e5acc11504c0186352baf37785d256b9e4738d"
+    },
+    "lto": {
+      "total": 116564,
+      "issues": {},
+      "examples": [],
+      "flags": {
+        "0": 9584,
+        "1": 8520,
+        "2": 24,
+        "16": 81086,
+        "24": 7420,
+        "20": 9930
+      },
+      "canonical_sha256": "c9be7cb1b03ab7d24c68478490cbbf119c14ef11ad9d896648b553408fabc765",
+      "stdout_sha256": "9eb446d34868523824caa023d0e5acc11504c0186352baf37785d256b9e4738d"
+    }
+  }
+}

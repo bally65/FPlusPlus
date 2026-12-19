@@ -145,7 +145,17 @@
         call put('fstart=int('//ref(a)//',16)')
         call put('fstop=int('//ref(b)//',16)')
         call put('fstep=int('//ref(aux(i))//',16)')
-        s='1_16'
+        ! Some native DO lowerings narrow the trip count to signed i64,
+        ! even with an i128 induction variable. A valid half-open i64 range
+        ! can contain 2**64-1 values. Advance in i128 before each test so
+        ! CYCLE cannot skip the increment. Both sentinels fit this carrier.
+        call put('if(fstep==0)call fpp_error("zero step in range",'//location(i)//')')
+        s='ri'//local_number(i)
+        call put(s//'=fstart-fstep')
+        call put('loop'//local_number(i)//': do')
+        call put(s//'='//s//'+fstep')
+        call put('if((fstep>0.and.'//s//'>=fstop).or.(fstep<0.and.'//s//'<=fstop))exit loop'//local_number(i))
+        return
       else
         call put('integer(8) :: ri'//local_number(i)//',fstart,fstop,fstep')
         call put('fstart=range_value(real('//ref(a)//',8),'//location(i)//')')

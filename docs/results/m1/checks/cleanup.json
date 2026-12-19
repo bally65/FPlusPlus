@@ -1,0 +1,197 @@
+{
+  "cpu": {
+    "ordering": [
+      "6",
+      "7",
+      "1",
+      "3",
+      "2",
+      "1",
+      "4",
+      "2",
+      "1",
+      "5",
+      "2",
+      "7",
+      "1",
+      "8",
+      "10",
+      "21",
+      "11",
+      "32",
+      "12",
+      "9",
+      "88",
+      "90",
+      "deferred call failed at line 43 release failure",
+      "88",
+      "90",
+      "primary | deferred call failed at line 43 release failure"
+    ],
+    "failure": [
+      "last-cleanup"
+    ],
+    "owners": [
+      "LOOP-OK"
+    ],
+    "cooperative_cancel": [
+      "CANCEL-OK  128"
+    ]
+  },
+  "llvm": {
+    "ordering": [
+      "6",
+      "7",
+      "1",
+      "3",
+      "2",
+      "1",
+      "4",
+      "2",
+      "1",
+      "5",
+      "2",
+      "7",
+      "1",
+      "8",
+      "10",
+      "21",
+      "11",
+      "32",
+      "12",
+      "9",
+      "88",
+      "90",
+      "deferred call failed at line 43 release failure",
+      "88",
+      "90",
+      "primary | deferred call failed at line 43 release failure"
+    ],
+    "failure": [
+      "last-cleanup"
+    ],
+    "owners": [
+      "LOOP-OK"
+    ],
+    "cooperative_cancel": [
+      "CANCEL-OK  128"
+    ]
+  },
+  "debug": {
+    "ordering": [
+      "6",
+      "7",
+      "1",
+      "3",
+      "2",
+      "1",
+      "4",
+      "2",
+      "1",
+      "5",
+      "2",
+      "7",
+      "1",
+      "8",
+      "10",
+      "21",
+      "11",
+      "32",
+      "12",
+      "9",
+      "88",
+      "90",
+      "deferred call failed at line 43 release failure",
+      "88",
+      "90",
+      "primary | deferred call failed at line 43 release failure"
+    ],
+    "failure": [
+      "last-cleanup"
+    ],
+    "owners": [
+      "LOOP-OK"
+    ],
+    "cooperative_cancel": [
+      "CANCEL-OK  128"
+    ]
+  },
+  "incremental": {
+    "ordering": [
+      "6",
+      "7",
+      "1",
+      "3",
+      "2",
+      "1",
+      "4",
+      "2",
+      "1",
+      "5",
+      "2",
+      "7",
+      "1",
+      "8",
+      "10",
+      "21",
+      "11",
+      "32",
+      "12",
+      "9",
+      "88",
+      "90",
+      "deferred call failed at line 43 release failure",
+      "88",
+      "90",
+      "primary | deferred call failed at line 43 release failure"
+    ],
+    "failure": [
+      "last-cleanup"
+    ],
+    "owners": [
+      "LOOP-OK"
+    ],
+    "cooperative_cancel": [
+      "CANCEL-OK  128"
+    ]
+  },
+  "lto": {
+    "ordering": [
+      "6",
+      "7",
+      "1",
+      "3",
+      "2",
+      "1",
+      "4",
+      "2",
+      "1",
+      "5",
+      "2",
+      "7",
+      "1",
+      "8",
+      "10",
+      "21",
+      "11",
+      "32",
+      "12",
+      "9",
+      "88",
+      "90",
+      "deferred call failed at line 43 release failure",
+      "88",
+      "90",
+      "primary | deferred call failed at line 43 release failure"
+    ],
+    "failure": [
+      "last-cleanup"
+    ],
+    "owners": [
+      "LOOP-OK"
+    ],
+    "cooperative_cancel": [
+      "CANCEL-OK  128"
+    ]
+  }
+}

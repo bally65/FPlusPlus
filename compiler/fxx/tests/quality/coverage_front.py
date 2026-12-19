@@ -89,6 +89,7 @@ def exercise(front,folder,reports):
         invoke(file.relative_to(ROOT),"nvvm")
     for layer in ("layer1","layer2","layer3"):
         invoke(f"examples/cuda/vision/{layer}.fplus","nvvm")
+        invoke(f"examples/cuda/vision/{layer}.fplus","opencl")
     for file in sorted((ROOT/"benchmarks/language").glob("*.fplus")):
         invoke(file.relative_to(ROOT),"object")
     for file in ("map","map64"):

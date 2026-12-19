@@ -1,0 +1,43 @@
+import layout as la
+
+def parse(text: str) -> list[i64]:
+    numbers=list[i64]()
+    for field in text.split():
+        numbers.append(i64(field))
+    return numbers
+
+def arrange(name: str, shape: list[i64], a: list[i64], b: list[i64]) -> Result[la.Layout]:
+    if name=="expand_dims":
+        return la.insert_remove(shape,a,1)
+    if name=="squeeze":
+        return la.insert_remove(shape,a,0)
+    if name=="moveaxis":
+        return la.move_axes(shape,a,b)
+    if name=="permute_dims":
+        return la.permute(shape,a)
+    if name=="roll":
+        return la.roll(shape,a,b)
+    if name=="tile":
+        return la.tile(shape,a)
+    if name=="repeat":
+        return la.repeat_axis(shape,a,b)
+    if name=="stack":
+        return la.stack(shape,a[0],b[0])
+    if name=="unstack":
+        return la.unstack(shape,a[0])
+    if name=="concat":
+        return la.concat(shape,a,b)
+    return err("unknown plan")
+
+result=arrange(text_arg(1),parse(text_arg(2)),parse(text_arg(3)),parse(text_arg(4)))
+if result.ok:
+    v=result.value
+    dims=v.shape
+    ids=v.indices
+    print(len(dims),len(ids))
+    for j: i64 in range(len(dims)):
+        print(dims[j])
+    for j: i64 in range(len(ids)):
+        print(ids[j])
+else:
+    print("ERROR",result.error)

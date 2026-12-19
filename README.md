@@ -23,9 +23,31 @@ print(energy([3, 4]))
 
 This [example](compiler/fxx/samples/quick.fplus) prints the matrix rows `22 28` and `49 64`, followed by the sums of squares `91` and `25`.
 
-**[Get the tested source with cloud updates](https://github.com/bally65/FPlusPlus/archive/1a59f2197210691ce689554ce4e6864a8e873607.zip) · [Original full bundle](https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/FPlusPlus-1.4.0-preview12-bundle.zip)**　Open `START-HERE.md` inside the full bundle. It preserves the original Preview 12 measurements. The main branch adds a GNU Fortran 13 CUDA portability fix and subsequent cloud validation. This is a prerelease.
+**[Historical 1.4 cloud-test source](https://github.com/bally65/FPlusPlus/archive/1a59f2197210691ce689554ce4e6864a8e873607.zip) · [Original full bundle](https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/FPlusPlus-1.4.0-preview12-bundle.zip)**　Open `START-HERE.md` inside the full bundle. It preserves the original Preview 12 measurements. The main branch adds a GNU Fortran 13 CUDA portability fix and subsequent cloud validation. This is a prerelease.
 
-## Apple M5 measurements
+## Experimental M1 on main
+
+**Run the same numerical program, inspect the generated Fortran, and keep bounds and overflow checks.** M1 is a language milestone. The default CLI remains compatible with the 1.4 preview. Use the [current source](https://github.com/bally65/FPlusPlus/archive/refs/heads/main.zip) for these additions. [M1 measurements and limits](docs/m1.md) · [Specification](spec/m1/LANGUAGE.md) · [Tests](conformance/m1/README.md)
+
+```sh
+./fpp --features
+./fpp run conformance/m1/feedback/hydrogen.fplus --std=m1 -- 400
+./fpp check conformance/m1/borrow/valid.fplus --borrow-check
+```
+
+| What changed | Reproduced measurement | Scope |
+|---|---|---|
+| Fixed shifts and conditional increments | [GNU 0.518 → 0.141 s, C 0.146 s](benchmarks/results/m1/scalar3/times.json) | Apple M5, 50 million Monte Carlo samples, 15 paired rounds |
+| Checked i32 matrix loops | [2.76–11.72× kernel speed](benchmarks/results/m1/README.md) vs Rattle | Three paired Linux hosts. Complete processes ran 1.00–5.68× as fast and F++ used 1.17–1.97× peak RSS |
+| Small M5 batches | [4.04–4.09× from reusing one F++ process](benchmarks/m1_batch/README.md) | Sixteen 128-square products compared with sixteen launches of the same executable |
+| Native memory | [37 negative programs and 1,546 interval decisions](conformance/m1/borrow/README.md) | Checked Buffer, View and MatrixStorage profile |
+| Synthetic FP32 classification | [63,018,000 matching values](docs/results/m1/t4-energy.json) | NVIDIA T4, including the hidden layers. No model accuracy claim |
+
+[![Three checked integer benchmark rounds with kernel, whole-process and memory ratios](assets/m1-matrix.svg)](benchmarks/results/m1/README.md)
+
+The [earlier measurement](benchmarks/matrix_i32/README.md) favored Rattle in all eight matched cases. The improvement comes from packed i32 storage, checked loop specialization and independent column blocking. The new result is limited to these source programs and inputs.
+
+## Earlier Apple M5 measurements
 
 Apple M5 with 32 GiB of memory. Ratios above 1.00× favor F++. The [protocol](benchmarks/verification12.md) explains reference selection, tolerances and how to repeat the runs.
 
@@ -44,7 +66,6 @@ The [Qwen3 BF16 path](benchmarks/results/ai/qwen12/summary.csv) shares MLX and m
 - **NVIDIA Tesla T4** matched [7,780,000 FP32 values bit for bit](docs/cloud.md) over ten trials on 1,000 synthetic inputs. A separate 30-pair test measured 9.12× median speedup from retaining the primary context across ten calls. [Run in a dedicated Colab GPU runtime](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb). The notebook releases the runtime on success or failure.
 - **Release checks** include [GitHub attestations](https://github.com/bally65/FPlusPlus/actions/runs/50449564463) for verification of ten downloads and the source SPDX inventory. [47 of 48 criteria](docs/acceptance.tsv) meet their tested scope. Independent review and external adoption remain open.
 
-**Same-host integer matrices** · [Rattle and F++](benchmarks/matrix_i32/README.md) completed 200 processes. Rattle was faster in all eight matched checked-loop cases. F++ took 2.91–23.43× as long. A different FP64 packing path is reported separately.
 
 **Numerical accuracy** · [The Rattle rounding experiment](benchmarks/rounding/README.md) checks 31 hard cases and additional inputs against MPFR. The optional F++/Fortran example matched 658,463 function-input pairs per backend. This is a finite test.
 

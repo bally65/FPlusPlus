@@ -55,11 +55,26 @@
     end block
     at=finish;ln=at;idx=len(line(at)%text)+1
   end subroutine
-  integer function member_number(id,field)result(k)
+  integer function member_number(id,field,direct)result(k)
     integer,intent(in)::id
     character(*),intent(in)::field
+    logical,optional,intent(in)::direct
+    integer j
+    character(:),allocatable :: message
     k=findloc(records(id)%fields(:records(id)%n),field,dim=1)
-    if(k==0)call fail('no member '//field//' on '//trim(records(id)%name))
+    if(k/=0)return
+    ! For a parsed member, the cursor is just past the token. A generic
+    ! constraint can request a different field without a source token.
+    if(present(direct))then
+      if(direct)idx=max(1,idx-len(field))
+    end if
+    message='no member '//field//' on '//trim(records(id)%name)//'. Available members include '
+    do j=1,min(8,records(id)%n)
+      if(j>1)message=message//', '
+      message=message//trim(records(id)%fields(j))
+    end do
+    if(records(id)%n>8)message=message//', ...'
+    call fail(message)
   end function
   integer function make_record(id,args)result(k)
     integer,intent(in)::id,args(:)
@@ -127,7 +142,7 @@
     id=record_key-v(a)%ty
     if(records(id)%callable)call fail('function values have no accessible members')
     if(records(id)%enumeration)call fail('use the enum type to select a member')
-    j=member_number(id,field)
+    j=member_number(id,field,.true.)
     k=add(node(op='member',a=a,ty=records(id)%ty(j),prec=records(id)%prec(j)))
     aux(k)=j
   end function

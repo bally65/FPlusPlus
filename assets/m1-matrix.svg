@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 690" width="1280" height="690" role="img" aria-labelledby="title desc">
+<title id="title">F++ and proof-enabled Rattle on checked i32 matrix loops</title>
+<desc id="desc">Three CPU hosts each ran ten paired trials per configuration. F++ kernels were faster on every row. End-to-end differences were smaller. F++ used more peak memory.</desc>
+<rect width="1280" height="690" rx="20" fill="#091626"/>
+<text x="40" y="49" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="17" fill="#57e3bf">F++    /    M1     ·     EXPERIMENTAL</text>
+<text x="40" y="95" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="680" font-size="37" fill="#f5faff">Checked i32 matrix multiplication</text>
+<text x="40" y="129" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="19" fill="#adbed4">Each host ran both compilers on one logical CPU. Each dot is the median of 10 paired kernel speed ratios.</text>
+<circle cx="45.00" cy="165" r="4.1" fill="#57e3bf"/>
+<text x="60" y="171" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="600" font-size="17" fill="#57e3bf">EPYC 9V74</text>
+<circle cx="250.00" cy="165" r="4.1" fill="#74baff"/>
+<text x="265" y="171" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="600" font-size="17" fill="#74baff">EPYC 7763</text>
+<circle cx="455.00" cy="165" r="4.1" fill="#ffbd70"/>
+<text x="470" y="171" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="600" font-size="17" fill="#ffbd70">EPYC 9V45</text>
+<text x="1238" y="171" font-family="system-ui,Arial,sans-serif" text-anchor="end" font-weight="550" font-size="17" fill="#adbed4">600 processes   /   0 failed</text>
+<path d="M40.00 191.0L1238.00 191.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="40" y="218" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="17" fill="#f5faff">N</text>
+<text x="124" y="218" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="17" fill="#f5faff">Order</text>
+<text x="228" y="218" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="17" fill="#f5faff">Kernel speed</text>
+<text x="750" y="218" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="650" font-size="17" fill="#f5faff">Kernel</text>
+<text x="931" y="218" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="650" font-size="17" fill="#f5faff">Process</text>
+<text x="1135" y="218" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="650" font-size="17" fill="#f5faff">Peak RSS</text>
+<text x="40" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="14" fill="#adbed4">Square</text>
+<text x="245" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="14" fill="#adbed4">1×</text>
+<path d="M245.00 253.0L245.00 599.0" stroke="#647692" stroke-width="1.5" stroke-linecap="round"/>
+<text x="311" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="14" fill="#adbed4">3×</text>
+<path d="M311.00 253.0L311.00 599.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="377" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="14" fill="#adbed4">5×</text>
+<path d="M377.00 253.0L377.00 599.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="443" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="14" fill="#adbed4">7×</text>
+<path d="M443.00 253.0L443.00 599.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="509" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="14" fill="#adbed4">9×</text>
+<path d="M509.00 253.0L509.00 599.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="575" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="14" fill="#adbed4">11×</text>
+<path d="M575.00 253.0L575.00 599.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="641" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="14" fill="#adbed4">13×</text>
+<path d="M641.00 253.0L641.00 599.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="750" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="15" fill="#adbed4">Rattle / F++</text>
+<text x="931" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="15" fill="#adbed4">Rattle / F++</text>
+<text x="1135" y="242" font-family="system-ui,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="15" fill="#adbed4">F++ / Rattle</text>
+<text x="40" y="299" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="21" fill="#f5faff">128</text>
+<text x="124" y="280" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="start" font-weight="550" font-size="17" fill="#adbed4">i-j-k</text>
+<path d="M302.34 265.0L303.75 265.0" stroke="#57e3bf" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="303.24" cy="265" r="4.1" fill="#57e3bf"/>
+<path d="M344.74 275.0L349.57 275.0" stroke="#74baff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="348.39" cy="275" r="4.1" fill="#74baff"/>
+<path d="M336.09 285.0L344.22 285.0" stroke="#ffbd70" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="340.79" cy="285" r="4.1" fill="#ffbd70"/>
+<text x="750" y="281" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#57e3bf">2.76–4.13×</text>
+<text x="931" y="281" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#f5faff">1.007–1.017×</text>
+<text x="1135" y="281" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#ffbd70">1.51–1.59×</text>
+<text x="124" y="320" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="start" font-weight="550" font-size="17" fill="#adbed4">i-k-j</text>
+<path d="M321.14 305.0L322.35 305.0" stroke="#57e3bf" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="321.98" cy="305" r="4.1" fill="#57e3bf"/>
+<path d="M338.40 315.0L340.30 315.0" stroke="#74baff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="339.70" cy="315" r="4.1" fill="#74baff"/>
+<path d="M331.03 325.0L334.62 325.0" stroke="#ffbd70" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="332.54" cy="325" r="4.1" fill="#ffbd70"/>
+<text x="750" y="321" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#57e3bf">3.33–3.87×</text>
+<text x="931" y="321" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#f5faff">1.004–1.007×</text>
+<text x="1135" y="321" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#ffbd70">1.48–1.61×</text>
+<path d="M40.00 338.0L1238.00 338.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="40" y="385" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="21" fill="#f5faff">256</text>
+<text x="124" y="366" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="start" font-weight="550" font-size="17" fill="#adbed4">i-j-k</text>
+<path d="M309.63 351.0L314.95 351.0" stroke="#57e3bf" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="312.07" cy="351" r="4.1" fill="#57e3bf"/>
+<path d="M342.54 361.0L343.84 361.0" stroke="#74baff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="343.20" cy="361" r="4.1" fill="#74baff"/>
+<path d="M332.31 371.0L339.72 371.0" stroke="#ffbd70" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="335.74" cy="371" r="4.1" fill="#ffbd70"/>
+<text x="750" y="367" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#57e3bf">3.03–3.98×</text>
+<text x="931" y="367" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#f5faff">1.047–1.088×</text>
+<text x="1135" y="367" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#ffbd70">1.81–1.95×</text>
+<text x="124" y="406" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="start" font-weight="550" font-size="17" fill="#adbed4">i-k-j</text>
+<path d="M327.72 391.0L335.97 391.0" stroke="#57e3bf" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="331.71" cy="391" r="4.1" fill="#57e3bf"/>
+<path d="M340.66 401.0L342.42 401.0" stroke="#74baff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="342.11" cy="401" r="4.1" fill="#74baff"/>
+<path d="M329.05 411.0L333.57 411.0" stroke="#ffbd70" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="332.45" cy="411" r="4.1" fill="#ffbd70"/>
+<text x="750" y="407" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#57e3bf">3.63–3.94×</text>
+<text x="931" y="407" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#f5faff">1.025–1.046×</text>
+<text x="1135" y="407" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#ffbd70">1.81–1.97×</text>
+<path d="M40.00 424.0L1238.00 424.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="40" y="471" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="21" fill="#f5faff">512</text>
+<text x="124" y="452" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="start" font-weight="550" font-size="17" fill="#adbed4">i-j-k</text>
+<path d="M352.09 437.0L353.75 437.0" stroke="#57e3bf" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="353.03" cy="437" r="4.1" fill="#57e3bf"/>
+<path d="M345.72 447.0L352.22 447.0" stroke="#74baff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="349.92" cy="447" r="4.1" fill="#74baff"/>
+<path d="M361.59 457.0L368.36 457.0" stroke="#ffbd70" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="365.80" cy="457" r="4.1" fill="#ffbd70"/>
+<text x="750" y="453" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#57e3bf">4.18–4.66×</text>
+<text x="931" y="453" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#f5faff">1.313–1.436×</text>
+<text x="1135" y="453" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#ffbd70">1.61–1.63×</text>
+<text x="124" y="492" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="start" font-weight="550" font-size="17" fill="#adbed4">i-k-j</text>
+<path d="M329.74 477.0L332.07 477.0" stroke="#57e3bf" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="331.24" cy="477" r="4.1" fill="#57e3bf"/>
+<path d="M331.95 487.0L333.05 487.0" stroke="#74baff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="332.43" cy="487" r="4.1" fill="#74baff"/>
+<path d="M329.18 497.0L333.14 497.0" stroke="#ffbd70" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="331.71" cy="497" r="4.1" fill="#ffbd70"/>
+<text x="750" y="493" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#57e3bf">3.61–3.65×</text>
+<text x="931" y="493" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#f5faff">1.136–1.200×</text>
+<text x="1135" y="493" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#ffbd70">1.63–1.66×</text>
+<path d="M40.00 510.0L1238.00 510.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="40" y="557" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="21" fill="#f5faff">1024</text>
+<text x="124" y="538" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="start" font-weight="550" font-size="17" fill="#adbed4">i-j-k</text>
+<path d="M424.43 523.0L442.11 523.0" stroke="#57e3bf" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="431.34" cy="523" r="4.1" fill="#57e3bf"/>
+<path d="M444.50 533.0L450.51 533.0" stroke="#74baff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="447.56" cy="533" r="4.1" fill="#74baff"/>
+<path d="M589.66 543.0L612.91 543.0" stroke="#ffbd70" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="598.78" cy="543" r="4.1" fill="#ffbd70"/>
+<text x="750" y="539" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#57e3bf">6.65–11.72×</text>
+<text x="931" y="539" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#f5faff">4.338–5.681×</text>
+<text x="1135" y="539" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#ffbd70">1.18–1.19×</text>
+<text x="124" y="578" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="start" font-weight="550" font-size="17" fill="#adbed4">i-k-j</text>
+<path d="M329.85 563.0L331.03 563.0" stroke="#57e3bf" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="330.57" cy="563" r="4.1" fill="#57e3bf"/>
+<path d="M336.54 573.0L337.01 573.0" stroke="#74baff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="336.86" cy="573" r="4.1" fill="#74baff"/>
+<path d="M327.34 583.0L331.23 583.0" stroke="#ffbd70" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="330.13" cy="583" r="4.1" fill="#ffbd70"/>
+<text x="750" y="579" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#57e3bf">3.58–3.78×</text>
+<text x="931" y="579" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#f5faff">1.870–2.170×</text>
+<text x="1135" y="579" font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" font-weight="550" font-size="17" fill="#ffbd70">1.17–1.18×</text>
+<path d="M40.00 596.0L1238.00 596.0" stroke="#2a3b53" stroke-width="1" stroke-linecap="round"/>
+<text x="40" y="629" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16" fill="#adbed4">Columns span the three host medians. Whiskers mark the second and ninth ordered ratios. Process time includes warm-up.</text>
+<text x="40" y="658" font-family="system-ui,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16" fill="#adbed4">Above 1× means faster F++ in the time columns and higher F++ memory use in the RSS column. FP64 packing is excluded.</text>
+</svg>

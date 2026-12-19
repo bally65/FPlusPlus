@@ -1,0 +1,6 @@
+PASS checked 350 systems and bands 13970 exact solution elements 12645 swaps 19 guards maximum backward error 6.882119169179783e-16 8d730cee438b723b77f161f225ccfe2ad305355ae172701a7abb90d1d58a269b
+PASS 170 LDL solves, 340 exact residuals and 54 numerical or shape edge cases f117593c2988c282b7c144f2d28d9056bb2ce4de3cd5bf4c817e51092afc84fc
+PASS release 350 systems and bands 13970 exact solution elements 12645 swaps 19 guards maximum backward error 6.882119169179783e-16 8d730cee438b723b77f161f225ccfe2ad305355ae172701a7abb90d1d58a269b
+PASS 170 LDL solves, 340 exact residuals and 54 numerical or shape edge cases f117593c2988c282b7c144f2d28d9056bb2ce4de3cd5bf4c817e51092afc84fc
+PASS bits 350 systems and bands 13970 exact solution elements 12645 swaps 19 guards maximum backward error 6.882119169179783e-16 8d730cee438b723b77f161f225ccfe2ad305355ae172701a7abb90d1d58a269b
+PASS 170 LDL solves, 340 exact residuals and 54 numerical or shape edge cases f117593c2988c282b7c144f2d28d9056bb2ce4de3cd5bf4c817e51092afc84fc

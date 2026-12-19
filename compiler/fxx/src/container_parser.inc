@@ -43,6 +43,9 @@
     if(is_dynamic(a))then
       call store_tensor_element(a);return
     end if
+    if(v(a)%ty==0.and.axes(a)>0)then
+      if(next()=='[')call fail('fixed array elements are read-only, initialize with dynamic(...) for indexed writes')
+    end if
     if(.not.is_store(a))call fail('expected a collection')
     if(eat('['))then
       if(group(a)==3)call fail('set entries use add or discard')

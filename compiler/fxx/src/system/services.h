@@ -2,6 +2,8 @@
 #ifndef FPP_SERVICES_H
 #define FPP_SERVICES_H
 #include "runtime.h"
+fpp_bytes fpp_random_payload(int64_t count);
+int32_t fpp_equal_payloads(const unsigned char *a,size_t n,const unsigned char *b,size_t m);
 enum { NET_IDLE=0, NET_MESSAGE=1, NET_TIMEOUT=2, NET_FULL=3, NET_TLS_ERROR=4,
        NET_SHUTDOWN=5, NET_DISCONNECT=6 };
 typedef struct {

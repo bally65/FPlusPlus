@@ -1,0 +1,42 @@
+{
+  "excluded": [
+    "aliased-output",
+    "wrong-stride",
+    "different-operation",
+    "nonunit-step",
+    "offset",
+    "extra-effect",
+    "transposed-b",
+    "post-loop-value"
+  ],
+  "cpu": {
+    "ok": 221,
+    "cells": 20076,
+    "integer overflow": 102,
+    "collection index out of bounds": 9
+  },
+  "llvm": {
+    "ok": 221,
+    "cells": 20076,
+    "integer overflow": 102,
+    "collection index out of bounds": 9
+  },
+  "debug": {
+    "ok": 221,
+    "cells": 20076,
+    "integer overflow": 102,
+    "collection index out of bounds": 9
+  },
+  "incremental": {
+    "ok": 221,
+    "cells": 20076,
+    "integer overflow": 102,
+    "collection index out of bounds": 9
+  },
+  "lto": {
+    "ok": 221,
+    "cells": 20076,
+    "integer overflow": 102,
+    "collection index out of bounds": 9
+  }
+}

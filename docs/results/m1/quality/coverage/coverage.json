@@ -1,0 +1,31 @@
+{
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "gcov": "gcov (Homebrew GCC 16.2.0) 16.2.0",
+  "options": [
+    "-std=f2018",
+    "-ffp-contract=off",
+    "-O0",
+    "--coverage"
+  ],
+  "lines": 7597,
+  "covered": 7021,
+  "functions": 371,
+  "called": 335,
+  "branches": 18212,
+  "taken": 9786,
+  "source_files": 61,
+  "programs": 136,
+  "translations": 181,
+  "generated": 220,
+  "line_percent": 92.41805976043175,
+  "function_percent": 90.29649595687331,
+  "branch_percent": 53.733801888864484,
+  "rules": {
+    "minimum_executable_line_percent": 90,
+    "minimum_function_percent": 85,
+    "minimum_taken_branch_percent": 50,
+    "minimum_distinct_translation_files": 50,
+    "minimum_successful_programs": 100
+  },
+  "passed": true
+}

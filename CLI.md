@@ -2,6 +2,20 @@
 
 [1.4 project tools and build modes](docs/toolchain.md)
 
+## Experimental M1 checks
+
+```sh
+./fpp --features
+./fpp run conformance/m1/feedback/hydrogen.fplus --std=m1 -- 400
+./fpp check conformance/m1/borrow/valid.fplus --borrow-check
+./fpp build examples/science/hydrogen_dense.fplus --cpu --std=m1 --cache -o hydrogen
+./fpp opencl examples/cuda/vision/layer1.fplus --deny-unsafe -o layer1.cl
+```
+
+See the [M1 profile](spec/m1/LANGUAGE.md), [device boundary](examples/opencl/README.md) and [test driver](conformance/m1/verify.py). The default remains 1.4 preview. The M1 milestone is independent of Apple's chip names.
+
+Apple Silicon with GNU Fortran uses a verified three-worker build on a compiler cache miss. Set `FPP_FRONT_JOBS=1` for the serial path, `3` for a GNU parallel build, or `auto` for the default. This is independent of `--jobs` for application modules. An instrumented front end (`FPP_FRONT_CHECKS=1`) uses its original checked build. The worker count is part of the compiler cache key. Use an owner-controlled cache directory.
+
 ## Verified host tools and cached checks
 
 The [tool guide](docs/cache.zh-TW.md) explains a shared-directory upgrade issue corrected in preview 12. The earlier compiler could reuse a tool from 1.3 when its timestamp was more recent. The current driver verifies inputs and executable bytes separately. Each F++ invocation rechecks language rules, imports and the selected native boundary. `check --cache` can reuse a previous silent Fortran syntax check for identical generated text and compiler identity.

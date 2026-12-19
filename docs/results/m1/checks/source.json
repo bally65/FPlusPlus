@@ -1,0 +1,5 @@
+{
+  "revision": "bbdd9a8627e0605cca491509995122b2563f7bde",
+  "manifest": "389231e13b342678d05804e093b10183c109eb450ef2d6f5149dbfa31b50a445",
+  "note": "The upstream GNU and LLVM call streams and coverage tables were identical. The CPU-named copy serves both."
+}

@@ -110,14 +110,21 @@
       "optional",
       "1.4",
       "--services",
-      "Unix builds with matching client libraries"
+      "Unix TLS, SQLite and PostgreSQL. Optional Windows local SQLite only"
+    ],
+    [
+      "security",
+      "optional",
+      "1.4",
+      "--services",
+      "OpenSSL random bytes and fixed-length comparison"
     ],
     [
       "packages",
       "preview",
       "1.4",
-      "Unix",
-      "repository-local locked sources and offline builds"
+      "Unix and Windows",
+      "Locked archives. The Windows adapter uses an existing lock"
     ],
     [
       "metal",
@@ -142,17 +149,17 @@
     ],
     [
       "amd_gpu",
-      "unverified",
-      "none",
-      "none",
-      "no hardware evidence"
+      "compile-only",
+      "1.4",
+      "OpenCL",
+      "Offline device image. No hardware evidence"
     ],
     [
       "intel_gpu",
-      "unverified",
-      "none",
-      "none",
-      "no hardware evidence"
+      "compile-only",
+      "1.4",
+      "OpenCL",
+      "Offline device image. No hardware evidence"
     ],
     [
       "wasm",
@@ -167,6 +174,20 @@
       "1.4",
       "kernel",
       "object and emulation only, board unverified"
+    ],
+    [
+      "opencl",
+      "experimental",
+      "1.4",
+      "kernel",
+      "OpenCL C 1.2, fixed FP32 matrix product with optional bias and ReLU"
+    ],
+    [
+      "layout",
+      "experimental",
+      "m1",
+      "native CPU",
+      "Reusable row-major index maps up to 256 axes and 16777216 entries"
     ]
   ],
   "columns": [
@@ -184,7 +205,10 @@
       "build",
       "--system",
       "--borrow-check",
-      "--stable-output"
+      "--stable-output",
+      "--link",
+      "--services",
+      "opencl"
     ],
     "windows": [
       "check",
@@ -193,7 +217,9 @@
       "--system",
       "--borrow-check",
       "--stable-output",
-      "--flang"
+      "--flang",
+      "--link",
+      "--services"
     ]
   },
   "options": [

@@ -32,3 +32,13 @@ The [Fortran checker](../../../compiler/fxx/src/borrow_check.inc) runs on the ty
 | FPP1607 | Constant borrow outside parent bounds |
 | FPP1608 | Writable ranges overlap or disjointness cannot be proved |
 | FPP1609 | Unsupported deferred argument, indirect call or task transfer |
+
+## Finite interval checks
+
+An [independent enumerator](ranges.py) compares the front end with a set-intersection rule for constant intervals. It tests all 225 ordered pairs of subranges of a four-byte window in each of three cases. The cases cover direct simultaneous views, sibling subviews of a parent with a nonzero offset, and a previous borrow whose last use precedes the new borrow. The additional 98 programs check valid and invalid endpoints, including zero-length ranges and bounds at a parent edge. Both checked profiles process the same 773 programs.
+
+```sh
+python3 -I -B conformance/m1/borrow/ranges.py . ranges.json
+```
+
+The [recorded decisions](../../../docs/results/m1/checks/borrow-ranges.json) at [d90eeed](https://github.com/bally65/FPlusPlus/commit/d90eeed976fcc1f511def02ea9e1758802e5b8ab) include 1,166 accepted cases, 280 FPP1608 overlap rejections and 100 FPP1607 bounds rejections. The manifest digest identifies the source revision. Compare the case rows and generator digest when replaying on a later tree. These cases test type checking, with runtime lifetime checks covered separately in `verify.py`.

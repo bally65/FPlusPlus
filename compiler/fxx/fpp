@@ -124,7 +124,8 @@ case $mode in
     print '  --incremental caches GNU CPU modules, --lto adds link-time optimization'
     print '  check --used-only       skip samples for unused, untyped functions'
     print '  check --diagnostics=json  return structured front-end diagnostics'
-    print '  --features             print the experimental language capability matrix as JSON'\n    print '  --std=1.4|--std=m1    compatible default or experimental CPU profile'
+    print '  --features             print the experimental language capability matrix as JSON'
+    print '  --std=1.4|--std=m1     compatible default or experimental CPU profile'
     print '  --stable-output        use identical print formats on CPU and LLVM'
     print '  --array-preview        experimental shapes for CPU run, build, emit and check'
     print '  --deny-unsafe          reject unsafe declarations, pointer reads and explicit --link'
@@ -134,12 +135,13 @@ case $mode in
     print '  run or build SOURCE --llvm               CPU via Flang, opt, llc'
     print '  adaptive SOURCE --weights W.bin -o NEW_DIR    tuned FP32 matrix multiply'
     print '  hybrid SOURCE --weights W.bin -o NEW_DIR'
+    print '  opencl SOURCE         OpenCL C 1.2 for fixed FP32 affine kernels'
     print '  emit SOURCE --llvm     Fortran with the Flang target ABI for instrumentation'
     print '  emit: Fortran source     llvm: full program via Flang'
     print '  kernel: C ABI Fortran    ir: fused pointwise LLVM IR'
     print '  build: native binary     run: compile then execute [-- arg1 arg2 ...]'
     exit 0;;
-  run|build|debug|profile|emit|llvm|kernel|check|ir|object|adaptive|hybrid|shared|archive|header|wasm|nvvm|ptx) ;;
+  run|build|debug|profile|emit|llvm|kernel|check|ir|object|adaptive|hybrid|shared|archive|header|wasm|nvvm|ptx|opencl) ;;
   *) print -u2 "invalid command $mode"; exit 2;;
 esac
 (( $# >= 2 )) || { print -u2 'source file required'; exit 2; }
@@ -435,7 +437,7 @@ fi
 case $mode in
   hybrid|adaptive) "$here/src/tri/build.sh" "$exe" "$src" "$weights" "$dest" "$tmp" "$mode"; exit 0;;
   object) backend=object; if (( direct ));then backend=ir;fi;;
-  kernel|ir) backend=$mode;;
+  kernel|ir|opencl) backend=$mode;;
   wasm) backend=ir;;
   ptx|nvvm) backend=nvvm;;
   shared|archive) backend=shared;;

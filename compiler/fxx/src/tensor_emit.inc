@@ -258,10 +258,49 @@
   ! A program's tensor rank is fixed by its type, even when extents are
   ! supplied at execution. Specialize small-rank indexing without a temporary
   ! descriptor. The same bounds apply to reads and to writes, before narrowing.
+  ! A proof only removes the Python-style negative-index adjustment. Never
+  ! omit integer conversion, finiteness, lower-bound or upper-bound checks.
+  ! Limit the walk even on a shared expression DAG. Unknown means normalize.
+  recursive logical function nonnegative_index(id,budget)result(proven)
+    integer,intent(in) :: id
+    integer,intent(inout) :: budget
+    integer start,step
+    proven=.false.
+    if(id<1.or.id>nn.or.budget<=0)return
+    budget=budget-1
+    select case(v(id)%op)
+    case('iconst')
+      proven=v(id)%ival>=0
+    case('const')
+      proven=v(id)%prec==0.and.v(id)%x>=0
+    case('iterator')
+      start=aux(id)
+      if(start<=0.or.start>=id)return
+      if(v(start)%op/='rangestart')return
+      step=aux(start)
+      if(step<=0.or.step>=start)return
+      ! A positive literal step preserves a nonnegative lower bound,
+      ! including nested ranges beginning at an outer index plus one.
+      select case(v(step)%op)
+      case('iconst')
+        if(v(step)%ival<=0)return
+      case('const')
+        if(v(step)%prec/=0.or.v(step)%x<=0)return
+      case default
+        return
+      end select
+      proven=nonnegative_index(v(start)%a,budget)
+    case('+','iop')
+      if(v(id)%op=='iop'.and.aux(id)/=1)return
+      if(.not.nonnegative_index(v(id)%a,budget))return
+      proven=nonnegative_index(v(id)%b,budget)
+    end select
+  end function
+
   subroutine scalar_offset(a,chain,where)
     integer,intent(in)::a,chain
     character(*),intent(in)::where
-    integer rank,ids(4),j,t
+    integer rank,ids(4),j,t,budget
     character(:),allocatable::dim,slot
     rank=axes(a)
     if(rank>size(ids))then
@@ -278,7 +317,10 @@
       dim=name(a)//'%dims('//str(j)//')'
       slot=index_arg(ids(j),where)
       call put('subscript='//slot)
-      if(array_preview)call put('if(subscript<0)subscript=subscript+'//dim)
+      if(array_preview)then
+        budget=32
+        if(.not.nonnegative_index(ids(j),budget))call put('if(subscript<0)subscript=subscript+'//dim)
+      end if
       call put('if(subscript<0.or.subscript>='//dim//')call fpp_error("tensor index out of bounds",'//where//')')
       if(j==1)then
         call put('i=int(subscript)')

@@ -12,6 +12,7 @@ module llvm
 contains
   include 'sme.inc'
   include 'nvptx.inc'
+  include 'opencl.inc'
   logical function repeats(i)
     integer,intent(in)::i
     integer r,s,j

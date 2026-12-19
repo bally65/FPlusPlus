@@ -1,5 +1,8 @@
 * text=auto
 *.fplus text eol=lf
+fpp.pkg text eol=lf
+fpp.lock text eol=lf
+LICENSE text eol=lf
 *.sh text eol=lf
 *.command text eol=lf
 *.svg text eol=lf
@@ -8,3 +11,5 @@ compiler/fxx/results/** linguist-generated=true
 benchmarks/results/** linguist-generated=true
 research/spectra/reference/** linguist-generated=true
 assets/*.svg linguist-generated=true
+# Verification requires the exact historical bytes, including their original EOF.
+benchmarks/results/preview12/**/*.source -text whitespace=-blank-at-eof

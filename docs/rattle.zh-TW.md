@@ -12,7 +12,23 @@
 | 加速器 | [Apple M5](../examples/heterogeneous/README.md) 有 CPU、GPU、ANE 三路活動取樣。[Tesla T4](cloud.zh-TW.md)驗過固定三層 FP32 網路 | 本次查到的[官方目標](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md)是 x86-64 Linux，未據此推論 GPU 能力或速度 |
 | 效能能否直接比較 | [M5 測量](../benchmarks/verification12.md)有 C++、Rust、MLX、PyTorch 等對照 | [官方首頁](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56)的 Rust 偵錯建置 10 倍是目標。下方有實際的整數迴圈對照，未比較兩套編譯器對其他應用的吞吐量 |
 
-## 同機整數矩陣實測
+## M1 的三輪同機整數矩陣實測
+
+使用同一份公開題目與原有門檻，每輪固定在一台 Linux 主機的同一個邏輯 CPU，交錯執行兩個程式。三次分到不同型號的 AMD EPYC。每種迴圈與尺寸各配對 10 次，表中列各組配對中位數的最小值與最大值。分母是 F++ 時間。記憶體欄則以 F++ 峰值 RSS 除以 Rattle 峰值 RSS。
+
+| 工作紀錄 | 核心速度比 | 完整程序速度比 | 峰值記憶體比 |
+|---|---:|---:|---:|
+| [9V74](https://github.com/bally65/FPlusPlus/actions/runs/50464668914) | 2.76～6.65× | 1.005～4.338× | 1.18～1.81× |
+| [7763](https://github.com/bally65/FPlusPlus/actions/runs/50470919288) | 3.65～7.14× | 1.007～4.655× | 1.17～1.97× |
+| [9V45](https://github.com/bally65/FPlusPlus/actions/runs/50474350112) | 3.58～11.72× | 1.004～5.681× | 1.18～1.86× |
+
+![三輪同機比較](../assets/m1-matrix.svg)
+
+600 個程序都完成。其中 480 個為兩種整數迴圈的直接對照，額外 120 個 FP64 打包程序不列入比值。各輪另編譯只多印出結果的版本，合計逐格比對 16,715,148 個值，與獨立 i64 Fortran 參考答案一致。三輪重複了固定輸入。完整程序含至少一秒暖機，128 階幾乎打平，最高 11.72 倍只出現在單台 1024 階 i-j-k 迴圈的核心測量。兩份社群編譯器有相同位元組，未取得 Anthropic 的發行者認證。
+
+[原始資料與完整表格](../benchmarks/results/m1/README.md) · [事前測量規則](../conformance/m1/matmul/PROTOCOL.md) · [溢位、負值與形狀檢查](../conformance/m1/matmul/differential.py)
+
+## 原始 1.4 對照實驗
 
 [事前固定的測試規則](../benchmarks/matrix_i32/PROTOCOL.md) · [同機實測](https://github.com/bally65/FPlusPlus/actions/runs/50452678308/job/155674177904) · [200 筆原始紀錄](../benchmarks/results/matrix_i32/epyc.jsonl) · [完整時間及峰值記憶體](../benchmarks/results/matrix_i32/summary.csv)
 

@@ -36,7 +36,8 @@ contains
   subroutine abort_ad(reason)
     character(*),intent(in) :: reason
     write(error_unit,'(2a)') 'F++ autodiff ',reason
-    error stop 1
+    flush(error_unit)
+    stop 1,quiet=.true.
   end subroutine
 
   elemental logical function finite(x)

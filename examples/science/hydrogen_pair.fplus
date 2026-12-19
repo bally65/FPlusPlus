@@ -1,0 +1,190 @@
+# Independent radial hydrogen 1s and 2s reconstruction for compile-time tests.
+# In atomic units, H u = -u''/2 - u/r. Dirichlet values at r=0 and R.
+# The dense representation is for testing solve_dense on a realistic input.
+# The separate tridiagonal bisection example avoids O(n^2) storage.
+from linalg import solve_dense
+
+struct Grid:
+    radius: tensor[f64,1]
+    spacing: f64
+    hamiltonian: tensor[f64,2]
+    shifted: tensor[f64,2]
+
+struct State:
+    psi: tensor[f64,1]
+    energy: f64
+    residual: f64
+    iteration: i64
+
+struct Measurements:
+    kinetic: f64
+    potential: f64
+    radius_mean: f64
+    radius_rms: f64
+    probability: f64
+
+def grid(n: i64, end: f64, shift: f64) -> Grid:
+    h=end/f64(n+1)
+    diag=f64(1)/(h*h)
+    off=f64(-0.5)*diag
+    r=f64(zeros(n))
+    H=f64(zeros(n,n))
+    A=f64(zeros(n,n))
+    for i: i64 in range(n):
+        r[i]=f64(i+1)*h
+        H[i,i]=diag-f64(1)/r[i]
+        A[i,i]=H[i,i]-shift
+        if i>0:
+            H[i,i-1]=off
+            H[i-1,i]=off
+            A[i,i-1]=off
+            A[i-1,i]=off
+    return Grid(r,h,H,A)
+
+def state(g: Grid, psi: tensor[f64,1], iteration: i64) -> State:
+    image=g.hamiltonian@psi
+    energy=dot(psi,image)/dot(psi,psi)
+    residual=norm(image-energy*psi)
+    return State(psi,energy,residual,iteration)
+
+def ground(g: Grid, tolerance: f64, steps: i64) -> Result[State]:
+    r=g.radius
+    initial=r*exp(f64(-0.7)*r)
+    current=initial/norm(initial)
+    for i: i64 in range(steps):
+        solution=solve_dense(g.shifted,current)
+        if not solution.ok:
+            return err("dense solve failed - "+solution.message)
+        next_norm=norm(solution.x)
+        if not isfinite(next_norm) or next_norm==0:
+            return err("invalid normalization")
+        current=solution.x/next_norm
+        value=state(g,current,i+1)
+        if value.residual<tolerance:
+            return ok(value)
+    return err("inverse iteration did not converge")
+
+def observe(g: Grid, s: State) -> Measurements:
+    # psi is normalized in Euclidean coordinates. Its entries approximate
+    # sqrt(h) * u(r_i), so psi squared already includes the radial step.
+    probability=s.psi*s.psi
+    r=g.radius
+    potential=-sum(probability/r)
+    kinetic=s.energy-potential
+    radius_mean=dot(probability,r)
+    radius_rms=sqrt(dot(probability,r*r))
+    return Measurements(kinetic,potential,radius_mean,radius_rms,sum(probability))
+
+def check(g: Grid, s: State, m: Measurements) -> i32:
+    if not isfinite(s.energy) or not isfinite(s.residual):
+        return 0
+    if abs(m.probability-f64(1))>f64(1e-12):
+        return 0
+    if s.energy<f64(-0.50000000001) or s.energy>=0:
+        return 0
+    if abs(m.kinetic+m.potential-s.energy)>f64(1e-12):
+        return 0
+    # Require second-order proximity to the continuum ground state with
+    # this fixed large outer radius. Residual and grid error are distinct.
+    if abs(s.energy+f64(0.5))>g.spacing*g.spacing*f64(0.2):
+        return 0
+    return 1
+
+def solve_second(g: Grid, first: State, tolerance: f64, steps: i64) -> Result[State]:
+    r=g.radius
+    guess=r*(f64(2)-r)*exp(f64(-0.4)*r)
+    projected=guess-dot(first.psi,guess)*first.psi
+    current=projected/norm(projected)
+    for i: i64 in range(steps):
+        solution=solve_dense(g.shifted,current)
+        if not solution.ok:
+            return err("excited-state solve failed - "+solution.message)
+        # Remove the ground-state direction before normalization.
+        component=dot(first.psi,solution.x)
+        orthogonal=solution.x-component*first.psi
+        scale=norm(orthogonal)
+        if not isfinite(scale) or scale==0:
+            return err("singular projection")
+        current=orthogonal/scale
+        value=state(g,current,i+1)
+        if value.residual<tolerance:
+            return ok(value)
+    return err("excited-state iteration did not converge")
+
+def node_count(psi: tensor[f64,1], cutoff: f64) -> i64:
+    # Avoid counting changes of sign below the absolute noise floor.
+    sign=i64(0)
+    nodes=i64(0)
+    for i: i64 in range(len(psi)):
+        if abs(psi[i])<=cutoff:
+            continue
+        new_sign=i64(1)
+        if psi[i]<0:
+            new_sign=i64(-1)
+        if sign*new_sign<0:
+            nodes=nodes+1
+        sign=new_sign
+    return nodes
+
+def valid_pair(a: State, b: State, eps: f64) -> i32:
+    if not isfinite(a.energy) or not isfinite(b.energy):
+        return 0
+    if a.energy>=b.energy or b.energy>=0:
+        return 0
+    if abs(dot(a.psi,b.psi))>eps:
+        return 0
+    if abs(norm(a.psi)-1)>eps or abs(norm(b.psi)-1)>eps:
+        return 0
+    if node_count(a.psi,f64(1e-9))!=0:
+        return 0
+    if node_count(b.psi,f64(1e-9))!=1:
+        return 0
+    return 1
+
+def overlaps(r: tensor[f64,1], first: State, second: State) -> tensor[f64,1]:
+    # Normalize the continuum shapes on the same finite mesh.
+    one=r*exp(-r)
+    two=r*(f64(2)-r)*exp(f64(-0.5)*r)
+    # A dynamic tensor permits element updates with bounds checks.
+    result=dynamic(f64(zeros(2)))
+    result[0]=abs(dot(one,first.psi))/norm(one)
+    result[1]=abs(dot(two,second.psi))/norm(two)
+    return result
+
+def write_pair(first: State, second: State, n: i64, g: Grid) -> i32:
+    m=observe(g,first)
+    excited=observe(g,second)
+    fit=overlaps(g.radius,first,second)
+    if not check(g,first,m):
+        return 0
+    if not valid_pair(first,second,f64(1e-11)):
+        return 0
+    if fit[0]<f64(0.99) or fit[1]<f64(0.99):
+        return 0
+    if abs(excited.probability-f64(1))>f64(1e-12):
+        return 0
+    if abs(second.energy+f64(0.125))>g.spacing*g.spacing*f64(0.025):
+        return 0
+    print(n,g.spacing,first.energy,first.residual,first.iteration)
+    print(m.kinetic,m.potential,m.radius_mean,m.radius_rms,m.probability)
+    print(second.energy,second.residual,second.iteration,excited.probability)
+    print(excited.kinetic,excited.potential,excited.radius_mean,excited.radius_rms)
+    print(dot(first.psi,second.psi),fit[0],fit[1],second.energy-first.energy)
+    return 1
+
+n=int_arg(1,400)
+assert n>=100 and n<=1024
+g1=grid(n,f64(40),f64(-0.5))
+g2=grid(n,f64(40),f64(-0.125))
+ground_result=ground(g1,f64(1e-11),16)
+if ground_result.ok:
+    first_state=ground_result.value
+    second_result=solve_second(g2,first_state,f64(1e-11),16)
+    if second_result.ok:
+        assert write_pair(first_state,second_result.value,n,g1)
+    else:
+        print(second_result.error)
+        assert 0
+else:
+    print(ground_result.error)
+    assert 0

@@ -2,6 +2,20 @@
 
 [1.4 編輯器與建置選項](docs/editor.zh-TW.md) · [套件安裝與鎖定](examples/local_packages/README.md)
 
+## M1 實驗性指令
+
+```sh
+./fpp --features
+./fpp run conformance/m1/feedback/hydrogen.fplus --std=m1 -- 400
+./fpp check conformance/m1/borrow/valid.fplus --borrow-check
+./fpp build examples/science/hydrogen_dense.fplus --cpu --std=m1 --cache -o hydrogen
+./fpp opencl examples/cuda/vision/layer1.fplus --deny-unsafe -o layer1.cl
+```
+
+M1 代表語言開發里程碑。預設保留 1.4 預覽版，選項與限制見[語言規格](spec/m1/LANGUAGE.md)、[OpenCL 說明](examples/opencl/README.md)及[測試入口](conformance/m1/verify.py)。
+
+Apple Silicon 搭配 GNU Fortran 時，首次建置編譯器會分三路執行。`FPP_FRONT_JOBS=1` 可選單路，`3` 明確選三路，`auto` 為預設。`--jobs` 控制的是應用程式模組編譯。`FPP_FRONT_CHECKS=1` 仍使用原有的受檢建置流程。切換設定會使用不同的快取項目。請使用自己管理的快取目錄。
+
 ## 共用快取及語法檢查
 
 預覽版 12 修正跨版本共用目錄可能執行舊工具的問題。`compiler-path` 顯示已核對的編譯器路徑。`check --cache` 只會重用相同工具、相同產碼且上次無警告的 GNU 語法結果，每次仍要檢查 F++ 來源。詳見[快取與升級](docs/cache.zh-TW.md)。
