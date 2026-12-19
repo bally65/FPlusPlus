@@ -85,8 +85,8 @@ def run(d,engine):
     child=sp.run([ROOT/"fpp","repl"],cwd=d,env={**os.environ,"FPP_REPL_ENGINE":engine},
                  input=commands.encode(),capture_output=True,timeout=240)
     err=child.stderr.decode()
-    unexpected=[l for l in err.splitlines() if "F++ " in l or "STOP" in l or "FPP" in l or "error:" in l]
-    assert child.returncode==0 and len(unexpected)==2 and "tensor index out of bounds" in err, (engine,err[-2600:])
+    expected=["F++ tensor index out of bounds at line 6", "  in main at interactive.fplus:6"]
+    assert child.returncode==0 and err.splitlines()==expected,(engine,err[-2600:])
     assert b"11.0" in child.stdout and "紀錄".encode() in child.stdout
     return child.stdout
 
