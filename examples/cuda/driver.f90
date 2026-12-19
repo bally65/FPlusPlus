@@ -6,7 +6,7 @@ module fpp_cuda
   use iso_c_binding
   implicit none
   private
-  public :: launch_fplus,infer_mnist
+  public :: launch_fplus,infer_mnist,with_primary_context
   interface
     integer(c_int) function init(flags) bind(c,name="cuInit")
       import
@@ -80,6 +80,31 @@ module fpp_cuda
     end function
   end interface
 contains
+  ! Hold one extra primary-context reference for a group of synchronous
+  ! requests. This does not change the caller's current-context stack.
+  ! Each request still pushes, pops and releases its own reference.
+  integer(c_int) function with_primary_context(ordinal,work) result(rc)
+    integer(c_int),intent(in) :: ordinal
+    interface
+      integer(c_int) function work()
+        import c_int
+      end function
+    end interface
+    type(c_ptr) :: context
+    integer(c_int) :: gpu,cleanup
+    rc=-1
+    if(ordinal<0)return
+    rc=init(0_c_int)
+    if(rc/=0)return
+    rc=device_get(gpu,ordinal)
+    if(rc/=0)return
+    rc=retain(context,gpu)
+    if(rc/=0)return
+    rc=work()
+    cleanup=release(gpu)
+    if(rc==0)rc=cleanup
+  end function
+
   integer(c_int) function launch_fplus(file,buffers,bytes,elements,threads,ordinal) result(rc)
     character(*),intent(in) :: file
     type(c_ptr),intent(in) :: buffers(:)

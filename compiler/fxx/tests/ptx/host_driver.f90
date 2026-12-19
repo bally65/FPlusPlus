@@ -12,7 +12,8 @@ module cpu_driver_fixture
   type(memory),save::banks(10)
   integer(c_int),target,save::tags(4)=[0,1,2,3]
   integer,save::modules=0,live=0,hits=0,target_call=0,clips=0,dispatches=0,copies=0
-  logical,save::held=.false.,pushed=.false.
+  integer,save::held=0
+  logical,save::pushed=.false.
   integer,parameter::shape_out(3)=[512,256,10],shape_in(3)=[784,512,256]
   real(c_float),parameter::guard=-72893.0_c_float
   interface
@@ -35,16 +36,22 @@ module cpu_driver_fixture
 contains
   subroutine expect_status(fail_at)
     integer,intent(in)::fail_at
-    if(held.or.pushed.or.live/=0.or.modules/=0)error stop 'unfinished previous launch'
+    if(held/=0.or.pushed.or.live/=0.or.modules/=0)error stop 'unfinished previous launch'
     target_call=fail_at
     hits=0;clips=0;dispatches=0;copies=0
   end subroutine
 
-  subroutine inspect_calls(rc,batches,checked)
+  subroutine inspect_calls(rc,batches,checked,requests,scoped)
     integer,intent(in)::rc,batches
     logical,intent(in)::checked
-    integer i
-    if(held.or.pushed.or.live/=0.or.modules/=0)error stop 'cleanup missing'
+    integer,intent(in),optional::requests
+    logical,intent(in),optional::scoped
+    integer i,instances,outer
+    instances=1
+    outer=0
+    if(present(requests))instances=requests
+    if(present(scoped))outer=merge(4,0,scoped)
+    if(held/=0.or.pushed.or.live/=0.or.modules/=0)error stop 'cleanup missing'
     do i=1,10
       if(associated(banks(i)%data))error stop 'live bank'
     end do
@@ -53,8 +60,8 @@ contains
       return
     end if
     if(rc/=0.or.dispatches/=3*batches.or.clips/=batches)error stop 'unexpected launches or synchronizations'
-    if(copies/=6+batches*(2+merge(2,0,checked)))error stop 'extra copies'
-    if(hits/=41+batches*(6+merge(2,0,checked)))error stop 'incorrect Driver API call count'
+    if(copies/=6*instances+batches*(2+merge(2,0,checked)))error stop 'extra copies'
+    if(hits/=41*instances+outer+batches*(6+merge(2,0,checked)))error stop 'incorrect Driver API call count'
   end subroutine
 
   integer(c_int) function step()
@@ -77,20 +84,20 @@ contains
   integer(c_int) function retain(ctx,device)bind(c,name='cuDevicePrimaryCtxRetain')
     type(c_ptr) ctx
     integer(c_int),value::device
-    if(device/=1.or.held)error stop 'context'
+    if(device/=1.or.held>=2.or.pushed)error stop 'context'
     retain=step()
-    if(retain==0)held=.true.
+    if(retain==0)held=held+1
     ctx=c_loc(tags(1))
   end function
   integer(c_int) function release(device)bind(c,name='cuDevicePrimaryCtxRelease_v2')
     integer(c_int),value::device
-    if(.not.held.or.pushed.or.device/=1)error stop 'release'
-    held=.false.
+    if(held<1.or.pushed.or.device/=1)error stop 'release'
+    held=held-1
     release=step()
   end function
   integer(c_int) function push(ctx)bind(c,name='cuCtxPushCurrent_v2')
     type(c_ptr),value::ctx
-    if(.not.held.or..not.c_associated(ctx,c_loc(tags(1))))error stop 'push'
+    if(held<1.or..not.c_associated(ctx,c_loc(tags(1))))error stop 'push'
     push=step()
     if(push==0)pushed=.true.
   end function
