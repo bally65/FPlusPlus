@@ -131,6 +131,8 @@ print(y[::-1, :])
 
 A runtime dimension in `arange`, `ones`, `zeros` or `reshape` produces a runtime tensor. `dynamic(x)` wraps a static real array. A `tensor[f32,2]` parameter fixes precision and logical rank while allowing different axis lengths. Constant shapes still use the specialized graph. See [runtime tensor tests](tests/v14/dynamic.fplus).
 
+Fixed real arrays support reads and slicing. For indexed writes, wrap the initializer in `dynamic(...)`. For example, `x = dynamic(f64(zeros(2)))` permits `x[0] = 7` with bounds checking. A rejected fixed-array write points at the opening bracket.
+
 - FP32 and FP64 runtime tensors support element updates, runtime strides, broadcasting, batched products, transposes and reductions. They own their data and can incur additional allocation and copy costs. All dimensions and slice lengths must be positive. A single tensor index must be nonnegative.
 - `csv(path)` and `csv64(path)` scan the shape, then read the numeric data in a second pass. The path may be a string or a one-based command-line position. An explicit row count and column count can also be supplied. Only rectangular numeric CSV without a header is supported. `save_csv` creates a new file. See [CSV tests](tests/v14/runtime_csv.fplus).
 - `monotime()` returns FP64 seconds from the system clock. Use the difference between two readings. Measure setup, conversion and I/O separately.

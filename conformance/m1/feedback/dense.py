@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse
 from hashlib import sha256
 import json
+import math
 import os
 import random
 import statistics
@@ -13,6 +14,7 @@ from time import perf_counter_ns
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
 SOURCE=ROOT/"examples/science/hydrogen_dense.fplus"
+PAIR=SOURCE.with_name("hydrogen_pair.fplus")
 PREVIEW="e799cdbab7fac80f41afde01ade362c2b965f6a3"
 SEED=141705
 MODES=("preview-gnu","preview-llvm","m1-gnu","m1-llvm","cached-gnu","cached-llvm")
@@ -29,13 +31,17 @@ def git(root,*args):
     return sp.check_output(["git","-C",root,*args],text=True).strip()
 
 
-def reference(n):
+def grids(source):
+    return (100,200,400,800,1024) if source==PAIR else (64,100,200,400,800,1024)
+
+
+def reference(n,index=0):
     import numpy as np
     from scipy.linalg import eigh_tridiagonal
     h=40./(n+1)
     d=1./h**2-1./(np.arange(1,n+1)*h)
     off=np.full(n-1,-.5/h**2)
-    return float(eigh_tridiagonal(d,off,select="i",select_range=(0,0),eigvals_only=True)[0])
+    return float(eigh_tridiagonal(d,off,select="i",select_range=(index,index),eigvals_only=True)[0])
 
 
 def schedule():
@@ -45,11 +51,60 @@ def schedule():
             yield j,name
 
 
-def replay(data):
-    if sha256(SOURCE.read_bytes()).hexdigest()!=data["source_sha256"]:
+def cold_schedule():
+    rng=random.Random(SEED+1)
+    for j in range(5):
+        for mode in rng.sample(["gnu","llvm"],2):
+            yield j,mode
+
+
+def cold_builds(d,source,env,expected):
+    # A new compiler directory per trial excludes both front-end and application hits.
+    rows=[]
+    for trial,mode in cold_schedule():
+        build=d/f"empty-{trial}-{mode}"
+        local={**env,"FPLUS_BUILD_DIR":str(build),"FPP_FRONT_JOBS":"auto"}
+        exe=d/"first"
+        exe.unlink(missing_ok=True)
+        if build.exists():
+            raise ValueError("expected a fresh compiler directory")
+        flag="--cpu" if mode=="gnu" else "--llvm"
+        args=[ROOT/"fpp","build",source,flag,"--std=m1","--deny-unsafe","--stats","--cache","-o",exe]
+        start=perf_counter_ns()
+        result=command(args,local)
+        ns=perf_counter_ns()-start
+        if "fpp: cache miss" not in result.stderr or not build.is_dir():
+            raise ValueError("unexpected warm compiler or cache hit")
+        values=[float(v).hex() for v in command([exe,400],local).stdout.split()]
+        if values!=expected:
+            raise ValueError("unexpected cold build output")
+        rows.append({"round":trial,"mode":mode,"build_ns":ns,"values":values})
+        print("PASS fresh compiler and application",trial+1,mode,flush=True)
+    return rows
+
+
+def cold_summary(data):
+    rows=data["fresh_builds"]
+    for (trial,mode),row in zip(cold_schedule(),rows,strict=True):
+        if (trial,mode)!=(row["round"],row["mode"]) or row["build_ns"]<=0 or row["values"]!=data["answers"]["400"]:
+            raise ValueError("cold build order, timer or output")
+    return {m:statistics.median(r["build_ns"] for r in rows if r["mode"]==m)/1e6
+            for m in ["gnu","llvm"]}
+
+
+def replay(data,source=SOURCE):
+    if (sha256(source.read_bytes()).hexdigest()!=data["source_sha256"] or
+            len(source.read_text().splitlines())!=data["source_lines"]):
         raise ValueError("different input")
     if data["baseline"]!=PREVIEW or data["seed"]!=SEED:
         raise ValueError("protocol")
+    sizes=set(map(str,grids(source)))
+    if set(data["answers"])!=sizes or set(data["scipy_Ha"])!=sizes:
+        raise ValueError("grid inventory")
+    if source==PAIR and set(data["scipy_2s_Ha"])!=sizes:
+        raise ValueError("excited-state inventory")
+    if source==PAIR and cold_summary(data)!=data["fresh_build_ms"]:
+        raise ValueError("cold build summary")
     reported=data["samples"]
     truth=data["answers"]["400"]
     for (trial,mode),r in zip(schedule(),reported,strict=True):
@@ -59,25 +114,34 @@ def replay(data):
             raise ValueError("timer or cache")
     for n,record in data["answers"].items():
         values=[float.fromhex(x) for x in record]
-        if not (len(values)==10 and values[0]==int(n) and values[3]<1e-11 and
+        if not (len(values)==(22 if source==PAIR else 10) and all(map(math.isfinite,values)) and
+                values[0]==int(n) and 0<=values[3]<1e-11 and
                 abs(values[2]-data["scipy_Ha"][n])<2e-11 and abs(values[9]-1)<1e-12):
             raise ValueError("invalid physical fixture")
+        if source==PAIR and not (abs(values[10]-data["scipy_2s_Ha"][n])<2e-11 and
+                values[2]<values[10]<0 and 0<=values[11]<1e-11 and abs(values[13]-1)<1e-12 and
+                abs(values[18])<1e-11 and all(.99<=v<=1+1e-12 for v in values[19:21]) and
+                values[21]==values[10]-values[2]):
+            raise ValueError("invalid radial state pair")
     return {mode:{key:statistics.median(row[key]for row in reported if row["mode"]==mode)/1e6
                  for key in ("build_ns","run_ns")}for mode in MODES}
 
 
-def run(base,d):
+def run(base,d,source=SOURCE):
     if git(base,"rev-parse","HEAD")!=PREVIEW:
         raise ValueError("wrong baseline checkout")
     for root in [base,ROOT]:
         if git(root,"status","--porcelain","--","compiler","fpp"):
             raise ValueError("build from a clean compiler checkout")
-    sizes=(64,100,200,400,800,1024)
+    sizes=grids(source)
     env={**os.environ,"FPLUS_BUILD_DIR":str(d/"cache")}
     env.pop("FPP_FRONT_CHECKS",None)
+    env.pop("FPP_FRONT_JOBS",None)
     data={"seed":SEED,"baseline":PREVIEW,"candidate":git(ROOT,"rev-parse","HEAD"),
-          "source_sha256":sha256(SOURCE.read_bytes()).hexdigest(),"source_lines":len(SOURCE.read_text().splitlines()),
+          "source_sha256":sha256(source.read_bytes()).hexdigest(),"source_lines":len(source.read_text().splitlines()),
           "scipy_Ha":{str(n):reference(n) for n in sizes},"answers":{},"samples":[],"warmup":{}}
+    if source==PAIR:
+        data["scipy_2s_Ha"]={str(n):reference(n,1) for n in sizes}
     # Build the drivers separately. This prevents the application benchmark
     # from conflating a compiler rebuild with an ordinary source build.
     for label,root in [("preview",base),("m1",ROOT)]:
@@ -96,7 +160,7 @@ def run(base,d):
         if kind=="cached":
             options.append("--cache")
         start=perf_counter_ns()
-        p=command([compiler,"build",SOURCE,*options,"-o",exe],env)
+        p=command([compiler,"build",source,*options,"-o",exe],env)
         build=perf_counter_ns()-start
         hit="fpp: cache hit" in p.stderr
         if trial==-1 and kind=="cached":
@@ -115,26 +179,33 @@ def run(base,d):
                     "cache_hit":hit,"run_ns":elapsed,"values":values})
         if trial>=0 and len(data["samples"])%6==0:
             print("PASS dense application builds",trial+1,"/ 10",flush=True)
+    if source==PAIR:
+        data["fresh_builds"]=cold_builds(d,source,env,data["answers"]["400"])
+        data["fresh_build_ms"]=cold_summary(data)
     data["summary_ms"]={mode:{"compile":row["build_ns"],"execute":row["run_ns"]}
-                        for mode,row in replay(data).items()}
+                        for mode,row in replay(data,source).items()}
     return data
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--baseline",type=Path)
+    p.add_argument("--pair",action="store_true",help="check both 1s and 2s in the 190-line reconstruction")
     p.add_argument("--json",type=Path,required=True)
     opt=p.parse_args()
+    source=PAIR if opt.pair else SOURCE
     if opt.baseline:
         with tempfile.TemporaryDirectory(prefix="fpp-atom-") as td:
-            result=run(opt.baseline.resolve(),Path(td))
+            result=run(opt.baseline.resolve(),Path(td),source)
         with opt.json.open("x") as f:
             json.dump(result,f,indent=2)
             f.write("\n")
     else:
         result=json.loads(opt.json.read_bytes())
     summary={mode:{"compile":row["build_ns"],"execute":row["run_ns"]}
-             for mode,row in replay(result).items()}
+             for mode,row in replay(result,source).items()}
     if result["summary_ms"]!=summary:
         raise ValueError("changed summary")
+    if source==PAIR:
+        print("Fresh compiler and application (ms)",result["fresh_build_ms"])
     print(json.dumps(summary,indent=2))

@@ -19,6 +19,7 @@ python3 -B "$prefix/borrow/verify.py" --modes cpu
 python3 -B "$prefix/language/verify_cleanup.py" --rounds 32
 python3 -B "$prefix/system/check.py" --rounds 2000
 python3 -B "$prefix/feedback/verify.py" --modes cpu
+./fpp run examples/science/hydrogen_pair.fplus --std=m1 --deny-unsafe --cpu -- 100
 python3 -B "$prefix/feedback/frontend.py" --controls
 python3 -B "$prefix/language/integer_edges.py" --modes cpu
 python3 -B "$prefix/matmul/differential.py" --modes cpu
