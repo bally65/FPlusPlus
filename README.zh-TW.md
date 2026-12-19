@@ -25,7 +25,28 @@ print(energy([3, 4]))
 
 **[下載雲端補驗版原始碼](https://github.com/bally65/FPlusPlus/archive/1a59f2197210691ce689554ce4e6864a8e873607.zip) · [下載原始完整整合包](https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/FPlusPlus-1.4.0-preview12-bundle.zip)**　完整整合包解壓後可開啟 `START-HERE.md`。整合包保留第 12 版的原始 M5 紀錄。主分支另有 GNU Fortran 13 的 CUDA 相容性修正與後續雲端驗證。這是預覽版。
 
-## Apple M5 實測
+## 主分支的 M1 實驗功能
+
+M1 是語言開發里程碑，原有 1.4 預覽版仍是預設模式。請用[主分支原始碼](https://github.com/bally65/FPlusPlus/archive/refs/heads/main.zip)試用新功能。[中文實測與限制](docs/m1.zh-TW.md) · [語言規格](spec/m1/LANGUAGE.md) · [重跑方式](conformance/m1/README.md)
+
+```sh
+./fpp --features
+./fpp run conformance/m1/feedback/hydrogen.fplus --std=m1 -- 400
+./fpp check conformance/m1/borrow/valid.fplus --borrow-check
+```
+
+| 改動 | 實測 | 適用範圍 |
+|---|---|---|
+| 固定位移與條件計數 | [GNU 從 0.518 降至 0.141 秒，C 為 0.146 秒](benchmarks/results/m1/scalar3/times.json) | Apple M5，5,000 萬次蒙地卡羅取樣，15 輪配對 |
+| 受檢 i32 矩陣迴圈 | [核心速度為 Rattle 的 2.76～11.72 倍](benchmarks/results/m1/README.md) | 三台 Linux 主機各自在同一核心比較。完整程序為 1.00～5.68 倍，F++ 峰值記憶體為 1.17～1.97 倍 |
+| 原生緩衝區 | [37 個應拒絕程式](conformance/m1/borrow/README.md)在編譯期被擋下 | 僅涵蓋受檢的 Buffer、View 與 MatrixStorage |
+| 合成 FP32 分類器 | [63,018,000 個數值逐位相符](docs/results/m1/t4-energy.json) | NVIDIA T4，包含隱藏層。未衡量模型準確率 |
+
+[![三輪整數矩陣核心、完整程序和記憶體成本](assets/m1-matrix.svg)](docs/rattle.zh-TW.md)
+
+[先前版本](benchmarks/matrix_i32/README.md)在八個條件都落後 Rattle。這次的改善來自緊密的 i32 儲存、可證明安全的迴圈特化，以及同時計算多個獨立欄位。結果只適用於這些程式和輸入。
+
+## 先前的 Apple M5 實測
 
 受測機為 Apple M5、32 GiB。表中 1.00× 表示與對照相同，大於 1 表示 F++ 較快。[測試方法](benchmarks/verification12.md)保留對照選擇、誤差與重現方式。
 
@@ -44,7 +65,6 @@ print(energy([3, 4]))
 - **NVIDIA Tesla T4**　[Colab 實測](docs/cloud.zh-TW.md)以 1,000 筆合成影像跑十輪，778 萬個 FP32 值逐位元比對零差異。另一組 30 次配對中，共用 CUDA 環境相對十次分開呼叫的中位加速為 9.12×。[在專用 GPU 執行階段重跑](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb)，完成或失敗時會釋放執行階段。
 - **發行驗證**　[GitHub 簽署聲明](https://github.com/bally65/FPlusPlus/actions/runs/50449564463)涵蓋十個下載檔的核對與來源 SPDX 清單。[48 項中有 47 項](docs/FPlusPlus_General_Language_Review.md)在所列範圍達標，獨立審查和外部採用仍待證明。
 
-**同機整數矩陣**　[Rattle 與 F++ 對照](docs/rattle.zh-TW.md)測了 200 個程序。Rattle 在八個受檢迴圈條件都比較快，F++ 配對耗時為 2.91～23.43 倍。另列 FP64 打包運算的時間與記憶體。
 
 **數值精度**　[與 Rattle 的比較](docs/rattle.zh-TW.md)涵蓋自舉、形式證明與 31 個捨入難例。選用的 F++／Fortran 高精度範例對照 MPFR，兩條後端各有 658,463 組完全一致。這是有限測試。
 

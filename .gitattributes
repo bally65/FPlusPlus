@@ -11,3 +11,5 @@ compiler/fxx/results/** linguist-generated=true
 benchmarks/results/** linguist-generated=true
 research/spectra/reference/** linguist-generated=true
 assets/*.svg linguist-generated=true
+# Verification requires the exact historical bytes, including their original EOF.
+benchmarks/results/preview12/**/*.source -text whitespace=-blank-at-eof

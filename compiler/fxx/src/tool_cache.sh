@@ -41,6 +41,7 @@ fpp_tool_id() {
   done
   result=$({
     printf '%s\0' fpp-host-v2 "$role" "$OSTYPE" "$MACHTYPE" "${FPP_FRONT_CHECKS:-0}"
+    if [[ $role == fplus ]];then printf '%s\0' "${FPP_FRONT_JOBS:-auto}";fi
     printf '%s\0' "${MACOSX_DEPLOYMENT_TARGET:-}" "${SDKROOT:-}" "${LIBRARY_PATH:-}" \
       "${CPATH:-}" "${GCC_EXEC_PREFIX:-}" "${COMPILER_PATH:-}" "${DEVELOPER_DIR:-}" "${SOURCE_DATE_EPOCH:-}" \
       "${FPP_TOOL_SALT:-}" "$compilers[@]" "$external[@]"
@@ -63,11 +64,53 @@ fpp_tool_hit() {
   [[ "$saved" == "$actual" ]]
 }
 
+# GNU can publish module interfaces without generating object code.
+# Generate those once, and give each writer a separate module directory.
+# A single outer lock still protects the final executable and its digest.
+fpp_parallel_front() {
+  emulate -L zsh
+  setopt nounset pipefail
+  local stage=$1 saved=$PWD unit pid failure=0
+  local -a flags pids
+  flags=(-O2 -ffp-contract=off -std=f2018)
+  mkdir "$stage"/{interfaces,lower,parser,other} || return 1
+  {
+    # A project-local .mod must not participate in compiler construction.
+    builtin cd -q -- "$stage" || return 1
+    "$fc" "$flags[@]" -fsyntax-only -J interfaces "$here"/src/{tree,parser,lower,llvm}.f90 || return 1
+    for unit in lower parser;do
+      "$fc" "$flags[@]" -I interfaces -J "$unit" -c "$here/src/$unit.f90" -o "$unit.o" &
+      pids+=($!)
+    done
+    for unit in tree main llvm;do
+      "$fc" "$flags[@]" -I interfaces -J other -c "$here/src/$unit.f90" -o "$unit.o" || { failure=1;break; }
+    done
+    for pid in "$pids[@]";do
+      wait "$pid" || failure=1
+    done
+    (( failure == 0 )) || return 1
+    "$fc" "$flags[@]" tree.o parser.o lower.o llvm.o main.o -o "$stage/fplus" || return 1
+  } always {
+    builtin cd -q -- "$saved" || return 1
+  }
+}
+
 fpp_tool_build() {
   local role=$1 stage=$2
   local -a opts
   case "$role" in
     fplus)
+      local jobs=${FPP_FRONT_JOBS:-auto}
+      if [[ $jobs == auto ]];then
+        jobs=1
+        if [[ $OSTYPE == darwin* && $(uname -m) == (arm64|aarch64) && ${fc:t} == (gfortran|gfortran-<->) ]];then
+          jobs=3
+        fi
+      fi
+      if [[ $jobs == 3 && ${FPP_FRONT_CHECKS:-0} == 0 ]];then
+        fpp_parallel_front "$stage"
+        return $?
+      fi
       opts=(-O2)
       if [[ ${FPP_FRONT_CHECKS:-0} == 1 ]];then opts=(-O0 -g -fcheck=all -ftrapv);fi
       "$fc" "$opts[@]" -ffp-contract=off -std=f2018 -J "$stage" \
@@ -92,6 +135,7 @@ fpp_host_tool() {
   setopt nounset pipefail
   local role=$1 key home entry binary item stage digest current fd
   [[ ${FPP_FRONT_CHECKS:-0} == (0|1) ]] || { print -ru2 'fpp: FPP_FRONT_CHECKS requires 0 or 1';return 2; }
+  [[ ${FPP_FRONT_JOBS:-auto} == (auto|1|3) ]] || { print -u2 'fpp: FPP_FRONT_JOBS requires auto, 1 or 3';return 2; }
   fpp_tool_id "$role" || { print -ru2 "fpp: cannot identify $role";return 2; }
   key=$REPLY
   home="$cache/tools-v2"

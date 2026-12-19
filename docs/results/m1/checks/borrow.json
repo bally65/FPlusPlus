@@ -1,0 +1,256 @@
+{
+  "rejects": {
+    "escaped": [
+      "FPP1601",
+      11,
+      5
+    ],
+    "after_drop": [
+      "FPP1602",
+      5,
+      1
+    ],
+    "alias_drop": [
+      "FPP1603",
+      5,
+      1
+    ],
+    "same_result": [
+      "FPP1602",
+      5,
+      1
+    ],
+    "readonly_formal": [
+      "FPP1603",
+      3,
+      5
+    ],
+    "fake": [
+      "FPP1604",
+      2,
+      1
+    ],
+    "fake_view": [
+      "FPP1604",
+      3,
+      1
+    ],
+    "raw": [
+      "FPP1604",
+      2,
+      1
+    ],
+    "raw_ffi": [
+      "FPP1604",
+      2,
+      1
+    ],
+    "take_handle": [
+      "FPP1604",
+      3,
+      1
+    ],
+    "parent": [
+      "FPP1604",
+      4,
+      1
+    ],
+    "leak": [
+      "FPP1605",
+      3,
+      1
+    ],
+    "try_leak": [
+      "FPP1605",
+      4,
+      5
+    ],
+    "over_drop": [
+      "FPP1603",
+      5,
+      5
+    ],
+    "return_guarded": [
+      "FPP1601",
+      5,
+      5
+    ],
+    "branch": [
+      "FPP1606",
+      4,
+      5
+    ],
+    "loop": [
+      "FPP1606",
+      4,
+      5
+    ],
+    "break": [
+      "FPP1605",
+      4,
+      5
+    ],
+    "out_of_parent": [
+      "FPP1607",
+      4,
+      1
+    ],
+    "negative": [
+      "FPP1607",
+      3,
+      1
+    ],
+    "large": [
+      "FPP1607",
+      3,
+      1
+    ],
+    "overlap": [
+      "FPP1608",
+      4,
+      1
+    ],
+    "unknown": [
+      "FPP1608",
+      4,
+      1
+    ],
+    "frozen_parent": [
+      "FPP1608",
+      5,
+      1
+    ],
+    "loop_overlap": [
+      "FPP1608",
+      6,
+      5
+    ],
+    "two_loops": [
+      "FPP1608",
+      7,
+      5
+    ],
+    "large_offset": [
+      "FPP1607",
+      3,
+      1
+    ],
+    "container": [
+      "FPP1601",
+      6,
+      1
+    ],
+    "task": [
+      "FPP1604",
+      4,
+      1
+    ],
+    "alias_call": [
+      "FPP1608",
+      6,
+      1
+    ],
+    "indirect_drop": [
+      "FPP1604",
+      3,
+      1
+    ],
+    "nested_drop": [
+      "FPP1602",
+      3,
+      1
+    ],
+    "closure": [
+      "FPP1601",
+      6,
+      1
+    ],
+    "m1_default": [
+      "FPP1601",
+      11,
+      5
+    ],
+    "combined": [
+      "FPP1601",
+      11,
+      5
+    ],
+    "deny": [
+      "FPP1404",
+      34,
+      1
+    ],
+    "shadow": [
+      "FPP1604",
+      1,
+      14
+    ]
+  },
+  "execution": {
+    "cpu": [
+      [
+        "BORROW-OK",
+        "4096"
+      ],
+      [
+        "DYNAMIC-RANGE-OK"
+      ],
+      [
+        "LIFETIME-OK",
+        "4096"
+      ]
+    ],
+    "llvm": [
+      [
+        "BORROW-OK",
+        "4096"
+      ],
+      [
+        "DYNAMIC-RANGE-OK"
+      ],
+      [
+        "LIFETIME-OK",
+        "4096"
+      ]
+    ],
+    "debug": [
+      [
+        "BORROW-OK",
+        "4096"
+      ],
+      [
+        "DYNAMIC-RANGE-OK"
+      ],
+      [
+        "LIFETIME-OK",
+        "4096"
+      ]
+    ],
+    "incremental": [
+      [
+        "BORROW-OK",
+        "4096"
+      ],
+      [
+        "DYNAMIC-RANGE-OK"
+      ],
+      [
+        "LIFETIME-OK",
+        "4096"
+      ]
+    ],
+    "lto": [
+      [
+        "BORROW-OK",
+        "4096"
+      ],
+      [
+        "DYNAMIC-RANGE-OK"
+      ],
+      [
+        "LIFETIME-OK",
+        "4096"
+      ]
+    ]
+  }
+}

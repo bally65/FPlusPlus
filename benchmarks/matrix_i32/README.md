@@ -1,4 +1,6 @@
-# F++ and Rattle on one x86-64 Linux host
+# Historical 1.4 control on one x86-64 Linux host
+
+The newer [M1 trials on three hosts](../results/m1/README.md) use the same timed programs and add a separate full-output oracle. This page preserves the earlier measurements before checked loop specialization.
 
 [中文比較](../../docs/rattle.zh-TW.md) · [Registered protocol](PROTOCOL.md) · [Hosted job](https://github.com/bally65/FPlusPlus/actions/runs/50452678308/job/155674177904) · [All 200 records](../results/matrix_i32/epyc.jsonl) · [Summary including process times and RSS](../results/matrix_i32/summary.csv)
 

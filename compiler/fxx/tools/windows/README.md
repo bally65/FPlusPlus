@@ -22,6 +22,33 @@ ci\windows.cmd "F++ checked arm64" --flang
 
 See the [x86-64 log](../../results/platform/ci-windows-x86_64.log) and [ARM64 log](../../results/platform/ci-windows-aarch64.log). Both ran on Wine inside Linux guests. A legacy console code page can display incorrect glyphs even when the UTF-8 file is correct. The new [F++ checker](../../tests/platform/inspect_observations.fplus) reads the redirected observation file to verify both Chinese names, counts, channel means, reversed values and exact integer IDs. Open `checks\observations.txt` in a UTF-8 editor. The test makes no changes to the system code page.
 
+## M1 native Windows extensions
+
+The source build now also requires GCC for UCRT64 or Clang for CLANGARM64 and the matching winpthreads library. It builds a platform-specific `system.o` and `fpp-package.exe` alongside the Fortran front end. Keep them in the output directory. The packaged `features.json` describes the language profiles. Use `fpp.exe --features` to read it.
+
+```bat
+"F++ local\fpp.exe" check conformance\m1\borrow\valid.fplus --borrow-check
+"F++ local\fpp.exe" build conformance\m1\language\cancel.fplus --std=m1 --system -o cleanup.exe
+cleanup.exe 32
+```
+
+Append `--flang` on the ARM64 build command. The check rejects the escaped view fixture at its return. `--system` enables the memory, task, mutex, atomic and channel boundary. The separate `--link` option accepts one local `.o` or `.a` with explicit, trusted native code. A checked program cannot use that escape hatch.
+
+For local SQLite and OpenSSL, install the matching MSYS2 SQLite and OpenSSL development packages and set `FPP_WINDOWS_SERVICES=1` **before** building the host. In the 1.4 compatibility profile, `--services` then selects the extra `services.o`. PostgreSQL, the POSIX network and file services and subprocess bridge remain outside this Windows subset. See [the complete Windows test](../../../../ci/m1-windows.cmd).
+
+### Locked offline projects
+
+The [PowerShell adapter](offline.ps1) calls the same Fortran package verifier used on Unix. Start with a new project copy and its existing `fpp.lock`, and a trusted local registry of `.fpk` archives. The adapter checks for reparse points, stages extraction and refuses to overwrite an existing store or executable. Its build step uses `main.fplus` in the checked M1 profile with native declarations denied. A lock records package identity and content integrity. Confirm the lock source independently.
+
+```powershell
+$tool = ".\F++ local\offline.ps1"
+& $tool -Action Install -Project .\project -Registry .\catalog
+& $tool -Action Verify -Project .\project
+& $tool -Action Build -Project .\project -Output .\demo.exe
+```
+
+Use `-Flang` on the PowerShell build call for CLANGARM64. Run [the local example](../../../../ci/m1-locked.ps1) to exercise packet creation, install, removal of the live registry, an offline build, and the rejection of a modified packet. The test only modifies a fresh fixture copy.
+
 ## Cross-build the two targets
 
 Run the following scripts from the source root on a POSIX machine with zsh, a native F++ toolchain and the specified cross compilers. Each script creates nine sample programs, native translations for comparison and a PE manifest. The x86-64 target uses [MinGW-w64 with GNU Fortran](https://formulae.brew.sh/formula/mingw-w64). Set `FC_WINDOWS` to its full executable path for a custom installation.
@@ -62,7 +89,7 @@ application-arm.exe 10
 ```
 
 - `check` runs the F++ front end. It warns about uninstantiated, untyped templates. The POSIX CLI also runs a separate template audit and Fortran syntax check.
-- `emit` produces standalone CPU Fortran. `build` additionally invokes `gfortran.exe` or `flang.exe`. Package commands, POSIX services, device backends and developer tools use other launchers.
+- `emit` produces standalone CPU Fortran. `build` additionally invokes `gfortran.exe` or `flang.exe`. The offline adapter is separate. Device backends, complete POSIX services and editor tools have different launchers.
 - The [Wine test](../../tests/platform/wine_host.sh) compares all nine translations to host output after CRLF normalization, checks three rejection paths and runs PE applications. If a native Fortran provider is supplied in `tools/bin` the test also requests an end-to-end build through the Windows launcher.
 - Both [Windows Server 2025 x86-64 and Windows 11 ARM64](../../../../docs/cloud.md) now pass the CPU suite on hosted Windows. The earlier [local checks](../../../../docs/platforms.zh-TW.md) used Wine. System-wide installation, all Windows APIs and cross-machine performance remain unverified.
 

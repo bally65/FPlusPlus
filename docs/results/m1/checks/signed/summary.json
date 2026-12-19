@@ -1,0 +1,18 @@
+{
+  "commit": "bbdd9a8627e0605cca491509995122b2563f7bde",
+  "seed": 614061,
+  "cases_per_width_pair": 1024,
+  "widths": [
+    8,
+    16,
+    32,
+    64
+  ],
+  "modes": [
+    "cpu",
+    "llvm",
+    "debug"
+  ],
+  "raw_sha256": "1eb1d3716f171f4cb222e73f6e1adbf5e5422fa57de60f9abf60044292e49983",
+  "driver_sha256": "f1ae1304f3852b7440b7052239c89808e20138b1523558eb8ffeed131142d1d7"
+}

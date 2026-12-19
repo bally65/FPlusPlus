@@ -69,5 +69,6 @@ The structured `check --diagnostics=json` record has a one-based source line, a 
 | FPP1501 | Existing node limit or unsupported PTX operation. Consult the message. |
 | FPP1601–1609 | [Storage diagnostics](../../conformance/m1/borrow/README.md) |
 | FPP1701 | IEEE intrinsic type or arity |
+| FPP1801 | Unsupported OpenCL kernel form, shape or precision |
 
 The [budget initializer](../../compiler/fxx/src/storage.inc) supplies hard minima, maxima and defaults. Default limits include 2,000,000 nodes and expansion steps, 1,000,000 lines, 1,048,576 bytes per line, 256 modules and axes, 268,435,456 elements per tensor, 16,777,216 collection entries and 67,108,864 text bytes. Default syntactic depth is 128 and the call depth limit is 256. Resource exhaustion produces a diagnostic where checked. These limits do not reserve memory or guarantee successful operating-system allocation.

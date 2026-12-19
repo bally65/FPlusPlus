@@ -17,6 +17,16 @@ assert len(seen) == 3
 print("gcd", gcd(54,24))
 ```
 
+## Experimental M1 profile
+
+The [normative CPU specification](../../spec/m1/LANGUAGE.md) covers expressions, integer domains, cleanup, lifetimes, errors and the supported tensor subset. `--std=m1` enables the profile. `--std=1.4` preserves the preview default. Use `--stable-output` for consistent decimal printing alone. `--borrow-check` checks the supported native storage types and implies `--system`. These are explicit opt-ins. A successful compile cannot certify arbitrary foreign code.
+
+For `solve_dense` read the return's `.ok` before `.x`. The result also has `.residual`, `.steps` and `.message`. Unknown fields produce a short list of available members. `int_arg` returns i64. Write `for i: i64 in range(n)` when comparing the index against another typed integer. [Rebuilt regression cases](../../conformance/m1/feedback/README.md) include both problems.
+
+With `--std=m1`, real tensors accept an empty shape tuple, zero axes, negative subscripts and empty slices. One `-1` can infer an unambiguous reshape dimension. The [layout library](stdlib/layout.fplus) builds reusable row-major offset maps from `list[i64]` shapes. Its `apply64` checks each source index before gathering a flat binary64 payload. [Executable examples](../../conformance/m1/arrays/layout_contract.fplus) cover signed axes and invalid dimensions.
+
+The optional `security` module uses OpenSSL on the `--services` boundary. Check the returned `Result` for `secure_random(n)`. `equal_bytes(a,b)` exposes length equality and uses the provider for the same-length content comparison. These ordinary byte arrays do not provide a key vault, secure erasure or end-to-end timing guarantees.
+
 ## Run and inspect
 
 Run these commands from the repository root. The CPU route uses zsh and GNU Fortran. The LLVM route also requires Flang, opt and llc.
@@ -52,7 +62,7 @@ Run these commands from the repository root. The CPU route uses zsh and GNU Fort
 
 `range` takes one to three arguments, excludes the stop value and supports negative steps. Small constant loops can be expanded. Larger loops and dynamic bounds become native loops. Runtime bounds must be integers in the exact range ±(2⁵³−1). The induction value uses FP64. If a range might be empty, initialize its variable before the loop to use that name afterwards. `break` and `continue` affect the nearest loop in the current function. A loop may return a value early.
 
-In program mode specify `for i: i64 in range(...)` for exact signed 64-bit iteration. Supply one to three integer arguments, using `int_arg` for command line values. Each expression is evaluated once and converted to i64 with range checks. A zero step fails. The cursor, stop adjustment and final increment use a wider integer to avoid overflow beyond the last valid iteration. Initialize a pre-existing counter to i64 to keep it after a possibly empty range.
+In program mode specify `for i: i64 in range(...)` for exact signed 64-bit iteration. Supply one to three integer arguments, using `int_arg` for command line values. Each expression is evaluated once and converted to i64 with range checks. A zero step fails. The general form uses an explicit wider cursor and an exclusive stop test. The compiler may retain a narrow cursor when all intermediate values and the final increment fit. Initialize a pre-existing counter to i64 to keep it after a possibly empty range.
 
 ```python
 a=i64(9007199254740993)

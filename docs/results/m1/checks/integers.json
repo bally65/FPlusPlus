@@ -1,0 +1,34 @@
+{
+  "cpu": {
+    "shifts": 26676,
+    "limits": 92,
+    "conversions": 222,
+    "rejects": 194,
+    "conditional": 15,
+    "mixed": 32
+  },
+  "llvm": {
+    "shifts": 26676,
+    "limits": 92,
+    "conversions": 222,
+    "rejects": 194,
+    "conditional": 15,
+    "mixed": 32
+  },
+  "debug": {
+    "shifts": 26676,
+    "limits": 92,
+    "conversions": 222,
+    "rejects": 194,
+    "conditional": 15,
+    "mixed": 32
+  },
+  "incremental": {
+    "shifts": 26676,
+    "limits": 92,
+    "conversions": 222,
+    "rejects": 194,
+    "conditional": 15,
+    "mixed": 32
+  }
+}

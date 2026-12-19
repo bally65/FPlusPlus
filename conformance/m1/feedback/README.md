@@ -24,5 +24,17 @@ The separate `solve.fplus` fixture times a small dense solve program. Both toolc
 - `sample_pi` and `reciprocals` compare discrete and binary64 outputs. `case_names` and `unicode` check distinct identifier bindings and UTF-8 semantics.
 - `hydrogen` applies bisection with a tridiagonal positive-definiteness test, Dirichlet boundaries at 0 and 40 bohr and N interior nodes. SciPy solves the same matrix independently. Discretization error relative to −0.5 Hartree is separate from solver disagreement.
 - `sum32` supplies an explicit rounding counterexample. Select `sum(f64(x))` for wider accumulation. Thirty-two lanes give the correct answer on this fixture only.
-- `overflow` checks a recoverable compiler diagnostic's runtime counterpart, exit code and F++ call frames. `range_hint` and `matmul_error` are intentional compile failures. `solve` reads `Solve.x` and checks the residual.
+- `overflow` checks a fatal runtime failure, exit code and F++ call frames. `range_hint` and `matmul_error` are intentional compile failures. `solve` reads `Solve.x` and checks the residual.
 - `--stable-output` selects explicit formats for CPU `print`. The default 1.4 format remains compiler-native. `--std=m1` also opts into the experimental array profile. Exact text comparisons require equal values. Do not compare elapsed times as text.
+
+
+## Larger independent reconstruction
+
+[hydrogen_dense.fplus](../../../examples/science/hydrogen_dense.fplus) uses a shifted inverse iteration with a checked dense solve at each step. The separate [timing driver](dense.py) compares the original preview and M1 with warm front ends, with and without the verified application cache. It checks six grid resolutions against SciPy and ten shuffled build rounds at 400 interior points. The initial trial ran concurrently with other regressions. The second trial ran after the index optimization with no other compiler benchmark scheduled. Use the within-trial preview comparison. The difference across sessions includes machine load.
+
+```sh
+python3 conformance/m1/feedback/dense.py --baseline /path/to/preview --json atoms.json
+python3 conformance/m1/feedback/frontend.py --controls --json builds.json
+```
+
+The second command measures compiler construction only. On the M5, jobs 1 and 3 were interleaved in ten paired rounds. Each observation starts with a new cache root, builds the compiler, reopens the same cache, and emits the same dense example. The benchmark requires matching executable bytes and generated source across all attempts. Worker failure and a concurrent six-client retry are separate controls. The previous `--cache` application measurements used the earlier serial front-end builder and excluded its construction time.

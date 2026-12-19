@@ -1,0 +1,212 @@
+{
+  "tier": "m5",
+  "processor": "Apple M5",
+  "system": "Darwin",
+  "input_manifest": "389231e13b342678d05804e093b10183c109eb450ef2d6f5149dbfa31b50a445",
+  "tests": [
+    {
+      "id": "doctor",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 8240233500
+    },
+    {
+      "id": "bootstrap",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 3340966625
+    },
+    {
+      "id": "quick",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 347577791
+    },
+    {
+      "id": "spacing",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 344820250
+    },
+    {
+      "id": "observations",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 1553002000
+    },
+    {
+      "id": "grammar",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 5147462042
+    },
+    {
+      "id": "feedback",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 24289605666
+    },
+    {
+      "id": "diagnostics",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 10042316708
+    },
+    {
+      "id": "integers",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 45936525959
+    },
+    {
+      "id": "range",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 2842035583
+    },
+    {
+      "id": "index-proof",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 11283106625
+    },
+    {
+      "id": "ownership",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 24341091375
+    },
+    {
+      "id": "cleanup",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 32809606500
+    },
+    {
+      "id": "ordering",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 13496944500
+    },
+    {
+      "id": "matrix",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 20091924250
+    },
+    {
+      "id": "session",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 2888367542
+    },
+    {
+      "id": "matrix-replay",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 339261791
+    },
+    {
+      "id": "ieee-controls",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 3944448000
+    },
+    {
+      "id": "real-shapes",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 2732383125
+    },
+    {
+      "id": "layout-cpu",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 3871052167
+    },
+    {
+      "id": "layout-llvm",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 1310212375
+    },
+    {
+      "id": "layout-debug",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 1087106208
+    },
+    {
+      "id": "layout-incremental",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 4653580375
+    },
+    {
+      "id": "layout-lto",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 8401511292
+    },
+    {
+      "id": "packed",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 531120166
+    },
+    {
+      "id": "arithmetic",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 14766822708
+    },
+    {
+      "id": "ieee",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 8099489709
+    },
+    {
+      "id": "shape-matrix",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 70167048833
+    },
+    {
+      "id": "array-upstream",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 131877722875
+    },
+    {
+      "id": "json-syntax",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 10788173708
+    },
+    {
+      "id": "json-object",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 11763044458
+    },
+    {
+      "id": "library",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 92550292208
+    },
+    {
+      "id": "provider",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 1107048000
+    },
+    {
+      "id": "thread-sanitizer",
+      "ok": true,
+      "exit": 0,
+      "elapsed_ns": 10715281042
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "source_sha256": "3bc43a49afbc5ae9d34fcd93ed5e9361557671f91cea11ad3b5beb2289155c5e",
+  "profile": "check_syntax.fplus",
+  "syntax_sha256": "5c2b8d264c8f215d7ab8087cddab4d1fc7118e7ede35d415442722b96a4bf676",
+  "git_commit": "bbdd9a8627e0605cca491509995122b2563f7bde",
+  "corpus": "1ef36fa01286573e846ac449e8683f8833c5b26a",
+  "sha256": "90b28ba2c04a8e39d49c51e925b7b6c5362d7cc12f423e4cfd26ff57f740e812",
+  "counts": {
+    "GNU": {
+      "i_policy": 35,
+      "n_pass": 188,
+      "y_pass": 95
+    },
+    "LLVM": {
+      "i_policy": 35,
+      "n_pass": 188,
+      "y_pass": 95
+    }
+  },
+  "skipped": 0,
+  "rejected_before_parse": 50,
+  "accept_reparse_problem": null,
+  "strict_object_contract": null,
+  "syntax_corpus_deviations": []
+}

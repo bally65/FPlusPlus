@@ -22,6 +22,16 @@ print("最大公因數", gcd(54, 24))
 
 [泛型、介面、閉包、錯誤回傳、無號整數和互動指令](../../docs/language-tools.zh-TW.md) · [原生函式庫](../../examples/interop/README.md) · [部署](../../docs/platforms.zh-TW.md)
 
+## M1 實驗性功能
+
+`--std=m1` 選用[實驗性 CPU 規格](../../spec/m1/LANGUAGE.md)。`--std=1.4` 維持預覽版的預設行為。只需要跨後端文字比對時可以加 `--stable-output`。`--borrow-check` 會啟用 `--system` 並檢查受支援的原生儲存型別，適用範圍見[借用契約](../../conformance/m1/borrow/README.md)。
+
+`solve_dense` 回傳的 `Solve` 要先看 `.ok`，成功後取 `.x`。另外可查 `.residual`、`.steps`、`.message`。拼錯欄位時會列出可用成員。`int_arg` 回傳 i64，迴圈索引要和定寬整數比較時可用 `for i: i64 in range(n)`。
+
+M1 的實數張量可使用零維、零長度軸、負索引與空切片。`reshape` 可用一個 `-1` 推算唯一可行的維度。新[陣列模組](stdlib/layout.fplus)可重複套用行優先順序的索引表，`apply64` 在讀取資料前會檢查來源位置。詳見[調軸與堆疊範例](../../conformance/m1/arrays/layout_contract.fplus)。
+
+`security` 透過 `--services` 使用 OpenSSL。`secure_random(n)` 會回傳 `Result`。`equal_bytes(a,b)` 會先比較長度，再交給函式庫比較等長資料。它使用一般記憶體，沒有安全抹除、金鑰保存或整個呼叫固定時間的保證。
+
 ## 編譯與執行
 
 在原始碼包根目錄執行。一般 CPU 程式不需要 Python。LLVM、Metal 和 Core ML 各有額外的工具需求。
@@ -56,7 +66,7 @@ print("最大公因數", gcd(54, 24))
 
 `if / elif / else` 與 `while` 使用純量條件。`not`、`and`、`or` 由高到低且短路。`for i in range(start, stop, step)` 接受一至三個參數，支援執行期界線、負步長和空範圍。上界不包含在內。執行期界線只接受可精確表示且絕對值不超過 2⁵³−1 的整數，迭代變數為 FP64。小型常數迴圈仍可展開。可能是空範圍時，若事後要用迭代變數，先在外層初始化。
 
-若迭代值可能超出 FP64 精確整數的範圍，可在程式模式明寫 `for i: i64 in range(...)`。可接受一至三個整數引數。起、迄、步長各求值一次，定寬引數會先檢查能否轉成 i64。值為零的步長會報錯。內部以較寬的整數計算迴圈終點與最後一次遞增，只有真正進入迴圈的值才寫入 i64。不會將整數先轉成浮點數。
+若迭代值可能超出 FP64 精確整數的範圍，可在程式模式明寫 `for i: i64 in range(...)`。可接受一至三個整數引數。起、迄、步長各求值一次，定寬引數會先檢查能否轉成 i64。值為零的步長會報錯。一般情況以較寬的游標直接比較終點，只有真正進入迴圈的值才寫入 i64。若能證明所有中間值與最後一次遞增都不溢位，編譯器可保留 i64 游標。不會將整數先轉成浮點數。
 
 ```python
 a=i64(9007199254740993)
