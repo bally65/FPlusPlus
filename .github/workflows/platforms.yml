@@ -1,12 +1,20 @@
 name: Hosted platform validation
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        type: choice
+        description: Native target set
+        required: true
+        default: all
+        options: [all, windows, linux, mac]
 
 permissions:
   contents: read
 
 jobs:
   windows:
+    if: inputs.suite == 'all' || inputs.suite == 'windows'
     strategy:
       fail-fast: false
       matrix:
@@ -95,6 +103,7 @@ jobs:
           Write-Output "M1_HIST $($hist -join ',')"
 
   linux:
+    if: inputs.suite == 'all' || inputs.suite == 'linux'
     name: Linux ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -126,6 +135,7 @@ jobs:
         run: conformance/m1/system/sanitize.sh
 
   mac:
+    if: inputs.suite == 'all' || inputs.suite == 'mac'
     name: macOS ${{ matrix.runner }}
     strategy:
       fail-fast: false
