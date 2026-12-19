@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 export FPLUS_BUILD_DIR="$work/cache"
-dpkg-query -W intel-ocloc clang-17 lld-17 llvm-17 rocm-device-libs-17
+dpkg-query -W intel-ocloc libigdfcl1 libigc1 clang-17 lld-17 llvm-17 rocm-device-libs-17
 bc=$(dpkg-query -L rocm-device-libs-17 | grep '/opencl.bc$' | head -1)
 test -f "$bc"
 lib=$(dirname "$bc")

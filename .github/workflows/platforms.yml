@@ -208,6 +208,6 @@ jobs:
       - name: Install device compilers and native front end dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends gfortran zsh intel-ocloc clang-17 lld-17 llvm-17 rocm-device-libs-17
+          sudo apt-get install -y --no-install-recommends gfortran zsh intel-ocloc libigdfcl1 libigc1 clang-17 lld-17 llvm-17 rocm-device-libs-17
       - name: Compile the three F++ layers offline
         run: ci/opencl-cross.sh
