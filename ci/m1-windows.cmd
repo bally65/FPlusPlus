@@ -5,6 +5,8 @@ set "m1=%~dp0..\conformance\m1"
 set "provider=%~2"
 if not exist "%host%\system.o" exit /b 1
 pushd "%host%\checks" || exit /b 1
+..\fpp.exe --features >m1features.json || goto failed
+findstr /C:"m1.0-experimental" m1features.json || goto failed
 ..\fpp.exe check "%m1%\borrow\escaped.fplus" --borrow-check >borrow.txt 2>&1
 if not errorlevel 1 goto failed
 findstr /C:"FPP1601" borrow.txt || goto failed

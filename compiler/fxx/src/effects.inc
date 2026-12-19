@@ -148,12 +148,12 @@
         s='1_16'
       else
         call put('integer(8) :: ri'//local_number(i)//',fstart,fstop,fstep')
-        call put('fstart=range_value(real('//ref(a)//',8))')
-        call put('fstop=range_value(real('//ref(b)//',8))')
-        call put('fstep=range_value(real('//ref(aux(i))//',8))')
+        call put('fstart=range_value(real('//ref(a)//',8),'//location(i)//')')
+        call put('fstop=range_value(real('//ref(b)//',8),'//location(i)//')')
+        call put('fstep=range_value(real('//ref(aux(i))//',8),'//location(i)//')')
         s='1_8'
       end if
-      call put('if(fstep==0)error stop "zero step in range at line '//str(source_line(ln))//'"')
+      call put('if(fstep==0)call fpp_error("zero step in range",'//location(i)//')')
       call put('loop'//local_number(i)//': do ri'//local_number(i)//'=fstart,fstop-sign('//s//',fstep),fstep')
     case('cleanup')
       call run_cleanup(a)
@@ -192,7 +192,8 @@
 
   subroutine io_helpers()
     logical uses_int,uses_text,needs_errors
-    needs_errors=any(v(:nn)%op=='assertion')
+    needs_errors=any(v(:nn)%op=='assertion'.or.v(:nn)%op=='rangestart'.or.v(:nn)%op=='index'.or. &
+      v(:nn)%op=='monotime'.or.v(:nn)%op=='csv')
     uses_text=any(v(:nn)%ty<0)
     uses_int=any(v(:nn)%ty>0).or.uses_text
     if(.not.needs_errors.and..not.split_trig.and..not.session.and.nproc==0.and..not.uses_int.and..not.any(use_seven).and. &
@@ -234,10 +235,11 @@
     if(any(v(:nn)%op=='fields'.or.v(:nn)%op=='join_fields'.or.v(:nn)%op=='count_fields')) &
       call runtime_part('fields.inc')
     if(any(v(:nn)%op=='rangestart'))then
-      call put('integer(8) function range_value(x)')
+      call put('integer(8) function range_value(x,line)')
+      call put('integer, intent(in) :: line')
       call put('real(8), intent(in) :: x')
-      call put('if(ibits(transfer(x,0_8),52,11)==2047)error stop "nonfinite range bound"')
-      call put('if(abs(x)>9007199254740991.0_8.or.x/=aint(x))error stop "range requires exact integers"')
+      call put('if(ibits(transfer(x,0_8),52,11)==2047)call fpp_error("nonfinite range bound",line)')
+      call put('if(abs(x)>9007199254740991.0_8.or.x/=aint(x))call fpp_error("range requires exact integers",line)')
       call put('range_value=int(x,8)')
       call put('end function')
     end if

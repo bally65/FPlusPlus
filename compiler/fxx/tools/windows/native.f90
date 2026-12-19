@@ -104,6 +104,10 @@ program fpp_windows
   operator=directory//'fplus.exe'
   count=command_argument_count()
   if(count==1)then
+    if(arg(1)=='--features')then
+      call feature_matrix()
+      stop 0,quiet=.true.
+    end if
     if(arg(1)=='--version')then
       print '(a)',"F++ 1.4.0-dev (Windows CPU preview)"
       stop 0,quiet=.true.
@@ -217,6 +221,7 @@ program fpp_windows
       if(native)then
         n=n+1;args(n)="-lwinpthread"
       end if
+      n=n+1;args(n)="-fno-backtrace"
       if(m1)then
         args(n+1:n+3)=[character(512)::"-frounding-math","-fsignaling-nans","-fprotect-parens"]
         n=n+3
@@ -231,6 +236,20 @@ program fpp_windows
   end select
   call cleanup()
 contains
+  subroutine feature_matrix()
+    integer file,ios
+    character(2048) row
+    open(newunit=file,file=directory//"features.json",status="old",action="read",iostat=ios)
+    if(ios/=0)call fail("cannot open features.json")
+    do
+      read(file,'(a)',iostat=ios)row
+      if(ios<0)exit
+      if(ios>0)call fail("cannot read features.json")
+      write(*,'(a)')trim(row)
+    end do
+    close(file)
+  end subroutine
+
   subroutine native_objects()
     if(.not.native.and.len(extra)==0)return
     args(n+1)="-x";args(n+2)="none";n=n+2

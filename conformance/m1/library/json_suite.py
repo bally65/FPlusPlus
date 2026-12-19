@@ -48,7 +48,11 @@ def main():
     ap.add_argument(
         "--syntax", action="store_true", help="test the separate grammar checker"
     )
+    ap.add_argument("--strict-object", action="store_true",
+                    help="verify the separate, duplicate-rejecting mapping contract")
     args = ap.parse_args()
+    if args.syntax and args.strict_object:
+        ap.error("choose one parser profile")
     entry = "check_syntax.fplus" if args.syntax else "json_probe.fplus"
     repo = HERE.parents[2]
     corpus = args.corpus.resolve()
@@ -140,8 +144,20 @@ def main():
             for x in results
         ),
     }
+    # Never recode a deviation from the syntax corpus as a syntax pass.
+    differences = [r for r in results if r["status"] in ("fail", "unclassified")]
+    known = {"y_object_duplicated_key.json", "y_object_duplicated_key_and_value.json"}
+    strict = (
+        not args.syntax and len(differences)==4
+        and {(r["backend"],r["case"]) for r in differences} ==
+            {(k,f) for k in ("GNU","LLVM") for f in known}
+        and all(r["observed"]=="reject" and r["note"].endswith("duplicate object key") for r in differences)
+        and summary["accept_reparse_problem"]==0
+    )
+    summary["strict_object_contract"] = None if args.syntax else strict
+    summary["syntax_corpus_deviations"] = [[r["backend"],r["case"]] for r in differences]
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    if any(r["status"] in ("fail", "unclassified") for r in results):
+    if (args.strict_object and not strict) or (not args.strict_object and differences):
         raise SystemExit(1)
 
 

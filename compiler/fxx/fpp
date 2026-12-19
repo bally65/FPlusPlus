@@ -37,6 +37,9 @@ fpp_prepare_front() {
 mode=${1:-help}
 if [[ $mode == *.fplus ]]; then set -- run "$@"; mode=run; fi
 case $mode in
+  --features)
+    (( $# == 1 )) || { print -ru2 'usage: fpp --features';exit 2; }
+    cat "$here/features.json";exit 0;;
   compiler-path)
     (( $# <= 2 )) && [[ ${2:-fplus} == (fplus|fpp-package|repl) ]] || {
       print -ru2 'usage: fpp compiler-path [fplus|fpp-package|repl]';exit 2; }
@@ -121,7 +124,7 @@ case $mode in
     print '  --incremental caches GNU CPU modules, --lto adds link-time optimization'
     print '  check --used-only       skip samples for unused, untyped functions'
     print '  check --diagnostics=json  return structured front-end diagnostics'
-    print '  --std=1.4|--std=m1    compatible default or experimental CPU profile'
+    print '  --features             print the experimental language capability matrix as JSON'\n    print '  --std=1.4|--std=m1    compatible default or experimental CPU profile'
     print '  --stable-output        use identical print formats on CPU and LLVM'
     print '  --array-preview        experimental shapes for CPU run, build, emit and check'
     print '  --deny-unsafe          reject unsafe declarations, pointer reads and explicit --link'
@@ -545,6 +548,7 @@ if [[ $mode != build && $mode != run ]]; then
   exit 0
 fi
 flags=(-O3 -fno-fast-math -ffp-contract=off -J "$tmp")
+if [[ ${fc:t} == (gfortran|gfortran-<->) ]];then flags+=(-fno-backtrace);fi
 if ((debug));then flags=(-O0 -g -fcheck=all -ftrapv -ffp-contract=off -J "$tmp");fi
 if [[ -n ${FPP_M1:-} && $jit == 0 && ${fc:t} == (gfortran|gfortran-<->) ]];then
   flags+=(-fno-unsafe-math-optimizations -frounding-math -fsignaling-nans -fprotect-parens)

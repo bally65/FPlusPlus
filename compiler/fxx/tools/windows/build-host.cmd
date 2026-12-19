@@ -21,6 +21,7 @@ pushd "%out%" || exit /b 1
 mkdir runtime || goto failed
 mkdir stdlib || goto failed
 mkdir objects || goto failed
+copy /b "%root%\features.json" features.json >nul || goto failed
 copy /b "%src%\runtime\*.inc" runtime\ >nul || goto failed
 copy /b "%root%\stdlib\*.fplus" stdlib\ >nul || goto failed
 copy /b "%root%\..\..\LICENSE" LICENSE >nul || goto failed

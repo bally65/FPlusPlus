@@ -627,7 +627,7 @@ contains
       call put('block')
       call put('integer(8) :: ticks,frequency')
       call put('call system_clock(ticks,frequency)')
-      call put('if(frequency<=0)error stop "missing monotonic clock"')
+      call put('if(frequency<=0)call fpp_error("missing monotonic clock",'//location(i)//')')
       call put(z//'=real(ticks,8)/real(frequency,8)')
       call put('end block')
     case('argc')
@@ -651,7 +651,7 @@ contains
       call put('real(8),allocatable::data(:)')
       call put('allocate(data(0:'//str(v(i)%n-1)//'))')
       call put('call read_table('//filepath(i)//',data,'//str(v(i)%d(2))//')')
-      if(v(i)%prec==4)call put('if(any(abs(data)>huge(1.0)))error stop "FP32 conversion overflow"')
+      if(v(i)%prec==4)call put('if(any(abs(data)>huge(1.0)))call fpp_error("FP32 conversion overflow",'//location(i)//')')
       call put(z//'=data')
       call put('end block')
     case('list')
@@ -669,11 +669,12 @@ contains
     case('index')
       call put(z//'='//ref(a))
       if(array_preview)then
-        call put('if('//z//'/=aint('//z//'))error stop "fractional index"')
+        call put('if('//z//'/=aint('//z//'))call fpp_error("fractional index",'//location(i)//')')
         call put('if('//z//'<0)'//z//'='//z//'+'//str(int(v(i)%x)))
       end if
-      call put('if(ibits(transfer(real('//z//',8),0_8),52,11)==2047)error stop "non-finite index"')
-      call put('if('//z//'<0.or.'//z//'>='//str(int(v(i)%x))//'.or.'//z//'/=aint('//z//'))error stop "index out of bounds"')
+      call put('if(ibits(transfer(real('//z//',8),0_8),52,11)==2047)call fpp_error("non-finite index",'//location(i)//')')
+      call put('if('//z//'<0.or.'//z//'>='//str(int(v(i)%x))//'.or.'//z//'/=aint('//z//'))'// &
+        'call fpp_error("index out of bounds",'//location(i)//')')
     case('at')
       if(b>0)then
         call put(z//'='//name(a)//'(int('//ref(b)//'))')

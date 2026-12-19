@@ -70,7 +70,7 @@ trap '[[ ! -d "$stage" ]] || rm -rf -- "$stage"' EXIT
   sources=(fpp install.sh uninstall.sh LICENSE THIRD_PARTY_NOTICES.md CLI.md CLI.zh-TW.md
            compiler/{fgpu,fgpu.inc,f2air.f90,objc_rt.f90,fgnax.metal}
            compiler/tests/kernels/*.f90(.)
-           compiler/fxx/{fpp,fxx,fxx.f90}
+           compiler/fxx/{fpp,fxx,fxx.f90,features.json}
            compiler/fxx/src/**/*.(f90|F90|inc|sh|py|c|h)(.)
            compiler/fxx/stdlib/*.fplus(.)
            compiler/fxx/tools/*.fplus(.)
