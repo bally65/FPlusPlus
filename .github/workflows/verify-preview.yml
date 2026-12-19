@@ -1,0 +1,76 @@
+name: Verify and attest the published F++ preview
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository_id == '1501586334' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      predicate: ${{ steps.review.outputs.predicate }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/v1.4.0-preview.12
+          persist-credentials: false
+          path: release
+      - name: Retrieve all published assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v1.4.0-preview.12 -R bally65/FPlusPlus -D downloads
+      - name: Check the Git tree, downloads, signature, inventory and recorded measurements
+        id: review
+        run: |
+          set -eu
+          python3 -B audit/ci/release/preview12.py downloads release result
+          echo "predicate=$(cat result/verification.json)" >> "$GITHUB_OUTPUT"
+
+  sign:
+    name: Sign verification statements
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/release
+      - name: Retrieve the verified inventory from the pinned evidence archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFICATION: ${{ needs.verify.outputs.predicate }}
+        run: |
+          set -eu
+          echo "$VERIFICATION" | jq -e '.sourceFiles == 1772 and .assets == 10' > /dev/null
+          sums=ci/release/preview12.sha256
+          evidence=FPlusPlus-1.4.0-preview12-evidence.zip
+          gh release download v1.4.0-preview.12 -R bally65/FPlusPlus -p "$evidence"
+          grep -F "  $evidence" "$sums" | sha256sum -c -
+          unzip -p "$evidence" source.spdx.json > source.spdx.json
+          echo "$(jq -er '.spdxSha256' <<< "$VERIFICATION")  source.spdx.json" | sha256sum -c -
+      - name: Attest to release verification on all ten assets
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-checksums: ci/release/preview12.sha256
+          predicate-type: https://github.com/bally65/FPlusPlus/attestations/release-verification/v1
+          predicate: ${{ needs.verify.outputs.predicate }}
+          create-storage-record: false
+      - name: Bind the SPDX 2.3 inventory to the exact source ZIP
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-name: FPlusPlus-1.4.0-preview12.zip
+          subject-digest: sha256:bdce91afb3bed7551e4bf83286da86e2140e3accd616801ae7c9889af37ac0c6
+          sbom-path: source.spdx.json
+          create-storage-record: false
