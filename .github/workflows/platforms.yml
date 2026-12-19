@@ -1,0 +1,135 @@
+name: Hosted platform validation
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            architecture: X64
+            msystem: UCRT64
+            packages: mingw-w64-ucrt-x86_64-gcc-fortran
+            provider: gfortran
+            pe: "8664"
+          - runner: windows-11-arm
+            architecture: ARM64
+            msystem: CLANGARM64
+            packages: mingw-w64-clang-aarch64-flang mingw-w64-clang-aarch64-clang mingw-w64-clang-aarch64-lld
+            provider: flang
+            pe: "AA64"
+    name: Windows ${{ matrix.architecture }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e
+        with:
+          msystem: ${{ matrix.msystem }}
+          install: ${{ matrix.packages }}
+          cache: false
+          update: true
+      - name: Select Windows toolchain
+        shell: msys2 {0}
+        run: |
+          set -eu
+          cygpath -w "$MINGW_PREFIX/bin" >> "$GITHUB_PATH"
+          ${{ matrix.provider }} --version
+      - name: Build the compiler, applications and bootstrap on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $arch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+          Write-Output "Windows OS $arch, runner $env:RUNNER_ARCH, commit $env:GITHUB_SHA"
+          if ($arch -ne "${{ matrix.architecture }}") { throw "Wrong Windows architecture" }
+          $work = Join-Path $env:RUNNER_TEMP "F++ verified"
+          if ("${{ matrix.provider }}" -eq "flang") {
+            & .\ci\windows.cmd $work --flang
+          } else {
+            & .\ci\windows.cmd $work
+          }
+          if ($LASTEXITCODE) { throw "Windows CPU suite failed ($LASTEXITCODE)" }
+          foreach ($name in "fpp.exe","fplus.exe","checks\observations.exe","checks\next.exe","checks\stats.exe") {
+            $data = [IO.File]::ReadAllBytes((Join-Path $work $name))
+            $start = [BitConverter]::ToInt32($data,60)
+            $id = [BitConverter]::ToUInt16($data,$start+4).ToString("X4")
+            if ($id -ne "${{ matrix.pe }}") { throw "Unexpected PE architecture" }
+            Write-Output "PASS PE $name $id"
+          }
+          $obs = [IO.File]::ReadAllText((Join-Path $work "checks\observations.txt"),[Text.Encoding]::UTF8)
+          if (!$obs.Contains("北站") -or !$obs.Contains("南站")) { throw "Missing UTF-8 output" }
+          if (!(Select-String -Quiet -SimpleMatch "FPP1404" -Path (Join-Path $work "checks\denied.txt"))) { throw "Expected native declaration rejection" }
+          Write-Output "PASS UTF-8, diagnostics and architecture on Windows $arch"
+
+  linux:
+    name: Linux ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gfortran zsh libssl-dev libpq-dev libsqlite3-dev pkg-config
+      - name: Validate source and run native CPU suite
+        run: |
+          set -eu
+          sha256sum -c --quiet MANIFEST.sha256
+          echo "PASS source manifest $GITHUB_SHA"
+          ci/verify.sh linux "$RUNNER_TEMP/results"
+          cat "$RUNNER_TEMP/results/linux.log"
+          python3 -B tools/report/verify.py
+          python3 -B tools/release/test_release.py
+
+  mac:
+    name: macOS ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Select Fortran
+        run: |
+          set -eu
+          if ! brew --prefix --installed gcc >/dev/null 2>&1 && ! command -v gfortran >/dev/null; then
+            brew install gcc
+          fi
+          fc=$(command -v gfortran || find "$(brew --prefix)/bin" -name 'gfortran-[0-9]*' | sort -r | head -1)
+          test -x "$fc"
+          echo "FC=$fc" >> "$GITHUB_ENV"
+          echo "$(dirname "$fc")" >> "$GITHUB_PATH"
+          "$fc" --version
+      - name: Native host tools and byte checks
+        run: |
+          set -eu
+          sw_vers
+          uname -m
+          echo "Commit $GITHUB_SHA"
+          if [ "$(uname -m)" = x86_64 ]; then
+            FC_INTEL="$FC" ci/verify.sh intel "$RUNNER_TEMP/intel"
+            cat "$RUNNER_TEMP/intel/intel.log"
+          else
+            export FPLUS_BUILD_DIR="$RUNNER_TEMP/cache"
+            ./fpp run examples/observations.fplus --cpu --deny-unsafe -- examples/observations.json > "$RUNNER_TEMP/reading"
+            ./fpp run compiler/fxx/tests/platform/inspect_observations.fplus --cpu --deny-unsafe -- "$RUNNER_TEMP/reading"
+            ./fpp self verify
+            /bin/sh compiler/fxx/tests/platform/host_cache.sh "$RUNNER_TEMP/check"
+          fi
