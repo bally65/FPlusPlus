@@ -39,6 +39,7 @@ subroutine store_reserve(store,want,line)
   type(fpp_store),intent(inout)::store
   integer,intent(in)::want,line
   integer m,i,ios
+  integer(4),allocatable::iv32(:)
   integer(8),allocatable::iv(:)
   integer(16),allocatable::uv(:)
   real(8),allocatable::rv(:)
@@ -47,7 +48,12 @@ subroutine store_reserve(store,want,line)
   if(want>fpp_container_max)call fpp_error("collection item limit",line)
   m=min(fpp_container_max,max(8,want,2*store%capacity))
   select case(store%element)
-  case(1:4)
+  case(3)
+    allocate(iv32(m),stat=ios)
+    if(ios/=0)call fpp_error("i32 list allocation",line)
+    if(store%n>0)iv32(:store%n)=store%iv32(:store%n)
+    call move_alloc(iv32,store%iv32)
+  case(1,2,4)
     allocate(iv(m),stat=ios)
     if(ios/=0)call fpp_error("integer list allocation",line)
     if(store%n>0)iv(:store%n)=store%iv(:store%n)
@@ -92,6 +98,7 @@ subroutine store_copy(a,b,line)
   b%n=a%n
   do i=1,a%n
     if(allocated(a%uv))b%uv(i)=a%uv(i)
+    if(allocated(a%iv32))b%iv32(i)=a%iv32(i)
     if(allocated(a%iv))b%iv(i)=a%iv(i)
     if(allocated(a%rv))b%rv(i)=a%rv(i)
     if(allocated(a%sv))b%sv(i)%text=a%sv(i)%text
@@ -143,6 +150,7 @@ subroutine store_erase(store,slot)
   n=store%n
   do i=slot,n-1
     if(allocated(store%uv))store%uv(i)=store%uv(i+1)
+    if(allocated(store%iv32))store%iv32(i)=store%iv32(i+1)
     if(allocated(store%iv))store%iv(i)=store%iv(i+1)
     if(allocated(store%rv))store%rv(i)=store%rv(i+1)
     if(allocated(store%sv))call move_alloc(store%sv(i+1)%text,store%sv(i)%text)

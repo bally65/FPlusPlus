@@ -1,0 +1,20 @@
+a=list[i32]()
+a.reserve(1)
+for i: i64 in range(257):
+    a.append(i32(i*11-300))
+a[-1]=i32(2147483647)
+a[1]=i32(-2147483648)
+b=a
+a.remove(0)
+assert a[0]==i32(-2147483648) and len(a)==256
+assert b[0]==-300 and len(b)==257
+assert a[-1]==i32(2147483647)
+a.clear()
+assert len(a)==0 and len(b)==257
+d=dict[str,i32]()
+d["a"]=i32(-2147483648)
+d["b"]=i32(2147483647)
+s=d
+d.remove("a")
+assert s["a"]==i32(-2147483648) and d["b"]==i32(2147483647)
+print("packed-pass")

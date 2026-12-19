@@ -192,6 +192,7 @@
     end if
     if(any(v(:nn)%op=='tensor_csr'))call runtime_part('sparse.inc')
     if(any(v(:nn)%ty<=-11))call runtime_part('containers.inc')
+    if(allocated(last_read))call runtime_part('i32_gemm.inc')
     if(any(v(:nn)%op=='fields'.or.v(:nn)%op=='join_fields'.or.v(:nn)%op=='count_fields')) &
       call runtime_part('fields.inc')
     if(any(v(:nn)%op=='rangestart'))then

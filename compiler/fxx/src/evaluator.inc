@@ -289,7 +289,8 @@ contains
           end select
         else
           select case(element(a))
-          case(1:4);z%number=t%iv(h)
+          case(3);z%number=t%iv32(h)
+          case(1,2,4);z%number=t%iv(h)
           case(5:6);z%value=t%rv(h)
           case(7:8);z%s=t%sv(h)%text
           case(9:12);z%number=t%uv(h)
@@ -307,7 +308,8 @@ contains
           call store_erase(t,h)
         else
           select case(element(a))
-          case(1:4);z%number=t%iv(h)
+          case(3);z%number=t%iv32(h)
+          case(1,2,4);z%number=t%iv(h)
           case(5:6);z%value=t%rv(h)
           case(7:8);z%s=t%sv(h)%text
           case(9:12);z%number=t%uv(h)
@@ -327,7 +329,8 @@ contains
           end if
         end if
         select case(element(a))
-        case(1:4);t%iv(h)=int(data(value)%number,8)
+        case(3);t%iv32(h)=int(data(value)%number,4)
+        case(1,2,4);t%iv(h)=int(data(value)%number,8)
         case(5:6);t%rv(h)=data(value)%value
         case(7:8);t%sv(h)%text=data(value)%s
         case(9:12);t%uv(h)=data(value)%number

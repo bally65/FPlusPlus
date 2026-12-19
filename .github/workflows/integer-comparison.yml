@@ -7,7 +7,7 @@ jobs:
   compare:
     runs-on: ubuntu-24.04
     timeout-minutes: 145
-    if: github.repository_id == '1501586334' && github.ref == 'refs/heads/main'
+    if: github.repository_id == '1501586334' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/m1-validation')
     steps:
       - name: Check out the public revision without a token
         run: |
@@ -34,7 +34,14 @@ jobs:
           gfortran --version | head -1
           /usr/bin/time -f 'F++ clean build %e seconds, peak %M KiB' ./fpp build \
             benchmarks/matrix_i32/checked.fplus --cpu --deny-unsafe -o "$ROOT_DIR/build/fmat"
-          chmod 755 "$ROOT_DIR/build/fmat"
+          d=conformance/m1/matmul
+          python3 -B "$d/cells.py" --prepare benchmarks/matrix_i32/checked.fplus "$ROOT_DIR/build/cells.fplus"
+          ./fpp build "$ROOT_DIR/build/cells.fplus" --cpu --deny-unsafe -o "$ROOT_DIR/build/fcells"
+          gfortran -std=f2018 -O3 -fcheck=bounds "$d/reference.f90" -o "$ROOT_DIR/build/oracle"
+          ./fpp emit benchmarks/matrix_i32/checked.fplus --cpu --deny-unsafe -o "$ROOT_DIR/build/matrix.f90"
+          test "$(grep -c 'if(.not.fpp_i32_product(' "$ROOT_DIR/build/matrix.f90")" = 2
+          install -m 644 "$d/cells.py" "$ROOT_DIR/build/cells.py"
+          chmod 755 "$ROOT_DIR/build/fmat" "$ROOT_DIR/build/fcells" "$ROOT_DIR/build/oracle"
           install -m 755 benchmarks/matrix_i32/run.py "$ROOT_DIR/build/run.py"
           cd "$ROOT_DIR/build"
           curl --fail --location --retry 3 --proto '=https' -sS -o first.tar.zst \
@@ -53,6 +60,7 @@ jobs:
           curl --fail --location --retry 3 --proto '=https' -sS -o main.rt \
             https://raw.githubusercontent.com/CS21B043/rattle-bench/9e8d0dd7d82031bd4d204019895c7ab64fb5a189/matmul/rattle/rust-dialect/src/main.rt
           echo '10201602153113f4edef9ef16755018d03ab32041288b5d04c56231039ae4450  main.rt' | sha256sum -c -
+          python3 -I -B cells.py --prepare main.rt cells.rt
       - name: Build the unmodified Rattle benchmark with proofs and O3
         run: |
           set -euo pipefail
@@ -72,18 +80,26 @@ jobs:
           install -D -m 644 "$ROOT_DIR/build/main.rt" bench/matmul/src/main.rt
           printf '%s\n' 'load("//bazel:rules.bzl", "rattle_binary")' \
             'rattle_binary(name = "matmul", o3 = True, deps = ["//library/std"])' > bench/matmul/BUILD.bazel
+          install -D -m 644 "$ROOT_DIR/build/cells.rt" bench/matcells/src/main.rt
+          sed 's/name = "matmul"/name = "matcells"/' bench/matmul/BUILD.bazel > bench/matcells/BUILD.bazel
           "$BAZEL" --version
           /usr/bin/time -f 'Rattle build with proofs %e seconds, launcher peak %M KiB' \
-            "$BAZEL" build --jobs=3 --verbose_failures --sandbox_default_allow_network=false //bench/matmul
+            "$BAZEL" build --jobs=3 --verbose_failures --sandbox_default_allow_network=false //bench/matmul //bench/matcells
           file=$("$BAZEL" cquery --output=files //bench/matmul | head -1)
           install -m 755 "$file" "$ROOT_DIR/bench/rmat"
-          sha256sum "$ROOT_DIR/bench/rmat"
+          file=$("$BAZEL" cquery --output=files //bench/matcells | head -1)
+          install -m 755 "$file" "$ROOT_DIR/bench/rcells"
+          sha256sum "$ROOT_DIR/bench/rmat" "$ROOT_DIR/bench/rcells"
           "$BAZEL" shutdown
           BUILD
       - name: Run the fixed randomized schedule without network access
         run: |
           set -eu
           cd "$ROOT_DIR/bench"
+          sudo unshare --net -- runuser -u fppcompare -- env -i \
+            LC_ALL=C.UTF-8 PATH=/usr/bin:/bin HOME="$ROOT_DIR/home" \
+            python3 -I -B "$ROOT_DIR/build/cells.py" --reference "$ROOT_DIR/build/oracle" \
+            --fpp "$ROOT_DIR/build/fcells" --rattle ./rcells
           sudo unshare --net -- runuser -u fppcompare -- env -i \
             LC_ALL=C.UTF-8 PATH=/usr/bin:/bin HOME="$ROOT_DIR/home" \
             OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
