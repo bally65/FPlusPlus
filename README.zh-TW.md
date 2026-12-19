@@ -1,18 +1,50 @@
-![F++ 1.3 · Apple Silicon 數值運算 · 釷原子模擬能階](assets/fplusplus.svg)
+[![F++ 1.4 · Apple M5 第一次並行測試第三批的 CPU 工作區間、GPU 與 ANE 硬體時間，白點為 CPU 取樣](assets/preview14.svg)](docs/cloud.zh-TW.md)
 
 <div align="center">
 
-[English](README.md) · **繁體中文**　 | 　[下載 1.3.0](https://github.com/bally65/FPlusPlus/releases/tag/v1.3.0) · [入門教學](GUIDE.zh-TW.md) · [M5 實測](benchmarks/README.zh-TW.md) · [光譜研究](research/spectra/README.zh-TW.md) · [MIT](LICENSE)
+[English](README.md) · **繁體中文**　｜　[下載 1.4 預覽版](https://github.com/bally65/FPlusPlus/releases/tag/v1.4.0-preview.12) · [入門](GUIDE.zh-TW.md) · [M5 實測](benchmarks/verification12.md) · [雲端驗證](docs/cloud.zh-TW.md) · [MIT](LICENSE)
 
 </div>
 
-# F++ 1.4 開發預覽版 12
+# F++ 1.4 預覽版
 
-用縮排、函式和 `@` 描述資料處理與矩陣運算。F++ 會推導形狀和精度並編譯為原生程式。主要編譯器、LLVM IR 產生器與裝置排程器使用 Fortran。另有一套用 F++ 實作的純量編譯器，可以重建自己。
+F++ 用縮排、函式和 `@` 描述數值運算。編譯器會推導張量形狀與精度，產生原生程式。[編譯器、LLVM IR 產生器](compiler/fxx/src)和裝置排程器以 Fortran 實作。另有一套[純量編譯器](compiler/fxx/tools/bootstrap/README.md)能用 F++ 重建自己。
 
-**[48 項互動清單](docs/checklist.html)　·　[完整驗收報告](docs/FPlusPlus_General_Language_Review.md)　·　[M5 六類實測](docs/measurements.html)　·　[12 組效能取捨](benchmarks/results/tradeoffs/explorer.html)　·　[M5 三裝置時間軸](benchmarks/results/ai/heterogeneous/wide/trace/index.html)**
+```python
+def energy(x):
+    return sum(x ** 2)
 
-在目前測試範圍內，45 項局部達標，3 項部分完成。已在 M5 實機通過 [38 組測試](compiler/fxx/results/v14/acceptance.log)。其他主機採模擬或轉譯，NVIDIA 仍待實卡驗證，也尚無長期發行者身分和獨立審核。這是本機預覽版，頁首的公開發行連結及歷史數據仍對應 1.3。
+a = [[1, 2, 3], [4, 5, 6]]
+b = [[1, 2], [3, 4], [5, 6]]
+print(a @ b)
+print(energy(a))
+print(energy([3, 4]))
+```
+
+上面的[程式](compiler/fxx/samples/quick.fplus)會輸出兩列矩陣 `22 28`、`49 64` 和兩個平方和 `91`、`25`。
+
+**[下載完整整合包](https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/FPlusPlus-1.4.0-preview12-bundle.zip)**　解壓後開啟 `START-HERE.md`。下載包保留第 12 版的原始 M5 紀錄。主分支另有 GNU Fortran 13 的 CUDA 相容性修正與後續雲端驗證。這是預覽版。
+
+## Apple M5 實測
+
+受測機為 Apple M5、32 GiB。表中 1.00× 表示與對照相同，大於 1 表示 F++ 較快。[測試方法](benchmarks/verification12.md)保留對照選擇、誤差與重現方式。
+
+| 工作負載 | GNU | LLVM | 比較基準 |
+|---|---:|---:|---|
+| [9 個原生核心](benchmarks/results/language/series12/strongest.csv) | 1.010× | 1.019× | 各題最快的合格 C++ 或 Rust 版本 |
+| [5 類科學計算](benchmarks/results/scientific/series12/verification.json) | 1.045× | 1.019× | 同組科學計算對照 |
+| [MNIST 訓練步速](benchmarks/results/ai/vision12/summary.csv) | 1.451× | 1.312× | 受測最快 PyTorch，F++ 測試正確率中位數 97.89% |
+
+[Qwen3 BF16](benchmarks/results/ai/qwen12/summary.csv) 路徑共用 MLX，180/180 次逐 token 一致。相對 MLX，提示處理 1.1007×，解碼 1.0026×。原生混合精度只有 80/180 次一致。科學計算中的求解器為 0.823× 和 0.795×。目前資料無法支持普遍快兩倍的說法。
+
+## 實際跑過哪些硬體
+
+- **Apple M5**　[38 組測試](compiler/fxx/results/v14/acceptance.log)通過。[三裝置追蹤](benchmarks/results/ai/heterogeneous/wide/trace/cpu_summary.csv)在 672 批的 GPU 與 ANE 硬體重疊期間取樣到 CPU 工作。頁首展示其中一批。
+- **Windows、Linux、macOS**　[六組託管主機測試](https://github.com/bally65/FPlusPlus/actions/runs/50449305759)全數通過。每種系統都測了 x86-64 和 ARM64，驗證 CPU 建置、執行與純量自舉。
+- **NVIDIA Tesla T4**　[Colab 實測](docs/cloud.zh-TW.md)以 1,000 筆合成影像跑十輪，778 萬個 FP32 值逐位元比對零差異。[在專用 GPU 執行階段重跑](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb)，完成或失敗時會釋放執行階段。
+- **發行驗證**　[GitHub 簽署聲明](https://github.com/bally65/FPlusPlus/actions/runs/50449564463)涵蓋十個下載檔的核對與來源 SPDX 清單。[48 項中有 47 項](docs/FPlusPlus_General_Language_Review.md)在所列範圍達標，獨立審查和外部採用仍待證明。
+
+**[驗收表](docs/acceptance.tsv) · [逐項報告](docs/FPlusPlus_General_Language_Review.md) · [光譜研究](research/spectra/README.zh-TW.md)**　下載後可離線開啟 [48 項互動清單](docs/checklist.html)、[M5 比較圖](docs/measurements.html)及[三裝置時間軸](benchmarks/results/ai/heterogeneous/wide/trace/index.html)。
 
 **從 1.3 升級**　預覽版 12 修正了共用目錄誤用舊編譯器的問題，新增[語法快取及模組批次核對](docs/cache.zh-TW.md)。另以[不同目錄的完整執行檔](docs/reproducible.zh-TW.md)檢查是否可重現。
 
@@ -37,19 +69,6 @@
 | 效能 | [C++ 和 Rust](benchmarks/language/README.md) · [原始資料](benchmarks/results/language) · [Go 和 Rust 服務](benchmarks/service/README.md) · [24 題三語言比較](benchmarks/development/README.md) · [20 萬行工程](benchmarks/scale/README.md) |
 | 部署 | [平台矩陣](docs/platforms.zh-TW.md) · [整合測試](ci/README.md) · [簽章與物料清單](tools/release/README.md) · [版本和升級](docs/compatibility.md) |
 
-## 固定形狀的基本用法
-
-```python
-def energy(x):
-    return sum(x ** 2)
-
-a = [[1, 2, 3], [4, 5, 6]]
-b = [[1, 2], [3, 4], [5, 6]]
-print(a @ b)
-print(energy(a))
-print(energy([3, 4]))
-```
-
 ## 跑第一個範例
 
 在 Apple Silicon Mac 上若尚未安裝 GNU Fortran，可先用 `brew install gcc` 安裝。請在有寫入權限的目錄執行。
@@ -68,12 +87,13 @@ print(energy([3, 4]))
 | 指令 | 執行方式 |
 | --- | --- |
 | `fpp run` / `build` | 產生原生 CPU 程式，可用 `--llvm` 選擇 Flang 和 LLVM。自動模式能把符合條件的大型 FP32 逐元素運算融合後送到 Metal。 |
+| `fpp ptx` | [指定目標的 NVIDIA PTX](examples/cuda/README.md)，實卡核對固定三層分類器。 |
 | `fpp object` | 產生可由其他語言呼叫的 C ABI 核心，例如[能階間距比](research/spectra/native/gap.fplus)。 |
 | `fpp adaptive` | 對支援的固定矩陣乘法，試跑 CPU、Metal、Core ML 的不同分工，驗證結果後重用排程。Core ML 決定實際使用的裝置。 |
 
 [語法與限制](compiler/fxx/LANGUAGE.zh-TW.md) · [安裝與專案操作](CLI.zh-TW.md) · [Fortran 原始碼](compiler/fxx/src) · [M5 預覽版驗收通過 38 組](VALIDATION.zh-TW.md)
 
-## Apple M5 實測
+## 1.3 歷史紀錄 · Apple M5 固定矩陣
 
 以相同輸入做兩次獨立測試。每格為**第一次／第二次**的暖機後中位時間，單位是毫秒。倍率以四執行緒 Clang++ CPU 耗時除以可跨裝置執行的 F++ 耗時。數字大於 1 表示 F++ 較快。
 
@@ -105,4 +125,4 @@ print(energy([3, 4]))
 
 ---
 
-**獨立原始碼發行版**　源自 [fgpu](https://github.com/bally65/fgpu)，已包含所需元件。[MIT 授權](LICENSE) · [第三方聲明](THIRD_PARTY_NOTICES.md)。封面取自同一次模擬中的十四條釷能階軌跡。[重繪圖表](assets/plots.py)。
+**獨立原始碼發行版**　源自 [fgpu](https://github.com/bally65/fgpu)，已包含所需元件。[MIT 授權](LICENSE) · [第三方聲明](THIRD_PARTY_NOTICES.md)。[重畫 M5 時間軸](assets/preview.py) · [重畫光譜圖](assets/plots.py)。

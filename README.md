@@ -1,18 +1,50 @@
-![F++ 1.3 · Numerical computing for Apple Silicon · Simulated Th I levels](assets/fplusplus.svg)
+[![F++ 1.4 · An Apple M5 CPU sample during GPU and ANE hardware overlap in run 1, batch 3](assets/preview14.svg)](docs/cloud.md)
 
 <div align="center">
 
-**English** · [繁體中文](README.zh-TW.md)　 | 　[Get 1.3.0](https://github.com/bally65/FPlusPlus/releases/tag/v1.3.0) · [Guide](GUIDE.md) · [M5 measurements](benchmarks/README.md) · [Spectra](research/spectra/README.md) · [MIT](LICENSE)
+**English** · [繁體中文](README.zh-TW.md)　 | 　[Get the 1.4 preview](https://github.com/bally65/FPlusPlus/releases/tag/v1.4.0-preview.12) · [Guide](GUIDE.md) · [M5 results](benchmarks/verification12.md) · [Cloud validation](docs/cloud.md) · [MIT](LICENSE)
 
 </div>
 
-# F++ 1.4 development preview 12
+# F++ 1.4 preview
 
-Use indentation, functions and `@` to express data processing and matrix products. F++ infers shape and precision and compiles programs to native code. The main compiler, LLVM IR generator and device scheduler use Fortran. A separate scalar compiler written in F++ can rebuild itself.
+Write numerical programs with indentation, functions and `@`. F++ infers tensor shapes and precision and compiles to native code. The [compiler, LLVM IR generator](compiler/fxx/src) and device scheduler use Fortran. A separate [scalar compiler](compiler/fxx/tools/bootstrap/README.md) written in F++ can rebuild itself.
 
-**[Interactive checklist](docs/checklist.html)　·　[48-goal review](docs/FPlusPlus_General_Language_Review.md)　·　[M5 benchmark explorer](docs/measurements.html)　·　[12 tradeoffs on M5](benchmarks/results/tradeoffs/explorer.html)　·　[Device timeline](benchmarks/results/ai/heterogeneous/wide/trace/index.html)**
+```python
+def energy(x):
+    return sum(x ** 2)
 
-45 criteria met their stated test scope and 3 remain partial. The M5 passed [38 test groups](compiler/fxx/results/v14/acceptance.log). Other hosts used emulation or translation. Hardware validation on NVIDIA, persistent publisher identity and independent review remain open. This is a local preview. The public release link above and historical measurements still refer to 1.3.
+a = [[1, 2, 3], [4, 5, 6]]
+b = [[1, 2], [3, 4], [5, 6]]
+print(a @ b)
+print(energy(a))
+print(energy([3, 4]))
+```
+
+This [example](compiler/fxx/samples/quick.fplus) prints the matrix rows `22 28` and `49 64`, followed by the sums of squares `91` and `25`.
+
+**[Download the full bundle](https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/FPlusPlus-1.4.0-preview12-bundle.zip)** and open `START-HERE.md`. The archive preserves the original Preview 12 measurements. The main branch adds a GNU Fortran 13 CUDA portability fix and subsequent cloud validation. This is a prerelease.
+
+## Apple M5 measurements
+
+Apple M5 with 32 GiB of memory. Ratios above 1.00× favor F++. The [protocol](benchmarks/verification12.md) explains reference selection, tolerances and how to repeat the runs.
+
+| Workload | GNU | LLVM | Reference |
+|---|---:|---:|---|
+| [9 native kernels](benchmarks/results/language/series12/strongest.csv) | 1.010× | 1.019× | Fastest qualifying C++ or Rust implementation per case |
+| [5 scientific groups](benchmarks/results/scientific/series12/verification.json) | 1.045× | 1.019× | Matched scientific implementations |
+| [MNIST training steps](benchmarks/results/ai/vision12/summary.csv) | 1.451× | 1.312× | Fastest tested PyTorch. Both F++ paths reached 97.89% median test accuracy |
+
+The [Qwen3 BF16 path](benchmarks/results/ai/qwen12/summary.csv) shares MLX and matched all 180 token sequences. Relative to MLX, prompt processing reached 1.1007× and decoding 1.0026×. The native mixed-precision path matched 80 of 180. Scientific solvers reached 0.823× and 0.795×. These results do not demonstrate a general 2× speedup.
+
+## Hardware and verification
+
+- **Apple M5** passed [38 suites](compiler/fxx/results/v14/acceptance.log). The [wide model trace](benchmarks/results/ai/heterogeneous/wide/trace/cpu_summary.csv) captured CPU work inside the overlap of GPU and ANE execution in 672 batches. The header shows one such batch.
+- **Windows, Linux and macOS** passed [all six hosted jobs](https://github.com/bally65/FPlusPlus/actions/runs/50449305759). Each OS ran CPU builds, execution checks and scalar bootstrapping on x86-64 and ARM64.
+- **NVIDIA Tesla T4** matched [7,780,000 FP32 values bit for bit](docs/cloud.md) over ten trials on 1,000 synthetic inputs. [Run in a dedicated Colab GPU runtime](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb). The notebook releases the runtime on success or failure.
+- **Release checks** include [GitHub attestations](https://github.com/bally65/FPlusPlus/actions/runs/50449564463) for verification of ten downloads and the source SPDX inventory. [47 of 48 criteria](docs/acceptance.tsv) meet their tested scope. Independent review and external adoption remain open.
+
+**[Register](docs/acceptance.tsv) · [Detailed review in Chinese](docs/FPlusPlus_General_Language_Review.md) · [Spectral research](research/spectra/README.md)**　After downloading, open the [interactive checklist](docs/checklist.html), [M5 explorer](docs/measurements.html) and [device timeline](benchmarks/results/ai/heterogeneous/wide/trace/index.html) locally.
 
 **Upgrading from 1.3**　Preview 12 separates tools by content when sharing a build directory. Use [the updated CLI](CLI.md) for cached syntax checks, module reuse and tool locations. The [reproducibility tests](docs/reproducible.zh-TW.md) compare entire executable files across independent build roots.
 
@@ -37,19 +69,6 @@ The [M5 walkthrough](FPlusPlus-Preview.command) adds dynamic CSV input, a coeffi
 | Performance | [C++ and Rust](benchmarks/language/README.md) · [Go and Rust services](benchmarks/service/README.md) · [24 paired programming tasks](benchmarks/development/README.md) · [Large builds](benchmarks/scale/README.md) |
 | Deployment | [Platform matrix](docs/platforms.zh-TW.md) · [Local CI](ci/README.md) · [Release verification](tools/release/README.md) · [Compatibility](docs/compatibility.md) |
 
-## Fixed-shape example
-
-```python
-def energy(x):
-    return sum(x ** 2)
-
-a = [[1, 2, 3], [4, 5, 6]]
-b = [[1, 2], [3, 4], [5, 6]]
-print(a @ b)
-print(energy(a))
-print(energy([3, 4]))
-```
-
 ## Run the example
 
 On the tested Apple Silicon Mac, install GNU Fortran with `brew install gcc` if needed. Run these commands from a writable directory.
@@ -68,12 +87,13 @@ Expect rows `22 28` and `49 64`, then `91` and `25`. Try `./fpp repl`, or run `.
 | Entry point | Execution path |
 | --- | --- |
 | `fpp run` / `build` | Native CPU code. Use `--llvm` for Flang and LLVM. Automatic mode can fuse large eligible FP32 expressions on Metal. |
+| `fpp ptx` | [NVIDIA PTX](examples/cuda/README.md) for explicit targets. Device tests cover a fixed three-layer classifier. |
 | `fpp object` | A C ABI kernel for a host program. Try the [spacing-ratio kernel](research/spectra/native/gap.fplus). |
 | `fpp adaptive` | For supported fixed-matrix products, time CPU, Metal and Core ML partitions, check the outputs, and reuse the chosen schedule. Core ML decides device placement. |
 
 [Language and limits](compiler/fxx/LANGUAGE.md) · [CLI and installation](CLI.md) · [Fortran compiler source](compiler/fxx/src) · [38 preview suites passed on M5](VALIDATION.md)
 
-## Apple M5 · Same inputs, two runs
+## Historical 1.3 results · Fixed matrices on M5
 
 Median milliseconds per matrix product, measured after warm-up. Each cell shows **run A / run B**. The ratio compares a four-thread CPU implementation in Clang++ with F++ adaptive execution, which can use multiple devices. A ratio above 1 means F++ took less time.
 
@@ -105,4 +125,4 @@ Closer to the horizontal zero line means a closer match. Tilting the effective f
 
 ---
 
-**Standalone source distribution** · Derived from [fgpu](https://github.com/bally65/fgpu). Everything needed from that project is included. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md). The cover follows fourteen simulated thorium levels from a single realization. [Regenerate the figures](assets/plots.py).
+**Standalone source distribution** · Derived from [fgpu](https://github.com/bally65/fgpu). Everything needed from that project is included. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md). [Regenerate the M5 trace](assets/preview.py) · [Regenerate the spectra](assets/plots.py).
