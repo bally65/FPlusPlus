@@ -1,0 +1,105 @@
+# Independent radial hydrogen 1s calculation by shifted inverse iteration.
+# In atomic units, H u = -u''/2 - u/r. Dirichlet values at r=0 and R.
+# The dense representation is for testing solve_dense on a realistic input.
+# The separate tridiagonal bisection example avoids O(n^2) storage.
+from linalg import solve_dense
+
+struct Grid:
+    radius: tensor[f64,1]
+    spacing: f64
+    hamiltonian: tensor[f64,2]
+    shifted: tensor[f64,2]
+
+struct State:
+    psi: tensor[f64,1]
+    energy: f64
+    residual: f64
+    iteration: i64
+
+struct Measurements:
+    kinetic: f64
+    potential: f64
+    radius_mean: f64
+    radius_rms: f64
+    probability: f64
+
+def grid(n: i64, end: f64, shift: f64) -> Grid:
+    h=end/f64(n+1)
+    diag=f64(1)/(h*h)
+    off=f64(-0.5)*diag
+    r=f64(zeros(n))
+    H=f64(zeros(n,n))
+    A=f64(zeros(n,n))
+    for i: i64 in range(n):
+        r[i]=f64(i+1)*h
+        H[i,i]=diag-f64(1)/r[i]
+        A[i,i]=H[i,i]-shift
+        if i>0:
+            H[i,i-1]=off
+            H[i-1,i]=off
+            A[i,i-1]=off
+            A[i-1,i]=off
+    return Grid(r,h,H,A)
+
+def state(g: Grid, psi: tensor[f64,1], iteration: i64) -> State:
+    image=g.hamiltonian@psi
+    energy=dot(psi,image)/dot(psi,psi)
+    residual=norm(image-energy*psi)
+    return State(psi,energy,residual,iteration)
+
+def ground(g: Grid, tolerance: f64, steps: i64) -> Result[State]:
+    r=g.radius
+    initial=r*exp(f64(-0.7)*r)
+    current=initial/norm(initial)
+    for i: i64 in range(steps):
+        solution=solve_dense(g.shifted,current)
+        if not solution.ok:
+            return err("dense solve failed - "+solution.message)
+        next_norm=norm(solution.x)
+        if not isfinite(next_norm) or next_norm==0:
+            return err("invalid normalization")
+        current=solution.x/next_norm
+        value=state(g,current,i+1)
+        if value.residual<tolerance:
+            return ok(value)
+    return err("inverse iteration did not converge")
+
+def observe(g: Grid, s: State) -> Measurements:
+    # psi is normalized in Euclidean coordinates. Its entries approximate
+    # sqrt(h) * u(r_i), so psi squared already includes the radial step.
+    probability=s.psi*s.psi
+    r=g.radius
+    potential=-sum(probability/r)
+    kinetic=s.energy-potential
+    radius_mean=dot(probability,r)
+    radius_rms=sqrt(dot(probability,r*r))
+    return Measurements(kinetic,potential,radius_mean,radius_rms,sum(probability))
+
+def check(g: Grid, s: State, m: Measurements) -> i32:
+    if not isfinite(s.energy) or not isfinite(s.residual):
+        return 0
+    if abs(m.probability-f64(1))>f64(1e-12):
+        return 0
+    if s.energy<f64(-0.50000000001) or s.energy>=0:
+        return 0
+    if abs(m.kinetic+m.potential-s.energy)>f64(1e-12):
+        return 0
+    # Require second-order proximity to the continuum ground state with
+    # this fixed large outer radius. Residual and grid error are distinct.
+    if abs(s.energy+f64(0.5))>g.spacing*g.spacing*f64(0.2):
+        return 0
+    return 1
+
+n=int_arg(1,400)
+assert n>=64 and n<=1024
+domain=grid(n,f64(40),f64(-0.5))
+solved=ground(domain,f64(1e-11),12)
+if solved.ok:
+    ground_state=solved.value
+    m=observe(domain,ground_state)
+    assert check(domain,ground_state,m)
+    print(n,domain.spacing,ground_state.energy,ground_state.residual,ground_state.iteration)
+    print(m.kinetic,m.potential,m.radius_mean,m.radius_rms,m.probability)
+else:
+    print(solved.error)
+    assert 0

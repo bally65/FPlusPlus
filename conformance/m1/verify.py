@@ -70,6 +70,7 @@ def main():
         check("diagnostics","feedback/diagnostics.py",*full)
         check("integers","language/integer_edges.py","--modes",*numeric,"--json",out/"integers.json")
         check("range","language/unit_range.py",*full)
+        check("index-proof","arrays/index_proof.py","--modes",*full,"--json",out/"index-proof.json")
         check("ownership","borrow/verify.py","--modes",*full,"--json",out/"borrow.json")
         check("cleanup","language/verify_cleanup.py","--modes",*full,"--rounds","128","--json",out/"cleanup.json")
         check("ordering","system/check.py","--modes",*full,"--rounds","10000","--json",out/"ordering.json")

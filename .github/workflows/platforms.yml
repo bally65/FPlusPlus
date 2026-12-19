@@ -89,7 +89,7 @@ jobs:
           }
           if ($LASTEXITCODE) { throw "M1 Windows tests failed ($LASTEXITCODE)" }
           $files = @(Get-ChildItem -Path (Join-Path $work "checks") -Filter "m1*.exe")
-          if ($files.Count -ne 15) { throw "Missing M1 Windows executable" }
+          if ($files.Count -ne 16) { throw "Missing M1 Windows executable" }
           foreach ($file in $files) {
             $data = [IO.File]::ReadAllBytes($file.FullName)
             $offset = [BitConverter]::ToInt32($data, 60)

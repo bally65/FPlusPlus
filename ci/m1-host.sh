@@ -13,6 +13,7 @@ prefix=conformance/m1
 ./fpp run "$prefix/arrays/array_ok.fplus" --std=m1 --cpu --deny-unsafe -- 7
 ./fpp run "$prefix/matmul/packed.fplus" --cpu --deny-unsafe
 python3 -B "$prefix/language/unit_range.py" cpu
+python3 -B "$prefix/arrays/index_proof.py" --modes cpu
 python3 -B "$prefix/borrow/verify.py" --modes cpu
 python3 -B "$prefix/language/verify_cleanup.py" --rounds 32
 python3 -B "$prefix/system/check.py" --rounds 2000

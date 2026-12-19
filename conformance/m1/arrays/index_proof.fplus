@@ -1,0 +1,20 @@
+# An index from an unrecognized range must still be normalized and checked.
+n=int_arg(1)
+first=int_arg(2)
+last=int_arg(3)
+step=int_arg(4)
+x=arange(n)
+for j: i64 in range(first,last,step):
+    before=x[j]
+    x[j]=before+f32(1)
+    print(j,before,x[j])
+# Nested nonnegative ranges are eligible. Never infer positivity from
+# the name of an iterator or from an arbitrary step argument.
+for a in range(int_arg(5,2)):
+    for b in range(a+1,n):
+        assert x[b]>=0
+for z: i64 in range(1,n):
+    assert x[z]>=0
+for desc: i64 in range(n-1,-n-1,-1):
+    assert x[desc]>=0
+print("OK")
