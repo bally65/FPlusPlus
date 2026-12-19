@@ -109,10 +109,18 @@ jobs:
       - name: Select Fortran
         run: |
           set -eu
-          if ! brew --prefix --installed gcc >/dev/null 2>&1 && ! command -v gfortran >/dev/null; then
-            brew install gcc
+          fc=''
+          # The runner includes several versioned compilers. Avoid building GCC.
+          for name in gfortran-15 gfortran-16 gfortran gfortran-14 gfortran-13; do
+            if command -v "$name" >/dev/null; then
+              fc=$(command -v "$name")
+              break
+            fi
+          done
+          if [ -z "$fc" ]; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install --force-bottle gcc
+            fc=$(command -v gfortran || find "$(brew --prefix)/bin" -name 'gfortran-[0-9]*' | sort -r | head -1)
           fi
-          fc=$(command -v gfortran || find "$(brew --prefix)/bin" -name 'gfortran-[0-9]*' | sort -r | head -1)
           test -x "$fc"
           echo "FC=$fc" >> "$GITHUB_ENV"
           echo "$(dirname "$fc")" >> "$GITHUB_PATH"
