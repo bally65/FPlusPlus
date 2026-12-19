@@ -1,0 +1,41 @@
+# This file must compile with both the daily compiler and the standalone seed.
+def record(n: i64) -> bytes:
+    data=bytes("")
+    for k: i64 in range(n):
+        data=data+byte_chr(k)
+    return data
+
+which=int_arg(1)
+path=text_arg(2)
+raw=record(256)
+if which==1:
+    x=byte_chr(256)
+elif which==2:
+    x=byte_chr(-1)
+elif which==3:
+    print(raw[-257])
+elif which==4:
+    print(raw[256])
+elif which==5:
+    print(str(raw))
+elif which==6:
+    write_bytes(path,raw)
+else:
+    assert len(raw)==256 and byte_len(raw)==256
+    assert find(raw,byte_chr(254)+byte_chr(255))==254
+    assert find(raw,byte_chr(255)+byte_chr(1))==-1
+    assert raw[-1]==255 and raw[-256]==0
+    assert raw[-1000:9999]==raw
+    assert raw[1:0]==bytes("") and raw[256:]==bytes("")
+    for i: i64 in range(256):
+        assert raw[i]==i
+    assert base64_encode(bytes(""))==""
+    assert base64_encode(bytes("f"))=="Zg=="
+    assert base64_encode(bytes("fo"))=="Zm8="
+    assert base64_encode(bytes("foo"))=="Zm9v"
+    assert base64_encode(byte_chr(255)+byte_chr(0)+byte_chr(128))=="/wCA"
+    assert str(bytes("台灣🙂"))=="台灣🙂"
+    write_bytes(path,raw)
+    assert read_bytes(path)==raw
+    for k: i64 in range(257):
+        print(base64_encode(raw[:k]))

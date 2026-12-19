@@ -14,12 +14,14 @@
 
 ## 重建、檢查與更新
 
-編譯需要 zsh、GNU Fortran、LLVM 的 opt 和 llc 以及 wasm-ld。若 Rust 工具鏈內有 rust-lld 也可用於連結。可設定 `LLVM_BIN` 和 `WASM_LD`。Python 3 只負責封裝，Node.js 用於獨立驗證。從套件根目錄執行。
+編譯需要 zsh、GNU Fortran、LLVM 的 opt 和 llc 以及 wasm-ld。若 Rust 工具鏈內有 rust-lld 也可用於連結。可設定 `LLVM_BIN` 和 `WASM_LD`。[F++ 封裝程式](embed.fplus)可以由日常版或自舉版建置。兩種方式都用完整版編譯 WebAssembly 核心，Node.js 用於獨立驗證。從套件根目錄執行。
 
 ```sh
 ./fpp wasm examples/waves/step.fplus -o step.wasm
 ./fpp wasm examples/waves/step.fplus --target wasm32-simd -o step-simd.wasm
-python3 examples/waves/build.py
+examples/waves/build.sh
+examples/waves/build.sh --self self-built.html
+cmp examples/waves/index.html self-built.html
 node examples/waves/physics.mjs
 node examples/waves/verify.mjs step.wasm 1
 ```

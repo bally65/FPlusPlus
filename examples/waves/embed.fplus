@@ -1,0 +1,58 @@
+# The same program runs under the full and self-hosted F++ compilers.
+def substitute(source: str, marker: str, value: str) -> str:
+    p=find(source,marker)
+    assert p>=0
+    tail=source[p+len(marker):]
+    assert find(tail,marker)<0
+    return source[:p]+value+tail
+
+def escape(source: str) -> str:
+    out=""
+    for i: i64 in range(len(source)):
+        s=source[i]
+        if s=="&":
+            s="&amp;"
+        elif s=="<":
+            s="&lt;"
+        elif s==">":
+            s="&gt;"
+        elif s==chr(34):
+            s="&quot;"
+        elif s==chr(39):
+            s="&#x27;"
+        out=out+s
+    return out
+
+def checked_script(raw: bytes) -> i64:
+    tag=bytes("</script")
+    for i: i64 in range(len(raw)-7):
+        if raw[i]!=60:
+            continue
+        matches=i64(1)
+        for j: i64 in range(1,8):
+            code=raw[i+j]
+            if code>=65 and code<=90:
+                code=code+32
+            if code!=tag[j]:
+                matches=i64(0)
+                break
+        if matches==1:
+            return 0
+    return 1
+
+def module64(data: bytes) -> str:
+    assert len(data)>=8
+    assert data[:4]==byte_chr(0)+bytes("asm")
+    assert data[4:8]==byte_chr(1)+byte_chr(0)+byte_chr(0)+byte_chr(0)
+    return base64_encode(data)
+
+root=text_arg(1)
+nl=chr(10)
+shell=substitute(read_text(root+"/index.template.html"),"__SOURCE__",escape(read_text(root+"/step.fplus")))
+code=read_text(root+"/engine.js")+nl+read_text(root+"/view.js")
+code=substitute(code,"__BASIC__",module64(read_bytes(text_arg(2))))
+code=substitute(code,"__SIMD__",module64(read_bytes(text_arg(3))))
+assert checked_script(bytes(code))==1
+page=shell+nl+"<script>"+nl+code+nl+"</script>"+nl+"</body>"+nl+"</html>"+nl
+write_text(text_arg(4),page)
+print(text_arg(5)+" "+str(byte_len(page))+" bytes")

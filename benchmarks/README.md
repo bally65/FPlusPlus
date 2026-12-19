@@ -35,14 +35,13 @@ Three pairs of processes per run multiply the 1024 square with verification enab
 Run from the repository root. Summarizing the included CSV files needs only Python 3.
 
 ```sh
-python3 benchmarks/summarize.py
-python3 benchmarks/summarize.py benchmarks/results/repeat
+./fpp run benchmarks/summarize.fplus --std=m1 --cache --deny-unsafe
+./fpp run benchmarks/summarize.fplus --std=m1 --cache --deny-unsafe -- benchmarks/results/repeat
 ```
 
-For hardware tests, install the [optional toolchains](../CLI.md) and Xcode Metal tools. We used a Python environment with coremltools 9.0 and NumPy 2.5.5. Set `CORE_PY` to the Python executable in that environment. The driver creates a fresh directory under `build/` and leaves the published results intact.
+For hardware tests, install the [optional toolchains](../CLI.md) and Xcode Metal tools. The original measurements used coremltools 9.0 and NumPy 2.5.5. Current builds use the F++ projection exporter, Xcode Core ML compiler and Clang. The driver creates a fresh directory under `build/` and leaves the published results intact.
 
 ```sh
-export CORE_PY="$(command -v python3)"
 ./fpp doctor
 ./test.sh --m5
 ./benchmarks/run.sh

@@ -133,7 +133,8 @@ contains
          'tensor_csv','tensor_wrap','tensor_clone','tensor_init','tensor_bin','tensor_unary','tensor_dim','tensor_reduce', &
         'tensor_mat','tensor_at','tensor_put','tensor_slice')
       barrier=.true.;v(i)%material=.true.
-    case('default_key','startswith','endswith','native_bytes','fields','join_fields','count_fields','strip_text')
+    case('default_key','startswith','endswith','native_bytes','fields','join_fields','count_fields','strip_text', &
+         'byte_chr','base64_encode','format_fixed')
       barrier=.true.;v(i)%material=.true.
     case('null_ptr','is_null','construct','member','enum','fnvalue','invoke_fn','result_ok','result_err','try_value','deferred')
       barrier=.true.;v(i)%material=.true.
@@ -189,7 +190,8 @@ contains
          'tensor_guarded','tensor_xor_ok','tensor_walsh','tensor_xor','tensor_fft','tensor_csr','tensor_band', &
              'csv','tensor_csv','tensor_init','tensor_at','tensor_bin','tensor_mat','tensor_slice','tensor_dim')
           call mark(j,.true.)
-        case('fp_probe','fma','deferred','try_value','fields','join_fields','count_fields','strip_text')
+        case('fp_probe','fma','deferred','try_value','fields','join_fields','count_fields','strip_text', &
+             'byte_chr','base64_encode','format_fixed')
           call mark(j,.true.)
         case('member')
           if(aux(j)==3.and.records(record_key-v(v(j)%a)%ty)%is_result)call mark(j,.true.)

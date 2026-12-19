@@ -159,17 +159,17 @@ b_test=(merge(1_8,0_8,fx_ord(x_c)>=32_8)/=0_8)
 if (.not.b_test) error stop 'assertion at line 52'
 b_test=(merge(1_8,0_8,fx_ord(x_c)>=127_8)/=0_8)
 if (b_test) then
-x_out=(((((x_out//x_quote)//'//fx_chr(')//fx_integer(fx_ord(x_c)))//'_8)//')//x_quote)
+x_out=fx_join(fx_join(fx_join(fx_join(fx_join(x_out,x_quote),'//fx_chr('),fx_integer(fx_ord(x_c))),'_8)//'),x_quote)
 else
 b_test=(merge(1_8,0_8,fx_equal(x_c,x_quote))/=0_8)
 if (b_test) then
-x_out=(x_out//x_quote)
+x_out=fx_join(x_out,x_quote)
 end if
-x_out=(x_out//x_c)
+x_out=fx_join(x_out,x_c)
 end if
 x_i=fx_math(1,x_i,1_8)
 end do
-r_out=(x_out//x_quote)
+r_out=fx_join(x_out,x_quote)
 return
 error stop 'function ended without return'
 end function
@@ -301,13 +301,18 @@ if (b_test) then
 r_out='s'
 return
 end if
+b_test=(merge(1_8,0_8,fx_equal(x_name,'bytes'))/=0_8)
+if (b_test) then
+r_out='b'
+return
+end if
 b_test=(merge(1_8,0_8,fx_equal(x_name,'f64'))/=0_8)
 if (b_test) then
 r_out='r'
 return
 end if
 b_test=(0_8/=0_8)
-if (.not.b_test) error stop 'assertion at line 12'
+if (.not.b_test) error stop 'assertion at line 14'
 r_out=''
 return
 error stop 'function ended without return'
@@ -319,6 +324,9 @@ integer(8),intent(in) :: x_parameter
 character(:),allocatable :: r_out
 logical :: b_test
 b_test=(merge(1_8,0_8,fx_equal(x_tag,'s'))/=0_8)
+if (.not.b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_tag,'b'))/=0_8)
+end if
 if (b_test) then
 b_test=(merge(1_8,0_8,x_parameter==1_8)/=0_8)
 if (b_test) then
@@ -334,7 +342,7 @@ r_out='integer(8)'
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_tag,'r'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 22'
+if (.not.b_test) error stop 'assertion at line 24'
 r_out='real(8)'
 return
 error stop 'function ended without return'
@@ -350,7 +358,7 @@ integer(8) :: x_start
 integer(8) :: x_mark
 character(:),allocatable :: x_tail
 integer(8) :: x_stop
-x_pattern=(('|'//x_id)//'=')
+x_pattern=fx_join(fx_join('|',x_id),'=')
 x_start=fx_find(x_env,x_pattern)
 b_test=(merge(1_8,0_8,x_start<0_8)/=0_8)
 if (b_test) then
@@ -361,7 +369,7 @@ x_mark=fx_math(1,x_start,fx_len(x_pattern))
 x_tail=fx_piece(x_env,x_mark,fx_len(x_env))
 x_stop=fx_find(x_tail,'|')
 b_test=(merge(1_8,0_8,x_stop>=0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 33'
+if (.not.b_test) error stop 'assertion at line 35'
 r_out=fx_piece(x_tail,0_8,x_stop)
 return
 error stop 'function ended without return'
@@ -374,10 +382,10 @@ character(*),intent(in) :: x_tp
 character(:),allocatable :: r_out
 logical :: b_test
 b_test=(merge(1_8,0_8,g_valid(x_id)==1_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 37'
+if (.not.b_test) error stop 'assertion at line 39'
 b_test=(merge(1_8,0_8,fx_equal(g_lookup(x_env,x_id),''))/=0_8)
-if (.not.b_test) error stop 'assertion at line 38'
-r_out=((((x_env//x_id)//'=')//x_tp)//'|')
+if (.not.b_test) error stop 'assertion at line 40'
+r_out=fx_join(fx_join(fx_join(fx_join(x_env,x_id),'='),x_tp),'|')
 return
 error stop 'function ended without return'
 end function
@@ -582,7 +590,7 @@ end if
 if (b_test) then
 x_level=fx_math(2,x_level,1_8)
 b_test=(merge(1_8,0_8,x_level>=0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 101'
+if (.not.b_test) error stop 'assertion at line 103'
 x_last=')'
 else
 b_test=(merge(1_8,0_8,x_level==0_8)/=0_8)
@@ -627,7 +635,7 @@ b_test=(merge(1_8,0_8,x_level==0_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_len(x_q)==0_8)/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 118'
+if (.not.b_test) error stop 'assertion at line 120'
 r_out=x_pos
 return
 error stop 'function ended without return'
@@ -648,32 +656,38 @@ x_a=fx_piece(x_left,1_8,fx_len(x_left))
 x_b=fx_piece(x_right,1_8,fx_len(x_right))
 x_ty=fx_at(x_left,0_8)
 b_test=(merge(1_8,0_8,fx_equal(x_ty,fx_at(x_right,0_8)))/=0_8)
-if (.not.b_test) error stop 'assertion at line 125'
+if (.not.b_test) error stop 'assertion at line 127'
 b_test=(merge(1_8,0_8,fx_equal(x_op,'+'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_ty,'s'))/=0_8)
+if (.not.b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_ty,'b'))/=0_8)
+end if
 end if
 if (b_test) then
-r_out=(((('s('//x_a)//'//')//x_b)//')')
+r_out=fx_join(fx_join(fx_join(fx_join(fx_join(x_ty,'fx_join('),x_a),','),x_b),')')
 return
 end if
 b_test=(merge(1_8,0_8,g_precedence(x_op)>=3_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 129'
+if (.not.b_test) error stop 'assertion at line 131'
 b_test=(merge(1_8,0_8,g_precedence(x_op)==3_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_ty,'s'))/=0_8)
+if (.not.b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_ty,'b'))/=0_8)
+end if
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_op,'=='))/=0_8)
 if (.not.b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_op,'!='))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 132'
-x_comparison=(((('fx_equal('//x_a)//',')//x_b)//')')
+if (.not.b_test) error stop 'assertion at line 134'
+x_comparison=fx_join(fx_join(fx_join(fx_join('fx_equal(',x_a),','),x_b),')')
 b_test=(merge(1_8,0_8,fx_equal(x_op,'!='))/=0_8)
 if (b_test) then
-x_comparison=('.not.'//x_comparison)
+x_comparison=fx_join('.not.',x_comparison)
 end if
-r_out=(('imerge(1_8,0_8,'//x_comparison)//')')
+r_out=fx_join(fx_join('imerge(1_8,0_8,',x_comparison),')')
 return
 end if
 x_cmp=x_op
@@ -681,52 +695,52 @@ b_test=(merge(1_8,0_8,fx_equal(x_op,'!='))/=0_8)
 if (b_test) then
 x_cmp='/='
 end if
-r_out=(((('imerge(1_8,0_8,'//x_a)//x_cmp)//x_b)//')')
+r_out=fx_join(fx_join(fx_join(fx_join('imerge(1_8,0_8,',x_a),x_cmp),x_b),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_ty,'i'))/=0_8)
 if (.not.b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_ty,'r'))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 141'
+if (.not.b_test) error stop 'assertion at line 143'
 b_test=(merge(1_8,0_8,fx_equal(x_ty,'i'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_op,'+'))/=0_8)
 if (b_test) then
-r_out=(((('ifx_math(1,'//x_a)//',')//x_b)//')')
+r_out=fx_join(fx_join(fx_join(fx_join('ifx_math(1,',x_a),','),x_b),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_op,'-'))/=0_8)
 if (b_test) then
-r_out=(((('ifx_math(2,'//x_a)//',')//x_b)//')')
+r_out=fx_join(fx_join(fx_join(fx_join('ifx_math(2,',x_a),','),x_b),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_op,'*'))/=0_8)
 if (b_test) then
-r_out=(((('ifx_math(3,'//x_a)//',')//x_b)//')')
+r_out=fx_join(fx_join(fx_join(fx_join('ifx_math(3,',x_a),','),x_b),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_op,'//'))/=0_8)
 if (b_test) then
-r_out=(((('ifx_math(4,'//x_a)//',')//x_b)//')')
+r_out=fx_join(fx_join(fx_join(fx_join('ifx_math(4,',x_a),','),x_b),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_op,'/'))/=0_8)
 if (b_test) then
-r_out=(((('r(real('//x_a)//',8)/real(')//x_b)//',8))')
+r_out=fx_join(fx_join(fx_join(fx_join('r(real(',x_a),',8)/real('),x_b),',8))')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_op,'%'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 153'
-r_out=(((('ifx_math(5,'//x_a)//',')//x_b)//')')
+if (.not.b_test) error stop 'assertion at line 155'
+r_out=fx_join(fx_join(fx_join(fx_join('ifx_math(5,',x_a),','),x_b),')')
 return
 end if
 b_test=(merge(1_8,0_8,.not.fx_equal(x_op,'//'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,.not.fx_equal(x_op,'%'))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 155'
-r_out=(((((x_ty//'(')//x_a)//x_op)//x_b)//')')
+if (.not.b_test) error stop 'assertion at line 157'
+r_out=fx_join(fx_join(fx_join(fx_join(fx_join(x_ty,'('),x_a),x_op),x_b),')')
 return
 error stop 'function ended without return'
 end function
@@ -739,86 +753,142 @@ character(*),intent(in) :: x_signatures
 character(:),allocatable :: r_out
 logical :: b_test
 character(:),allocatable :: x_sig
-b_test=(merge(1_8,0_8,fx_equal(x_id,'len'))/=0_8)
+b_test=(merge(1_8,0_8,fx_equal(x_id,'bytes'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'s'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 160'
-r_out=(('ifx_len('//x_args)//')')
+if (.not.b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_types,'b'))/=0_8)
+end if
+if (.not.b_test) error stop 'assertion at line 162'
+r_out=fx_join(fx_join('b(',x_args),')')
+return
+end if
+b_test=(merge(1_8,0_8,fx_equal(x_id,'byte_chr'))/=0_8)
+if (b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_types,'i'))/=0_8)
+if (.not.b_test) error stop 'assertion at line 165'
+r_out=fx_join(fx_join('bfx_byte(',x_args),')')
+return
+end if
+b_test=(merge(1_8,0_8,fx_equal(x_id,'read_bytes'))/=0_8)
+if (b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_types,'s'))/=0_8)
+if (.not.b_test) error stop 'assertion at line 168'
+r_out=fx_join(fx_join('bfx_load(',x_args),')')
+return
+end if
+b_test=(merge(1_8,0_8,fx_equal(x_id,'write_bytes'))/=0_8)
+if (b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_types,'sb'))/=0_8)
+if (.not.b_test) error stop 'assertion at line 171'
+r_out=fx_join(fx_join('vcall fx_write(',x_args),')')
+return
+end if
+b_test=(merge(1_8,0_8,fx_equal(x_id,'base64_encode'))/=0_8)
+if (b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_types,'b'))/=0_8)
+if (.not.b_test) error stop 'assertion at line 174'
+r_out=fx_join(fx_join('sfx_base64(',x_args),')')
+return
+end if
+b_test=(merge(1_8,0_8,fx_equal(x_id,'len'))/=0_8)
+if (b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_types,'b'))/=0_8)
+if (b_test) then
+r_out=fx_join(fx_join('ilen(',x_args),',kind=8)')
+return
+end if
+b_test=(merge(1_8,0_8,fx_equal(x_types,'s'))/=0_8)
+if (.not.b_test) error stop 'assertion at line 179'
+r_out=fx_join(fx_join('ifx_len(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'ord'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'s'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 163'
-r_out=(('ifx_ord('//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 182'
+r_out=fx_join(fx_join('ifx_ord(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'chr'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 166'
-r_out=(('sfx_chr('//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 185'
+r_out=fx_join(fx_join('sfx_chr(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'str'))/=0_8)
 if (b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_types,'b'))/=0_8)
+if (b_test) then
+r_out=fx_join(fx_join('sfx_decode(',x_args),')')
+return
+end if
 b_test=(merge(1_8,0_8,fx_equal(x_types,'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 169'
-r_out=(('sfx_integer('//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 190'
+r_out=fx_join(fx_join('sfx_integer(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'read_text'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'s'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 172'
-r_out=(('sfx_read('//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 193'
+r_out=fx_join(fx_join('sfx_read(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'int_arg'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 175'
-r_out=(('ifx_int(fx_arg('//x_args)//'))')
+if (.not.b_test) error stop 'assertion at line 196'
+r_out=fx_join(fx_join('ifx_int(fx_arg(',x_args),'))')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'argc'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,''))/=0_8)
-if (.not.b_test) error stop 'assertion at line 178'
+if (.not.b_test) error stop 'assertion at line 199'
 r_out='iint(command_argument_count(),8)'
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'byte_len'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'s'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 181'
-r_out=(('ilen('//x_args)//',kind=8)')
+if (.not.b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_types,'b'))/=0_8)
+end if
+if (.not.b_test) error stop 'assertion at line 202'
+r_out=fx_join(fx_join('ilen(',x_args),',kind=8)')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'text_arg'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 184'
-r_out=(('sfx_arg('//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 205'
+r_out=fx_join(fx_join('sfx_arg(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'find'))/=0_8)
 if (b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_types,'bb'))/=0_8)
+if (b_test) then
+r_out=fx_join(fx_join('i(index(',x_args),',kind=8)-1_8)')
+return
+end if
 b_test=(merge(1_8,0_8,fx_equal(x_types,'ss'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 187'
-r_out=(('ifx_find('//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 210'
+r_out=fx_join(fx_join('ifx_find(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'i64'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'s'))/=0_8)
 if (b_test) then
-r_out=(('ifx_int('//x_args)//')')
+r_out=fx_join(fx_join('ifx_int(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_types,'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 192'
-r_out=(('i('//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 215'
+r_out=fx_join(fx_join('i(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'f64'))/=0_8)
@@ -827,8 +897,8 @@ b_test=(merge(1_8,0_8,fx_equal(x_types,'i'))/=0_8)
 if (.not.b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'r'))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 195'
-r_out=(('rreal('//x_args)//',8)')
+if (.not.b_test) error stop 'assertion at line 218'
+r_out=fx_join(fx_join('rreal(',x_args),',8)')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'sqrt'))/=0_8)
@@ -849,8 +919,8 @@ b_test=(merge(1_8,0_8,fx_equal(x_id,'tanh'))/=0_8)
 end if
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'r'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 198'
-r_out=(((('r'//x_id)//'(')//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 221'
+r_out=fx_join(fx_join(fx_join(fx_join('r',x_id),'('),x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'abs'))/=0_8)
@@ -859,13 +929,13 @@ b_test=(merge(1_8,0_8,fx_equal(x_types,'i'))/=0_8)
 if (.not.b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'r'))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 201'
+if (.not.b_test) error stop 'assertion at line 224'
 b_test=(merge(1_8,0_8,fx_equal(x_types,'i'))/=0_8)
 if (b_test) then
-r_out=(('ifx_abs('//x_args)//')')
+r_out=fx_join(fx_join('ifx_abs(',x_args),')')
 return
 end if
-r_out=(('rabs('//x_args)//')')
+r_out=fx_join(fx_join('rabs(',x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'min'))/=0_8)
@@ -877,23 +947,23 @@ b_test=(merge(1_8,0_8,fx_equal(x_types,'ii'))/=0_8)
 if (.not.b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'rr'))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 206'
-r_out=((((fx_at(x_types,0_8)//x_id)//'(')//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 229'
+r_out=fx_join(fx_join(fx_join(fx_join(fx_at(x_types,0_8),x_id),'('),x_args),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_id,'write_text'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_types,'ss'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 209'
-r_out=(('vcall fx_write('//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 232'
+r_out=fx_join(fx_join('vcall fx_write(',x_args),')')
 return
 end if
 x_sig=g_lookup(x_signatures,x_id)
 b_test=(merge(1_8,0_8,fx_len(x_sig)>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 212'
+if (.not.b_test) error stop 'assertion at line 235'
 b_test=(merge(1_8,0_8,fx_equal(fx_piece(x_sig,1_8,fx_len(x_sig)),x_types))/=0_8)
-if (.not.b_test) error stop 'assertion at line 213'
-r_out=(((((fx_at(x_sig,0_8)//'g_')//x_id)//'(')//x_args)//')')
+if (.not.b_test) error stop 'assertion at line 236'
+r_out=fx_join(fx_join(fx_join(fx_join(fx_join(fx_at(x_sig,0_8),'g_'),x_id),'('),x_args),')')
 return
 error stop 'function ended without return'
 end function
@@ -910,7 +980,7 @@ integer(8) :: x_first
 character(:),allocatable :: x_limit
 character(:),allocatable :: x_text
 integer(8) :: x_j
-type(fx_iterator) :: iter_251
+type(fx_iterator) :: iter_274
 x_n=fx_len(x_s)
 x_k=(0_8)
 x_count=(0_8)
@@ -942,7 +1012,7 @@ x_k=fx_math(1,x_k,1_8)
 end do
 end if
 b_test=(merge(1_8,0_8,x_count>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 231'
+if (.not.b_test) error stop 'assertion at line 254'
 b_test=(merge(1_8,0_8,x_k<x_n)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_s,x_k),'e'))/=0_8)
@@ -973,13 +1043,13 @@ if (.not.b_test) exit
 x_k=fx_math(1,x_k,1_8)
 end do
 b_test=(merge(1_8,0_8,x_k>x_first)/=0_8)
-if (.not.b_test) error stop 'assertion at line 240'
+if (.not.b_test) error stop 'assertion at line 263'
 end if
 b_test=(merge(1_8,0_8,x_k==x_n)/=0_8)
-if (.not.b_test) error stop 'assertion at line 241'
+if (.not.b_test) error stop 'assertion at line 264'
 b_test=(x_decimal/=0_8)
 if (b_test) then
-r_out=(('r'//x_s)//'_8')
+r_out=fx_join(fx_join('r',x_s),'_8')
 return
 end if
 x_limit='9223372036854775807'
@@ -994,22 +1064,22 @@ x_k=fx_math(1,x_k,1_8)
 end do
 x_text=fx_piece(x_s,x_k,fx_len(x_s))
 b_test=(merge(1_8,0_8,fx_len(x_text)<=fx_len(x_limit))/=0_8)
-if (.not.b_test) error stop 'assertion at line 249'
+if (.not.b_test) error stop 'assertion at line 272'
 b_test=(merge(1_8,0_8,fx_len(x_text)==fx_len(x_limit))/=0_8)
 if (b_test) then
-iter_251=fx_range(0_8,fx_len(x_limit),1_8)
+iter_274=fx_range(0_8,fx_len(x_limit),1_8)
 do
-if (.not.fx_active(iter_251)) exit
-x_j=fx_take(iter_251)
+if (.not.fx_active(iter_274)) exit
+x_j=fx_take(iter_274)
 b_test=(merge(1_8,0_8,fx_ord(fx_at(x_text,x_j))<fx_ord(fx_at(x_limit,x_j)))/=0_8)
 if (b_test) then
 exit
 end if
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_text,x_j),fx_at(x_limit,x_j)))/=0_8)
-if (.not.b_test) error stop 'assertion at line 254'
+if (.not.b_test) error stop 'assertion at line 277'
 end do
 end if
-r_out=(('i'//x_text)//'_8')
+r_out=fx_join(fx_join('i',x_text),'_8')
 return
 error stop 'function ended without return'
 end function
@@ -1038,6 +1108,7 @@ integer(8) :: x_comma
 character(:),allocatable :: x_arg
 integer(8) :: x_pos
 character(:),allocatable :: x_label
+character(:),allocatable :: x_tp
 character(:),allocatable :: x_name
 character(:),allocatable :: x_index_text
 integer(8) :: x_cut
@@ -1048,7 +1119,7 @@ character(:),allocatable :: x_ty
 x_s=g_strip(x_raw)
 x_n=fx_len(x_s)
 b_test=(merge(1_8,0_8,x_n>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 260'
+if (.not.b_test) error stop 'assertion at line 283'
 x_p=g_split_op(x_s)
 b_test=(merge(1_8,0_8,x_p>=0_8)/=0_8)
 if (b_test) then
@@ -1073,7 +1144,7 @@ b_test=(merge(1_8,0_8,fx_equal(fx_at(x_term,0_8),'i'))/=0_8)
 if (.not.b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_term,0_8),'r'))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 271'
+if (.not.b_test) error stop 'assertion at line 294'
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_s,0_8),'+'))/=0_8)
 if (b_test) then
 r_out=x_term
@@ -1081,16 +1152,16 @@ return
 end if
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_term,0_8),'i'))/=0_8)
 if (b_test) then
-r_out=(('ifx_math(2,0_8,'//fx_piece(x_term,1_8,fx_len(x_term)))//')')
+r_out=fx_join(fx_join('ifx_math(2,0_8,',fx_piece(x_term,1_8,fx_len(x_term))),')')
 return
 end if
-r_out=(('r(-'//fx_piece(x_term,1_8,fx_len(x_term)))//')')
+r_out=fx_join(fx_join('r(-',fx_piece(x_term,1_8,fx_len(x_term))),')')
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_s,0_8),'('))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_s,fx_math(2,x_n,1_8)),')'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 278'
+if (.not.b_test) error stop 'assertion at line 301'
 r_out=g_expression(fx_piece(x_s,1_8,fx_math(2,x_n,1_8)),x_env,x_sigs)
 return
 end if
@@ -1103,7 +1174,7 @@ b_test=(merge(1_8,0_8,x_n>=2_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_s,fx_math(2,x_n,1_8)),fx_at(x_s,0_8)))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 281'
+if (.not.b_test) error stop 'assertion at line 304'
 x_literal=''
 x_i=(1_8)
 do
@@ -1116,12 +1187,12 @@ b_test=(merge(1_8,0_8,x_i<fx_math(2,x_n,1_8))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_s,x_i),fx_at(x_s,0_8)))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 287'
+if (.not.b_test) error stop 'assertion at line 310'
 end if
-x_literal=(x_literal//fx_at(x_s,x_i))
+x_literal=fx_join(x_literal,fx_at(x_s,x_i))
 x_i=fx_math(1,x_i,1_8)
 end do
-r_out=('s'//g_encoded(x_literal))
+r_out=fx_join('s',g_encoded(x_literal))
 return
 end if
 b_test=(g_digit(fx_at(x_s,0_8))/=0_8)
@@ -1136,10 +1207,10 @@ x_start=g_top(x_s,'(')
 b_test=(merge(1_8,0_8,x_start>0_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_s,fx_math(2,x_n,1_8)),')'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 295'
+if (.not.b_test) error stop 'assertion at line 318'
 x_fn=g_strip(fx_piece(x_s,0_8,x_start))
 b_test=(merge(1_8,0_8,g_valid(x_fn)==1_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 297'
+if (.not.b_test) error stop 'assertion at line 320'
 x_tail=g_strip(fx_piece(x_s,fx_math(1,x_start,1_8),fx_math(2,x_n,1_8)))
 x_values=''
 x_types=''
@@ -1154,10 +1225,10 @@ end if
 x_arg=g_expression(fx_piece(x_tail,0_8,x_comma),x_env,x_sigs)
 b_test=(merge(1_8,0_8,fx_len(x_values)>0_8)/=0_8)
 if (b_test) then
-x_values=(x_values//',')
+x_values=fx_join(x_values,',')
 end if
-x_values=(x_values//fx_piece(x_arg,1_8,fx_len(x_arg)))
-x_types=(x_types//fx_at(x_arg,0_8))
+x_values=fx_join(x_values,fx_piece(x_arg,1_8,fx_len(x_arg)))
+x_types=fx_join(x_types,fx_at(x_arg,0_8))
 x_tail=g_strip(fx_piece(x_tail,fx_math(1,x_comma,1_8),fx_len(x_tail)))
 end do
 r_out=g_builtin(x_fn,x_values,x_types,x_sigs)
@@ -1167,23 +1238,36 @@ x_pos=g_top(x_s,'[')
 b_test=(merge(1_8,0_8,x_pos>0_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_s,fx_math(2,x_n,1_8)),']'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 314'
+if (.not.b_test) error stop 'assertion at line 337'
 x_label=g_strip(fx_piece(x_s,0_8,x_pos))
-b_test=(merge(1_8,0_8,fx_equal(g_lookup(x_env,x_label),'s'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 316'
-x_name=('x_'//x_label)
+x_tp=g_lookup(x_env,x_label)
+b_test=(merge(1_8,0_8,fx_equal(x_tp,'s'))/=0_8)
+if (.not.b_test) then
+b_test=(merge(1_8,0_8,fx_equal(x_tp,'b'))/=0_8)
+end if
+if (.not.b_test) error stop 'assertion at line 340'
+x_name=fx_join('x_',x_label)
 x_index_text=fx_piece(x_s,fx_math(1,x_pos,1_8),fx_math(2,x_n,1_8))
 x_cut=g_top(x_index_text,':')
 b_test=(merge(1_8,0_8,x_cut<0_8)/=0_8)
 if (b_test) then
 x_location=g_expression(x_index_text,x_env,x_sigs)
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_location,0_8),'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 322'
-r_out=(((('sfx_at('//x_name)//',')//fx_piece(x_location,1_8,fx_len(x_location)))//')')
+if (.not.b_test) error stop 'assertion at line 346'
+b_test=(merge(1_8,0_8,fx_equal(x_tp,'b'))/=0_8)
+if (b_test) then
+r_out=fx_join(fx_join(fx_join(fx_join('ifx_byte_at(',x_name),','),fx_piece(x_location,1_8,fx_len(x_location))),')')
+return
+end if
+r_out=fx_join(fx_join(fx_join(fx_join('sfx_at(',x_name),','),fx_piece(x_location,1_8,fx_len(x_location))),')')
 return
 end if
 x_lo='i0_8'
-x_hi=(('ifx_len('//x_name)//')')
+x_hi=fx_join(fx_join('ifx_len(',x_name),')')
+b_test=(merge(1_8,0_8,fx_equal(x_tp,'b'))/=0_8)
+if (b_test) then
+x_hi=fx_join(fx_join('ilen(',x_name),',kind=8)')
+end if
 b_test=(merge(1_8,0_8,x_cut>0_8)/=0_8)
 if (b_test) then
 x_lo=g_expression(fx_piece(x_index_text,0_8,x_cut),x_env,x_sigs)
@@ -1196,16 +1280,21 @@ b_test=(merge(1_8,0_8,fx_equal(fx_at(x_lo,0_8),'i'))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_hi,0_8),'i'))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 330'
-r_out=(((((('sfx_piece('//x_name)//',')//fx_piece(x_lo,1_8,fx_len(x_lo)))//',')//fx_piece(x_hi,1_8,fx_len(x_hi)))//')')
+if (.not.b_test) error stop 'assertion at line 358'
+b_test=(merge(1_8,0_8,fx_equal(x_tp,'b'))/=0_8)
+if (b_test) then
+r_out=fx_join(fx_join(fx_join(fx_join(fx_join(fx_join('bfx_subbytes(',x_name),','),fx_piece(x_lo,1_8,fx_len(x_lo))),','),fx_piece(x_hi,1_8,fx_len(x_hi))),')')
+return
+end if
+r_out=fx_join(fx_join(fx_join(fx_join(fx_join(fx_join('sfx_piece(',x_name),','),fx_piece(x_lo,1_8,fx_len(x_lo))),','),fx_piece(x_hi,1_8,fx_len(x_hi))),')')
 return
 end if
 b_test=(merge(1_8,0_8,g_valid(x_s)==1_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 332'
+if (.not.b_test) error stop 'assertion at line 362'
 x_ty=g_lookup(x_env,x_s)
 b_test=(merge(1_8,0_8,fx_len(x_ty)==1_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 334'
-r_out=((x_ty//'x_')//x_s)
+if (.not.b_test) error stop 'assertion at line 364'
+r_out=fx_join(fx_join(x_ty,'x_'),x_s)
 return
 error stop 'function ended without return'
 end function
@@ -1233,22 +1322,22 @@ character(:),allocatable :: x_label
 character(:),allocatable :: x_tag
 character(:),allocatable :: x_begin
 b_test=(merge(1_8,0_8,g_prefix(x_text,'def ')==1_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 339'
+if (.not.b_test) error stop 'assertion at line 369'
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_text,fx_math(2,0_8,1_8)),':'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 340'
+if (.not.b_test) error stop 'assertion at line 370'
 x_p=g_top(x_text,'(')
 x_q=fx_find(x_text,')')
 b_test=(merge(1_8,0_8,x_p>4_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,x_q>x_p)/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 343'
+if (.not.b_test) error stop 'assertion at line 373'
 x_name=g_strip(fx_piece(x_text,4_8,x_p))
 b_test=(merge(1_8,0_8,g_valid(x_name)==1_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 345'
+if (.not.b_test) error stop 'assertion at line 375'
 x_mark=g_strip(fx_piece(x_text,fx_math(1,x_q,1_8),fx_math(2,fx_len(x_text),1_8)))
 b_test=(merge(1_8,0_8,g_prefix(x_mark,'->')==1_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 347'
+if (.not.b_test) error stop 'assertion at line 377'
 x_kind=g_value_type(g_strip(fx_piece(x_mark,2_8,fx_len(x_mark))))
 x_signature=x_kind
 x_params=''
@@ -1267,17 +1356,17 @@ end if
 x_item=g_strip(fx_piece(x_tail,0_8,x_comma))
 x_pos=g_top(x_item,':')
 b_test=(merge(1_8,0_8,x_pos>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 361'
+if (.not.b_test) error stop 'assertion at line 391'
 x_label=g_strip(fx_piece(x_item,0_8,x_pos))
 x_tag=g_value_type(g_strip(fx_piece(x_item,fx_math(1,x_pos,1_8),fx_len(x_item))))
 x_env=g_register(x_env,x_label,x_tag)
-x_signature=(x_signature//x_tag)
+x_signature=fx_join(x_signature,x_tag)
 b_test=(merge(1_8,0_8,fx_len(x_params)>0_8)/=0_8)
 if (b_test) then
-x_params=(x_params//',')
+x_params=fx_join(x_params,',')
 end if
-x_params=((x_params//'x_')//x_label)
-x_decls=((((x_decls//g_type_name(x_tag,1_8))//',intent(in) :: x_')//x_label)//x_nl)
+x_params=fx_join(fx_join(x_params,'x_'),x_label)
+x_decls=fx_join(fx_join(fx_join(fx_join(x_decls,g_type_name(x_tag,1_8)),',intent(in) :: x_'),x_label),x_nl)
 x_tail=g_strip(fx_piece(x_tail,fx_math(1,x_comma,1_8),fx_len(x_tail)))
 end do
 b_test=(merge(1_8,0_8,x_part==1_8)/=0_8)
@@ -1292,12 +1381,12 @@ return
 end if
 b_test=(merge(1_8,0_8,x_part==3_8)/=0_8)
 if (b_test) then
-x_begin=((((('recursive function g_'//x_name)//'(')//x_params)//') result(r_out)')//x_nl)
-r_out=((((((x_begin//'implicit none')//x_nl)//x_decls)//g_type_name(x_kind,0_8))//' :: r_out')//x_nl)
+x_begin=fx_join(fx_join(fx_join(fx_join(fx_join('recursive function g_',x_name),'('),x_params),') result(r_out)'),x_nl)
+r_out=fx_join(fx_join(fx_join(fx_join(fx_join(fx_join(x_begin,'implicit none'),x_nl),x_decls),g_type_name(x_kind,0_8)),' :: r_out'),x_nl)
 return
 end if
 b_test=(merge(1_8,0_8,x_part==4_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 378'
+if (.not.b_test) error stop 'assertion at line 408'
 r_out=x_env
 return
 error stop 'function ended without return'
@@ -1321,7 +1410,7 @@ end do
 b_test=(merge(1_8,0_8,x_i<fx_len(x_s))/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_ord(fx_at(x_s,x_i))>32_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 388'
+if (.not.b_test) error stop 'assertion at line 418'
 end if
 r_out=x_i
 return
@@ -1334,22 +1423,29 @@ character(:),allocatable :: r_out
 logical :: b_test
 character(:),allocatable :: x_page
 character(:),allocatable :: x_env
+integer(8) :: x_begin
 integer(8) :: x_end
+type(fx_iterator) :: iter_427
 character(:),allocatable :: x_raw
 character(:),allocatable :: x_line
-x_page=(x_source//fx_chr(10_8))
+x_page=fx_join((x_source),(fx_chr(10_8)))
 x_env='|'
+x_begin=(0_8)
+iter_427=fx_range(0_8,len(x_page,kind=8),1_8)
 do
-b_test=(merge(1_8,0_8,fx_len(x_page)>0_8)/=0_8)
-if (.not.b_test) exit
-x_end=fx_find(x_page,fx_chr(10_8))
-x_raw=g_note(fx_piece(x_page,0_8,x_end))
-x_page=fx_piece(x_page,fx_math(1,x_end,1_8),fx_len(x_page))
+if (.not.fx_active(iter_427)) exit
+x_end=fx_take(iter_427)
+b_test=(merge(1_8,0_8,fx_byte_at(x_page,x_end)/=10_8)/=0_8)
+if (b_test) then
+cycle
+end if
+x_raw=g_note(fx_decode(fx_subbytes(x_page,x_begin,x_end)))
+x_begin=fx_math(1,x_end,1_8)
 x_line=g_strip(x_raw)
 b_test=(merge(1_8,0_8,g_prefix(x_line,'def ')==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,g_margin(x_raw)==0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 400'
+if (.not.b_test) error stop 'assertion at line 434'
 x_env=g_register(x_env,g_parse_header(x_line,1_8),g_parse_header(x_line,2_8))
 end if
 end do
@@ -1375,7 +1471,7 @@ return
 end if
 end do
 b_test=(0_8/=0_8)
-if (.not.b_test) error stop 'assertion at line 411'
+if (.not.b_test) error stop 'assertion at line 445'
 r_out=''
 return
 error stop 'function ended without return'
@@ -1390,15 +1486,15 @@ character(:),allocatable :: x_out
 integer(8) :: x_i
 b_test=(merge(1_8,0_8,fx_equal(x_code,'w'))/=0_8)
 if (b_test) then
-r_out=('end do'//fx_chr(10_8))
+r_out=fx_join('end do',fx_chr(10_8))
 return
 end if
 b_test=(merge(1_8,0_8,fx_equal(x_code,'i'))/=0_8)
 if (.not.b_test) then
 b_test=(merge(1_8,0_8,fx_equal(x_code,'e'))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 417'
-x_out=('end if'//fx_chr(10_8))
+if (.not.b_test) error stop 'assertion at line 451'
+x_out=fx_join('end if',fx_chr(10_8))
 x_i=fx_len(x_levels)
 do
 b_test=(merge(1_8,0_8,x_i>0_8)/=0_8)
@@ -1408,7 +1504,7 @@ b_test=(merge(1_8,0_8,fx_equal(fx_at(x_levels,x_i),'@'))/=0_8)
 if (b_test) then
 exit
 end if
-x_out=((x_out//'end if')//fx_chr(10_8))
+x_out=fx_join(fx_join(x_out,'end if'),fx_chr(10_8))
 end do
 r_out=x_out
 return
@@ -1447,27 +1543,27 @@ b_test=(merge(1_8,0_8,fx_equal(x_op,' or '))/=0_8)
 if (b_test) then
 x_gate='if (.not.b_test) then'
 end if
-r_out=(((((x_left//x_gate)//x_nl)//x_right)//'end if')//x_nl)
+r_out=fx_join(fx_join(fx_join(fx_join(fx_join(x_left,x_gate),x_nl),x_right),'end if'),x_nl)
 return
 end if
 else
 b_test=(merge(1_8,0_8,g_prefix(x_s,'(')==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_s,fx_math(2,0_8,1_8)),')'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 441'
+if (.not.b_test) error stop 'assertion at line 475'
 r_out=g_predicate(fx_piece(x_s,1_8,fx_math(2,fx_len(x_s),1_8)),x_env,x_sigs)
 return
 end if
 end if
 b_test=(merge(1_8,0_8,g_prefix(x_s,'not ')==1_8)/=0_8)
 if (b_test) then
-r_out=((g_predicate(fx_piece(x_s,4_8,fx_len(x_s)),x_env,x_sigs)//'b_test=.not.b_test')//x_nl)
+r_out=fx_join(fx_join(g_predicate(fx_piece(x_s,4_8,fx_len(x_s)),x_env,x_sigs),'b_test=.not.b_test'),x_nl)
 return
 end if
 x_test=g_expression(x_s,x_env,x_sigs)
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_test,0_8),'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 446'
-r_out=((('b_test=('//fx_piece(x_test,1_8,fx_len(x_test)))//'/=0_8)')//x_nl)
+if (.not.b_test) error stop 'assertion at line 480'
+r_out=fx_join(fx_join(fx_join('b_test=(',fx_piece(x_test,1_8,fx_len(x_test))),'/=0_8)'),x_nl)
 return
 error stop 'function ended without return'
 end function
@@ -1481,7 +1577,7 @@ logical :: b_test
 character(:),allocatable :: x_arg
 x_arg=g_expression(g_strip(x_text),x_env,x_sigs)
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_arg,0_8),'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 452'
+if (.not.b_test) error stop 'assertion at line 486'
 r_out=fx_piece(x_arg,1_8,fx_len(x_arg))
 return
 error stop 'function ended without return'
@@ -1504,7 +1600,7 @@ b_test=(merge(1_8,0_8,g_prefix(x_clause,'range(')==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_clause,fx_math(2,0_8,1_8)),')'))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 457'
+if (.not.b_test) error stop 'assertion at line 491'
 x_args=g_strip(fx_piece(x_clause,6_8,fx_math(2,fx_len(x_clause),1_8)))
 x_lo='0_8'
 x_step='1_8'
@@ -1519,11 +1615,11 @@ b_test=(merge(1_8,0_8,x_comma>=0_8)/=0_8)
 if (b_test) then
 x_step=g_range_expr(fx_piece(x_args,fx_math(1,x_comma,1_8),fx_len(x_args)),x_env,x_sigs)
 b_test=(merge(1_8,0_8,.not.fx_equal(x_step,'0_8'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 468'
+if (.not.b_test) error stop 'assertion at line 502'
 x_args=g_strip(fx_piece(x_args,0_8,x_comma))
 end if
 x_hi=g_range_expr(x_args,x_env,x_sigs)
-r_out=(((((('fx_range('//x_lo)//',')//x_hi)//',')//x_step)//')')
+r_out=fx_join(fx_join(fx_join(fx_join(fx_join(fx_join('fx_range(',x_lo),','),x_hi),','),x_step),')')
 return
 error stop 'function ended without return'
 end function
@@ -1552,7 +1648,9 @@ integer(8) :: x_pending
 integer(8) :: x_seen_return
 character(:),allocatable :: x_sig
 character(:),allocatable :: x_declared
+integer(8) :: x_begin
 integer(8) :: x_end
+type(fx_iterator) :: iter_532
 character(:),allocatable :: x_raw
 character(:),allocatable :: x_line
 integer(8) :: x_indent
@@ -1572,12 +1670,12 @@ character(:),allocatable :: x_rhs
 character(:),allocatable :: x_kind
 character(:),allocatable :: x_action
 x_nl=fx_chr(10_8)
-x_page=(x_fragment//x_nl)
+x_page=fx_join((x_fragment),(fx_chr(10_8)))
 x_env='|'
 x_parameters='|'
 x_header=''
 x_expected=''
-x_decls=('logical :: b_test'//x_nl)
+x_decls=fx_join('logical :: b_test',x_nl)
 x_statements=''
 x_levels=''
 x_depth=(0_8)
@@ -1596,13 +1694,18 @@ x_sig=g_parse_header(x_head,2_8)
 x_expected=fx_at(x_sig,0_8)
 end if
 x_declared=x_env
+x_begin=(0_8)
+iter_532=fx_range(0_8,len(x_page,kind=8),1_8)
 do
-b_test=(merge(1_8,0_8,fx_len(x_page)>0_8)/=0_8)
-if (.not.b_test) exit
+if (.not.fx_active(iter_532)) exit
+x_end=fx_take(iter_532)
+b_test=(merge(1_8,0_8,fx_byte_at(x_page,x_end)/=10_8)/=0_8)
+if (b_test) then
+cycle
+end if
 x_row=fx_math(1,x_row,1_8)
-x_end=fx_find(x_page,x_nl)
-x_raw=g_note(fx_piece(x_page,0_8,x_end))
-x_page=fx_piece(x_page,fx_math(1,x_end,1_8),fx_len(x_page))
+x_raw=g_note(fx_decode(fx_subbytes(x_page,x_begin,x_end)))
+x_begin=fx_math(1,x_end,1_8)
 x_line=g_strip(x_raw)
 b_test=(merge(1_8,0_8,fx_len(x_line)==0_8)/=0_8)
 if (b_test) then
@@ -1613,12 +1716,12 @@ b_test=(merge(1_8,0_8,x_indent>=0_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_math(5,x_indent,4_8)==0_8)/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 506'
+if (.not.b_test) error stop 'assertion at line 542'
 x_level=fx_math(4,x_indent,4_8)
 b_test=(merge(1_8,0_8,x_pending==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,x_level==fx_len(x_stack))/=0_8)
-if (.not.b_test) error stop 'assertion at line 509'
+if (.not.b_test) error stop 'assertion at line 545'
 x_pending=(0_8)
 end if
 x_branch=(0_8)
@@ -1630,11 +1733,11 @@ if (b_test) then
 x_branch=(1_8)
 end if
 b_test=(merge(1_8,0_8,fx_math(1,x_level,x_branch)<=fx_len(x_stack))/=0_8)
-if (.not.b_test) error stop 'assertion at line 514'
+if (.not.b_test) error stop 'assertion at line 550'
 do
 b_test=(merge(1_8,0_8,fx_len(x_stack)>fx_math(1,x_level,x_branch))/=0_8)
 if (.not.b_test) exit
-x_statements=(x_statements//g_close_stack(fx_at(x_stack,fx_math(2,0_8,1_8)),x_levels))
+x_statements=fx_join(x_statements,g_close_stack(fx_at(x_stack,fx_math(2,0_8,1_8)),x_levels))
 x_levels=g_pop_frame(x_levels)
 x_env=g_pop_frame(x_env)
 x_stack=fx_piece(x_stack,0_8,fx_math(2,fx_len(x_stack),1_8))
@@ -1645,73 +1748,73 @@ b_test=(merge(1_8,0_8,x_branch==1_8)/=0_8)
 if (b_test) then
 x_env=g_pop_frame(x_env)
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_stack,fx_math(2,0_8,1_8)),'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 524'
+if (.not.b_test) error stop 'assertion at line 560'
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_line,fx_math(2,0_8,1_8)),':'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 525'
+if (.not.b_test) error stop 'assertion at line 561'
 b_test=(merge(1_8,0_8,fx_equal(x_line,'else:'))/=0_8)
 if (b_test) then
 x_body='else'
-x_stack=(fx_piece(x_stack,0_8,fx_math(2,fx_len(x_stack),1_8))//'e')
+x_stack=fx_join(fx_piece(x_stack,0_8,fx_math(2,fx_len(x_stack),1_8)),'e')
 else
-x_body=((('else'//x_nl)//g_predicate(fx_piece(x_line,5_8,fx_math(2,fx_len(x_line),1_8)),x_env,x_sigs))//'if (b_test) then')
-x_levels=(x_levels//'+')
+x_body=fx_join(fx_join(fx_join('else',x_nl),g_predicate(fx_piece(x_line,5_8,fx_math(2,fx_len(x_line),1_8)),x_env,x_sigs)),'if (b_test) then')
+x_levels=fx_join(x_levels,'+')
 end if
 x_pending=(1_8)
 else
 b_test=(merge(1_8,0_8,g_prefix(x_line,'if ')==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_line,fx_math(2,0_8,1_8)),':'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 534'
-x_body=(g_predicate(fx_piece(x_line,3_8,fx_math(2,fx_len(x_line),1_8)),x_env,x_sigs)//'if (b_test) then')
-x_levels=(x_levels//'@')
-x_stack=(x_stack//'i')
+if (.not.b_test) error stop 'assertion at line 570'
+x_body=fx_join(g_predicate(fx_piece(x_line,3_8,fx_math(2,fx_len(x_line),1_8)),x_env,x_sigs),'if (b_test) then')
+x_levels=fx_join(x_levels,'@')
+x_stack=fx_join(x_stack,'i')
 x_pending=(1_8)
 else
 b_test=(merge(1_8,0_8,g_prefix(x_line,'for ')==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_line,fx_math(2,0_8,1_8)),':'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 540'
+if (.not.b_test) error stop 'assertion at line 576'
 x_cut=fx_find(x_line,' in ')
 b_test=(merge(1_8,0_8,x_cut>=5_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 542'
+if (.not.b_test) error stop 'assertion at line 578'
 x_target=g_strip(fx_piece(x_line,4_8,x_cut))
 x_tag=g_top(x_target,':')
 b_test=(merge(1_8,0_8,x_tag>=0_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(g_strip(fx_piece(x_target,fx_math(1,x_tag,1_8),fx_len(x_target))),'i64'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 546'
+if (.not.b_test) error stop 'assertion at line 582'
 x_target=g_strip(fx_piece(x_target,0_8,x_tag))
 end if
 b_test=(merge(1_8,0_8,g_valid(x_target)==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(g_lookup(x_parameters,x_target),''))/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 548'
+if (.not.b_test) error stop 'assertion at line 584'
 x_old=g_lookup(x_declared,x_target)
 b_test=(merge(1_8,0_8,fx_len(x_old)==0_8)/=0_8)
 if (b_test) then
 x_declared=g_register(x_declared,x_target,'i')
-x_decls=(((x_decls//'integer(8) :: x_')//x_target)//x_nl)
+x_decls=fx_join(fx_join(fx_join(x_decls,'integer(8) :: x_'),x_target),x_nl)
 else
 b_test=(merge(1_8,0_8,fx_equal(x_old,'i'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 554'
+if (.not.b_test) error stop 'assertion at line 590'
 end if
-x_cursor=('iter_'//fx_integer(x_row))
-x_decls=(((x_decls//'type(fx_iterator) :: ')//x_cursor)//x_nl)
+x_cursor=fx_join('iter_',fx_integer(x_row))
+x_decls=fx_join(fx_join(fx_join(x_decls,'type(fx_iterator) :: '),x_cursor),x_nl)
 x_call=g_range_call(fx_piece(x_line,fx_math(1,x_cut,4_8),fx_math(2,fx_len(x_line),1_8)),x_env,x_sigs)
-x_body=(((((((((x_cursor//'=')//x_call)//x_nl)//'do')//x_nl)//'if (.not.fx_active(')//x_cursor)//')) exit')//x_nl)
-x_body=(((((x_body//'x_')//x_target)//'=fx_take(')//x_cursor)//')')
-x_levels=(x_levels//'@')
-x_stack=(x_stack//'w')
+x_body=fx_join(fx_join(fx_join(fx_join(fx_join(fx_join(fx_join(fx_join(fx_join(x_cursor,'='),x_call),x_nl),'do'),x_nl),'if (.not.fx_active('),x_cursor),')) exit'),x_nl)
+x_body=fx_join(fx_join(fx_join(fx_join(fx_join(x_body,'x_'),x_target),'=fx_take('),x_cursor),')')
+x_levels=fx_join(x_levels,'@')
+x_stack=fx_join(x_stack,'w')
 x_pending=(1_8)
 else
 b_test=(merge(1_8,0_8,g_prefix(x_line,'while ')==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_line,fx_math(2,0_8,1_8)),':'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 564'
-x_body=((('do'//x_nl)//g_predicate(fx_piece(x_line,6_8,fx_math(2,fx_len(x_line),1_8)),x_env,x_sigs))//'if (.not.b_test) exit')
-x_levels=(x_levels//'@')
-x_stack=(x_stack//'w')
+if (.not.b_test) error stop 'assertion at line 600'
+x_body=fx_join(fx_join(fx_join('do',x_nl),g_predicate(fx_piece(x_line,6_8,fx_math(2,fx_len(x_line),1_8)),x_env,x_sigs)),'if (.not.b_test) exit')
+x_levels=fx_join(x_levels,'@')
+x_stack=fx_join(x_stack,'w')
 x_pending=(1_8)
 else
 b_test=(merge(1_8,0_8,fx_equal(x_line,'break'))/=0_8)
@@ -1720,7 +1823,7 @@ b_test=(merge(1_8,0_8,fx_equal(x_line,'continue'))/=0_8)
 end if
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_find(x_stack,'w')>=0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 570'
+if (.not.b_test) error stop 'assertion at line 606'
 x_body='exit'
 b_test=(merge(1_8,0_8,fx_equal(x_line,'continue'))/=0_8)
 if (b_test) then
@@ -1729,16 +1832,16 @@ end if
 else
 b_test=(merge(1_8,0_8,g_prefix(x_line,'assert ')==1_8)/=0_8)
 if (b_test) then
-x_body=(((g_predicate(fx_piece(x_line,7_8,fx_len(x_line)),x_env,x_sigs)//'if (.not.b_test) error stop ''assertion at line ')//fx_integer(x_row))//'''')
+x_body=fx_join(fx_join(fx_join(g_predicate(fx_piece(x_line,7_8,fx_len(x_line)),x_env,x_sigs),'if (.not.b_test) error stop ''assertion at line '),fx_integer(x_row)),'''')
 else
 b_test=(merge(1_8,0_8,g_prefix(x_line,'return ')==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_len(x_head)>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 577'
+if (.not.b_test) error stop 'assertion at line 613'
 x_val=g_expression(fx_piece(x_line,7_8,fx_len(x_line)),x_env,x_sigs)
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_val,0_8),x_expected))/=0_8)
-if (.not.b_test) error stop 'assertion at line 579'
-x_body=((('r_out='//fx_piece(x_val,1_8,fx_len(x_val)))//x_nl)//'return')
+if (.not.b_test) error stop 'assertion at line 615'
+x_body=fx_join(fx_join(fx_join('r_out=',fx_piece(x_val,1_8,fx_len(x_val))),x_nl),'return')
 b_test=(merge(1_8,0_8,x_level==0_8)/=0_8)
 if (b_test) then
 x_seen_return=(1_8)
@@ -1747,14 +1850,17 @@ else
 b_test=(merge(1_8,0_8,g_prefix(x_line,'print(')==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_line,fx_math(2,0_8,1_8)),')'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 584'
+if (.not.b_test) error stop 'assertion at line 620'
 x_item=g_expression(fx_piece(x_line,6_8,fx_math(2,fx_len(x_line),1_8)),x_env,x_sigs)
 b_test=(merge(1_8,0_8,.not.fx_equal(fx_at(x_item,0_8),'v'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 586'
-x_body=('print *, '//fx_piece(x_item,1_8,fx_len(x_item)))
+if (b_test) then
+b_test=(merge(1_8,0_8,.not.fx_equal(fx_at(x_item,0_8),'b'))/=0_8)
+end if
+if (.not.b_test) error stop 'assertion at line 622'
+x_body=fx_join('print *, ',fx_piece(x_item,1_8,fx_len(x_item)))
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_item,0_8),'s'))/=0_8)
 if (b_test) then
-x_body=('write(*,''(a)'') '//fx_piece(x_item,1_8,fx_len(x_item)))
+x_body=fx_join('write(*,''(a)'') ',fx_piece(x_item,1_8,fx_len(x_item)))
 end if
 else
 x_eq=g_top(x_line,'=')
@@ -1762,13 +1868,13 @@ b_test=(merge(1_8,0_8,x_eq>0_8)/=0_8)
 if (b_test) then
 x_label=g_strip(fx_piece(x_line,0_8,x_eq))
 b_test=(merge(1_8,0_8,g_valid(x_label)==1_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 594'
+if (.not.b_test) error stop 'assertion at line 630'
 b_test=(merge(1_8,0_8,fx_equal(g_lookup(x_parameters,x_label),''))/=0_8)
-if (.not.b_test) error stop 'assertion at line 595'
+if (.not.b_test) error stop 'assertion at line 631'
 x_rhs=g_expression(fx_piece(x_line,fx_math(1,x_eq,1_8),fx_len(x_line)),x_env,x_sigs)
 x_kind=fx_at(x_rhs,0_8)
 b_test=(merge(1_8,0_8,.not.fx_equal(x_kind,'v'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 598'
+if (.not.b_test) error stop 'assertion at line 634'
 x_old=g_lookup(x_declared,x_label)
 b_test=(merge(1_8,0_8,fx_equal(g_lookup(x_env,x_label),''))/=0_8)
 if (b_test) then
@@ -1777,16 +1883,16 @@ end if
 b_test=(merge(1_8,0_8,fx_len(x_old)==0_8)/=0_8)
 if (b_test) then
 x_declared=g_register(x_declared,x_label,x_kind)
-x_decls=((((x_decls//g_type_name(x_kind,0_8))//' :: x_')//x_label)//x_nl)
+x_decls=fx_join(fx_join(fx_join(fx_join(x_decls,g_type_name(x_kind,0_8)),' :: x_'),x_label),x_nl)
 else
 b_test=(merge(1_8,0_8,fx_equal(x_old,x_kind))/=0_8)
-if (.not.b_test) error stop 'assertion at line 606'
+if (.not.b_test) error stop 'assertion at line 642'
 end if
-x_body=((('x_'//x_label)//'=')//fx_piece(x_rhs,1_8,fx_len(x_rhs)))
+x_body=fx_join(fx_join(fx_join('x_',x_label),'='),fx_piece(x_rhs,1_8,fx_len(x_rhs)))
 else
 x_action=g_expression(x_line,x_env,x_sigs)
 b_test=(merge(1_8,0_8,fx_equal(fx_at(x_action,0_8),'v'))/=0_8)
-if (.not.b_test) error stop 'assertion at line 610'
+if (.not.b_test) error stop 'assertion at line 646'
 x_body=fx_piece(x_action,1_8,fx_len(x_action))
 end if
 end if
@@ -1799,7 +1905,7 @@ end if
 end if
 b_test=(merge(1_8,0_8,x_pending==1_8)/=0_8)
 if (b_test) then
-x_env=(x_env//'@|')
+x_env=fx_join(x_env,'@|')
 b_test=(merge(1_8,0_8,fx_len(x_target)>0_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_equal(g_lookup(x_env,x_target),''))/=0_8)
@@ -1808,14 +1914,14 @@ if (b_test) then
 x_env=g_register(x_env,x_target,'i')
 end if
 end if
-x_statements=((x_statements//x_body)//x_nl)
+x_statements=fx_join(fx_join(x_statements,x_body),x_nl)
 end do
 b_test=(merge(1_8,0_8,x_pending==0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 617'
+if (.not.b_test) error stop 'assertion at line 653'
 do
 b_test=(merge(1_8,0_8,fx_len(x_stack)>0_8)/=0_8)
 if (.not.b_test) exit
-x_statements=(x_statements//g_close_stack(fx_at(x_stack,fx_math(2,0_8,1_8)),x_levels))
+x_statements=fx_join(x_statements,g_close_stack(fx_at(x_stack,fx_math(2,0_8,1_8)),x_levels))
 x_levels=g_pop_frame(x_levels)
 x_env=g_pop_frame(x_env)
 x_stack=fx_piece(x_stack,0_8,fx_math(2,fx_len(x_stack),1_8))
@@ -1823,10 +1929,10 @@ end do
 b_test=(merge(1_8,0_8,fx_len(x_head)>0_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,x_seen_return==1_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 624'
-x_statements=((((x_statements//'error stop ''function ended without return''')//x_nl)//'end function')//x_nl)
+if (.not.b_test) error stop 'assertion at line 660'
+x_statements=fx_join(fx_join(fx_join(fx_join(x_statements,'error stop ''function ended without return'''),x_nl),'end function'),x_nl)
 end if
-r_out=((x_header//x_decls)//x_statements)
+r_out=fx_join(fx_join(x_header,x_decls),x_statements)
 return
 error stop 'function ended without return'
 end function
@@ -1846,25 +1952,32 @@ character(:),allocatable :: x_functions
 integer(8) :: x_started
 integer(8) :: x_offset
 integer(8) :: x_row
+integer(8) :: x_begin
 integer(8) :: x_end
+type(fx_iterator) :: iter_675
 character(:),allocatable :: x_raw
 character(:),allocatable :: x_line
 character(:),allocatable :: x_program
 x_nl=fx_chr(10_8)
-x_page=(x_source//x_nl)
+x_page=fx_join((x_source),(fx_chr(10_8)))
 x_head=''
 x_fragment=''
 x_functions=x_linked
 x_started=(0_8)
 x_offset=(0_8)
 x_row=(0_8)
+x_begin=(0_8)
+iter_675=fx_range(0_8,len(x_page,kind=8),1_8)
 do
-b_test=(merge(1_8,0_8,fx_len(x_page)>0_8)/=0_8)
-if (.not.b_test) exit
+if (.not.fx_active(iter_675)) exit
+x_end=fx_take(iter_675)
+b_test=(merge(1_8,0_8,fx_byte_at(x_page,x_end)/=10_8)/=0_8)
+if (b_test) then
+cycle
+end if
 x_row=fx_math(1,x_row,1_8)
-x_end=fx_find(x_page,x_nl)
-x_raw=fx_piece(x_page,0_8,x_end)
-x_page=fx_piece(x_page,fx_math(1,x_end,1_8),fx_len(x_page))
+x_raw=fx_decode(fx_subbytes(x_page,x_begin,x_end))
+x_begin=fx_math(1,x_end,1_8)
 x_line=g_strip(g_note(x_raw))
 b_test=(merge(1_8,0_8,fx_len(x_line)>0_8)/=0_8)
 if (b_test) then
@@ -1880,13 +1993,13 @@ end if
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_len(x_head)==0_8)/=0_8)
 end if
-if (.not.b_test) error stop 'assertion at line 646'
-x_fragment=(x_fragment//x_nl)
+if (.not.b_test) error stop 'assertion at line 684'
+x_fragment=fx_join(x_fragment,x_nl)
 cycle
 end if
 b_test=(merge(1_8,0_8,fx_len(x_head)>0_8)/=0_8)
 if (b_test) then
-x_functions=(x_functions//g_compile_block(x_fragment,x_sigs,x_head,x_offset))
+x_functions=fx_join(x_functions,g_compile_block(x_fragment,x_sigs,x_head,x_offset))
 x_fragment=''
 x_head=''
 x_offset=fx_math(2,x_row,1_8)
@@ -1894,14 +2007,14 @@ end if
 b_test=(merge(1_8,0_8,g_prefix(x_line,'def ')==1_8)/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,x_started==0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 655'
+if (.not.b_test) error stop 'assertion at line 693'
 x_head=x_line
 x_fragment=''
 x_offset=x_row
 cycle
 end if
 b_test=(merge(1_8,0_8,x_module_only==0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 660'
+if (.not.b_test) error stop 'assertion at line 698'
 x_started=(1_8)
 end if
 b_test=(merge(1_8,0_8,fx_len(x_head)==0_8)/=0_8)
@@ -1910,29 +2023,29 @@ b_test=(merge(1_8,0_8,x_started==0_8)/=0_8)
 end if
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_len(x_line)==0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 663'
+if (.not.b_test) error stop 'assertion at line 701'
 end if
-x_fragment=((x_fragment//x_raw)//x_nl)
+x_fragment=fx_join(fx_join(x_fragment,x_raw),x_nl)
 end do
 b_test=(merge(1_8,0_8,fx_len(x_head)>0_8)/=0_8)
 if (b_test) then
-x_functions=(x_functions//g_compile_block(x_fragment,x_sigs,x_head,x_offset))
+x_functions=fx_join(x_functions,g_compile_block(x_fragment,x_sigs,x_head,x_offset))
 x_fragment=''
 end if
 b_test=(x_module_only/=0_8)
 if (b_test) then
 b_test=(merge(1_8,0_8,fx_len(x_functions)>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 669'
+if (.not.b_test) error stop 'assertion at line 707'
 r_out=x_functions
 return
 end if
-x_program=((((('program stage'//x_nl)//'use seed_runtime')//x_nl)//'implicit none')//x_nl)
-x_program=(x_program//g_compile_block(x_fragment,x_sigs,'',x_offset))
+x_program=fx_join(fx_join(fx_join(fx_join(fx_join('program stage',x_nl),'use seed_runtime'),x_nl),'implicit none'),x_nl)
+x_program=fx_join(x_program,g_compile_block(x_fragment,x_sigs,'',x_offset))
 b_test=(merge(1_8,0_8,fx_len(x_functions)>0_8)/=0_8)
 if (b_test) then
-x_program=(((x_program//'contains')//x_nl)//x_functions)
+x_program=fx_join(fx_join(fx_join(x_program,'contains'),x_nl),x_functions)
 end if
-r_out=((x_program//'end program')//x_nl)
+r_out=fx_join(fx_join(x_program,'end program'),x_nl)
 return
 error stop 'function ended without return'
 end function
@@ -1977,11 +2090,11 @@ b_test=(merge(1_8,0_8,fx_len(x_remaining)>0_8)/=0_8)
 if (.not.b_test) exit
 x_stop=fx_find(x_remaining,'|')
 b_test=(merge(1_8,0_8,x_stop>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 692'
+if (.not.b_test) error stop 'assertion at line 730'
 x_item=fx_piece(x_remaining,0_8,x_stop)
 x_split=fx_find(x_item,'=')
 b_test=(merge(1_8,0_8,x_split>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 695'
+if (.not.b_test) error stop 'assertion at line 733'
 x_seen=g_register(x_seen,fx_piece(x_item,0_8,x_split),fx_piece(x_item,fx_math(1,x_split,1_8),fx_len(x_item)))
 x_remaining=fx_piece(x_remaining,fx_math(1,x_stop,1_8),fx_len(x_remaining))
 end do
@@ -2003,7 +2116,7 @@ character(:),allocatable :: x_id
 character(:),allocatable :: x_signature
 x_remaining=g_strip(x_fields)
 b_test=(merge(1_8,0_8,fx_len(x_remaining)>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 702'
+if (.not.b_test) error stop 'assertion at line 740'
 x_visible=x_current
 do
 b_test=(merge(1_8,0_8,fx_len(x_remaining)>0_8)/=0_8)
@@ -2015,10 +2128,10 @@ x_comma=fx_len(x_remaining)
 end if
 x_id=g_strip(fx_piece(x_remaining,0_8,x_comma))
 b_test=(g_valid(x_id)/=0_8)
-if (.not.b_test) error stop 'assertion at line 709'
+if (.not.b_test) error stop 'assertion at line 747'
 x_signature=g_lookup(x_entries,x_id)
 b_test=(merge(1_8,0_8,fx_len(x_signature)>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 711'
+if (.not.b_test) error stop 'assertion at line 749'
 x_visible=g_register(x_visible,x_id,x_signature)
 b_test=(merge(1_8,0_8,x_comma==fx_len(x_remaining))/=0_8)
 if (b_test) then
@@ -2026,7 +2139,7 @@ exit
 end if
 x_remaining=g_strip(fx_piece(x_remaining,fx_math(1,x_comma,1_8),fx_len(x_remaining)))
 b_test=(merge(1_8,0_8,fx_len(x_remaining)>0_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 716'
+if (.not.b_test) error stop 'assertion at line 754'
 end do
 r_out=x_visible
 return
@@ -2043,7 +2156,9 @@ character(:),allocatable :: x_sigs
 character(:),allocatable :: x_seen
 character(:),allocatable :: x_functions
 character(:),allocatable :: x_page
+integer(8) :: x_begin
 integer(8) :: x_end
+type(fx_iterator) :: iter_764
 character(:),allocatable :: x_line
 integer(8) :: x_at
 character(:),allocatable :: x_module_name
@@ -2053,13 +2168,18 @@ x_directory=g_file_root(x_path)
 x_sigs=g_signatures(x_source)
 x_seen=x_sigs
 x_functions=''
-x_page=(x_source//fx_chr(10_8))
+x_page=fx_join((x_source),(fx_chr(10_8)))
+x_begin=(0_8)
+iter_764=fx_range(0_8,len(x_page,kind=8),1_8)
 do
-b_test=(merge(1_8,0_8,fx_len(x_page)>0_8)/=0_8)
-if (.not.b_test) exit
-x_end=fx_find(x_page,fx_chr(10_8))
-x_line=g_strip(g_note(fx_piece(x_page,0_8,x_end)))
-x_page=fx_piece(x_page,fx_math(1,x_end,1_8),fx_len(x_page))
+if (.not.fx_active(iter_764)) exit
+x_end=fx_take(iter_764)
+b_test=(merge(1_8,0_8,fx_byte_at(x_page,x_end)/=10_8)/=0_8)
+if (b_test) then
+cycle
+end if
+x_line=g_strip(g_note(fx_decode(fx_subbytes(x_page,x_begin,x_end))))
+x_begin=fx_math(1,x_end,1_8)
 b_test=(merge(1_8,0_8,fx_len(x_line)==0_8)/=0_8)
 if (b_test) then
 cycle
@@ -2070,15 +2190,15 @@ exit
 end if
 x_at=fx_find(x_line,' import ')
 b_test=(merge(1_8,0_8,x_at>5_8)/=0_8)
-if (.not.b_test) error stop 'assertion at line 734'
+if (.not.b_test) error stop 'assertion at line 774'
 x_module_name=g_strip(fx_piece(x_line,5_8,x_at))
 b_test=(g_valid(x_module_name)/=0_8)
-if (.not.b_test) error stop 'assertion at line 736'
-x_contents=fx_read(((x_directory//x_module_name)//'.fplus'))
+if (.not.b_test) error stop 'assertion at line 776'
+x_contents=fx_read(fx_join(fx_join(x_directory,x_module_name),'.fplus'))
 x_entries=g_signatures(x_contents)
 x_seen=g_reserve_names(x_seen,x_entries)
 x_sigs=g_import_names(x_sigs,x_entries,fx_piece(x_line,fx_math(1,x_at,8_8),fx_len(x_line)))
-x_functions=(x_functions//g_compile_unit(x_contents,x_entries,'',1_8))
+x_functions=fx_join(x_functions,g_compile_unit(x_contents,x_entries,'',1_8))
 end do
 r_out=g_compile_unit(x_source,x_sigs,x_functions,0_8)
 return

@@ -1,0 +1,37 @@
+# Little-endian records and the nonnegative subset of Protocol Buffers.
+# The signed i64 range suffices for file offsets, dimensions and field sizes.
+def little(value: i64, count: i64) -> bytes:
+    assert value>=0 and count>=1 and count<=8
+    out=bytes("")
+    n=value
+    for i: i64 in range(count):
+        out=out+byte_chr(n%256)
+        n=n//256
+    assert n==0
+    return out
+
+def varint(value: i64) -> bytes:
+    assert value>=0
+    out=bytes("")
+    n=value
+    while n>=128:
+        out=out+byte_chr(128+n%128)
+        n=n//128
+    return out+byte_chr(n)
+
+def tag(field: i64, wire_type: i64) -> bytes:
+    assert field>0 and field<536870912
+    assert field<19000 or field>19999
+    return varint(field*8+wire_type)
+
+def number(field: i64, value: i64) -> bytes:
+    return tag(field,0)+varint(value)
+
+def message(field: i64, body: bytes) -> bytes:
+    return tag(field,2)+varint(len(body))+body
+
+def string_field(field: i64, value: str) -> bytes:
+    return message(field,bytes(value))
+
+def entry(field: i64, key: str, body: bytes) -> bytes:
+    return message(field,string_field(1,key)+message(2,body))

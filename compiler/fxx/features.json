@@ -71,6 +71,20 @@
       "real tensors and slices, no general fancy indexing"
     ],
     [
+      "binary_tools",
+      "experimental",
+      "m1",
+      "native CPU",
+      "byte_chr, base64_encode and finite format_fixed with 0 to 18 decimal places"
+    ],
+    [
+      "seed_bytes",
+      "experimental",
+      "m1",
+      "self-hosted scalar compiler",
+      "byte I/O, checked byte indexing, slices, Base64 and UTF-8 conversion"
+    ],
+    [
       "stable_print",
       "experimental",
       "m1",

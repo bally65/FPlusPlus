@@ -1,0 +1,1178 @@
+[
+  {
+    "trial": 0,
+    "profile": "clean-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 12323.783416,
+      "run_verify_ms": 1100.078792,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 13101.096584,
+      "run_verify_ms": 1176.769459,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 1,
+    "profile": "clean-adaptive",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 8769.98225,
+      "run_verify_ms": 1059.341792,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "old": {
+      "build_ms": 10456.0985,
+      "run_verify_ms": 1056.782708,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 2,
+    "profile": "clean-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 13650.932667,
+      "run_verify_ms": 1208.961417,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 12097.087375,
+      "run_verify_ms": 1190.900083,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 3,
+    "profile": "clean-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 11135.440584,
+      "run_verify_ms": 862.382542,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 7815.504459,
+      "run_verify_ms": 966.08775,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 4,
+    "profile": "clean-adaptive",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 7898.597709,
+      "run_verify_ms": 875.310917,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "old": {
+      "build_ms": 8320.895833,
+      "run_verify_ms": 892.453959,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 5,
+    "profile": "clean-adaptive",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 7560.262459,
+      "run_verify_ms": 992.358833,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "old": {
+      "build_ms": 7668.865875,
+      "run_verify_ms": 859.941125,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 6,
+    "profile": "shared-adaptive",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 7069.956666,
+      "run_verify_ms": 787.060417,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "old": {
+      "build_ms": 6850.525083,
+      "run_verify_ms": 834.193334,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 6,
+    "profile": "shared-hybrid",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 2356.02725,
+      "run_verify_ms": 364.724917,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "old": {
+      "build_ms": 1618.663417,
+      "run_verify_ms": 948.088125,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 7,
+    "profile": "shared-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 2143.309417,
+      "run_verify_ms": 817.072209,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 1767.918625,
+      "run_verify_ms": 811.542875,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 7,
+    "profile": "shared-hybrid",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1172.325917,
+      "run_verify_ms": 164.109625,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "old": {
+      "build_ms": 1718.814459,
+      "run_verify_ms": 180.165625,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 8,
+    "profile": "shared-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 2355.422708,
+      "run_verify_ms": 733.355958,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 1563.056375,
+      "run_verify_ms": 715.427625,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 8,
+    "profile": "shared-hybrid",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1014.609209,
+      "run_verify_ms": 189.295625,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "old": {
+      "build_ms": 1553.895292,
+      "run_verify_ms": 153.810958,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 9,
+    "profile": "shared-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 2116.2085,
+      "run_verify_ms": 862.110459,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 1585.042667,
+      "run_verify_ms": 692.930625,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 9,
+    "profile": "shared-hybrid",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1018.085583,
+      "run_verify_ms": 152.996,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "old": {
+      "build_ms": 1575.023833,
+      "run_verify_ms": 170.338041,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 10,
+    "profile": "shared-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 2086.392334,
+      "run_verify_ms": 735.841666,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 1552.630083,
+      "run_verify_ms": 721.729208,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 10,
+    "profile": "shared-hybrid",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1009.88125,
+      "run_verify_ms": 187.08275,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "old": {
+      "build_ms": 1497.013334,
+      "run_verify_ms": 173.992375,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 11,
+    "profile": "shared-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 2118.140375,
+      "run_verify_ms": 735.321875,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 1566.87225,
+      "run_verify_ms": 694.156916,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 11,
+    "profile": "shared-hybrid",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 1476.429708,
+      "run_verify_ms": 167.157334,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "new": {
+      "build_ms": 1007.571291,
+      "run_verify_ms": 148.485167,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 12,
+    "profile": "shared-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 2070.293125,
+      "run_verify_ms": 746.010041,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 1550.003625,
+      "run_verify_ms": 734.247791,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 12,
+    "profile": "shared-hybrid",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1034.003291,
+      "run_verify_ms": 152.519,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "old": {
+      "build_ms": 1480.359583,
+      "run_verify_ms": 173.145333,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 13,
+    "profile": "shared-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 2034.778334,
+      "run_verify_ms": 723.053959,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 1603.8255,
+      "run_verify_ms": 757.650958,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 13,
+    "profile": "shared-hybrid",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 1546.513833,
+      "run_verify_ms": 145.843667,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "new": {
+      "build_ms": 1001.632541,
+      "run_verify_ms": 161.967708,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 14,
+    "profile": "shared-adaptive",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 1987.892542,
+      "run_verify_ms": 723.008333,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "new": {
+      "build_ms": 1637.15625,
+      "run_verify_ms": 745.344917,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 14,
+    "profile": "shared-hybrid",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 1461.855916,
+      "run_verify_ms": 168.891708,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "new": {
+      "build_ms": 1026.801125,
+      "run_verify_ms": 152.509,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 15,
+    "profile": "shared-adaptive",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1549.25775,
+      "run_verify_ms": 739.673666,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "old": {
+      "build_ms": 2046.534417,
+      "run_verify_ms": 761.662,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 15,
+    "profile": "shared-hybrid",
+    "order": [
+      "old",
+      "new"
+    ],
+    "old": {
+      "build_ms": 1526.1175,
+      "run_verify_ms": 167.728125,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "new": {
+      "build_ms": 1128.136291,
+      "run_verify_ms": 155.85,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 16,
+    "profile": "shared-adaptive",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1624.281417,
+      "run_verify_ms": 789.341125,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "old": {
+      "build_ms": 2044.126958,
+      "run_verify_ms": 845.949375,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 16,
+    "profile": "shared-hybrid",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1099.833583,
+      "run_verify_ms": 139.522917,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "old": {
+      "build_ms": 1515.934416,
+      "run_verify_ms": 147.150875,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  },
+  {
+    "trial": 17,
+    "profile": "shared-adaptive",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1629.128125,
+      "run_verify_ms": 763.96675,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    },
+    "old": {
+      "build_ms": 2282.544916,
+      "run_verify_ms": 859.018834,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1,
+      "preferred": "1"
+    }
+  },
+  {
+    "trial": 17,
+    "profile": "shared-hybrid",
+    "order": [
+      "new",
+      "old"
+    ],
+    "new": {
+      "build_ms": 1118.03875,
+      "run_verify_ms": 184.320292,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    },
+    "old": {
+      "build_ms": 1585.023084,
+      "run_verify_ms": 145.827209,
+      "words": 1048576,
+      "sha256": "ad0293d10676cbfe2e3754c23066156c74932d38d773f6f3bd134e2c13a8035a",
+      "weight_sha256": "9c1f8b6f4a5798ba042ee901b49eb9d74875f860158786cf45b26bf673e67c94",
+      "plan": [
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.conv preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.transpose preferred: MLNeuralEngineComputeDevice",
+        "operation: ios18.cast preferred: MLNeuralEngineComputeDevice"
+      ],
+      "frontends": 1
+    }
+  }
+]

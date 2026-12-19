@@ -186,7 +186,7 @@ contains
     call fx_valid(text,0)
   end function
 
-  function fx_read(path)result(text)
+  function fx_load(path)result(text)
     character(*),intent(in)::path
     character(:),allocatable::text
     integer u
@@ -198,7 +198,79 @@ contains
     allocate(character(bytes)::text)
     if(bytes/=0)read(u)text
     close(u)
+  end function
+
+  function fx_read(path)result(text)
+    character(*),intent(in)::path
+    character(:),allocatable::text
+    text=fx_load(path)
     call fx_valid(text,0)
+  end function
+
+  function fx_decode(raw)result(text)
+    character(*),intent(in)::raw
+    character(:),allocatable::text
+    call fx_valid(raw,0)
+    text=raw
+  end function
+
+  function fx_join(a,b)result(out)
+    character(*),intent(in)::a,b
+    character(:),allocatable::out
+    if(len(a,kind=8)+len(b,kind=8)>67108864)error stop "text byte limit"
+    out=a//b
+  end function
+
+  function fx_byte(n)result(raw)
+    integer(8),intent(in)::n
+    character(:),allocatable::raw
+    if(n<0.or.n>255)error stop "byte value out of range"
+    raw=achar(int(n))
+  end function
+
+  integer(8) function fx_byte_at(s,n)result(v)
+    character(*),intent(in)::s
+    integer(8),intent(in)::n
+    integer(8) i
+    i=n
+    if(i<0)i=i+len(s)
+    if(i<0.or.i>=len(s))error stop "byte index out of bounds"
+    v=iachar(s(i+1:i+1))
+  end function
+
+  function fx_subbytes(s,first,last)result(raw)
+    character(*),intent(in)::s
+    integer(8),intent(in)::first,last
+    character(:),allocatable::raw
+    integer(8) i,j,n
+    i=first;j=last;n=len(s,kind=8)
+    if(i<0)i=i+n
+    if(j<0)j=j+n
+    i=max(0_8,min(n,i));j=max(i,min(n,j))
+    raw=s(i+1:j)
+  end function
+
+  function fx_base64(s)result(text)
+    character(*),intent(in)::s
+    character(:),allocatable::text
+    character(64),parameter::digits='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+    integer i,j,k,x,p,n,tail
+    n=len(s)
+    if(n>50331648)error stop "text byte limit"
+    allocate(character(4*((n+2)/3))::text)
+    j=1
+    do i=1,n,3
+      tail=min(3,n-i+1)
+      x=0
+      do k=1,tail
+        x=ior(x,shiftl(iachar(s(i+k-1:i+k-1)),24-8*k))
+      end do
+      do k=0,3
+        p=ibits(x,18-6*k,6)+1
+        text(j:j)=merge(digits(p:p),'=',k<=tail)
+        j=j+1
+      end do
+    end do
   end function
 
   subroutine fx_write(path,text)

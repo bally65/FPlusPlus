@@ -96,5 +96,5 @@ The exit status of `doctor` measures the CPU test. Detection of optional tools o
 
 * Install Flang and LLVM for `--llvm` and object generation. Put `flang` on PATH. `LLVM_BIN` selects the directory containing `opt` and `llc`. The current optimization script targets arm64 macOS 27.2.
 * Metal requires the Xcode Metal toolchain. Use `METAL_BIN` to select it. Keep any generated `.metallib` beside its executable.
-* For adaptive execution, point `CORE_PY` at a Python executable with coremltools and NumPy. See the [M5 instructions](benchmarks/README.md).
+* Hybrid and adaptive builds use the [F++ projection exporter](compiler/fxx/src/tri/pack.fplus), Xcode's Core ML compiler and a small Objective-C plan inspector. Python packages are still used by independent reference experiments. See the [M5 instructions](benchmarks/README.md).
 * To reproduce installation and removal tests with spaces and non-ASCII paths, run `./compiler/fxx/tests/v13/cli/test.sh`.

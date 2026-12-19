@@ -15,6 +15,8 @@ The verification script checks source digests, counts, failed controls, numeric 
 
 ## Rerun the compiler tests
 
+Run `conformance/m1/native/verify.sh cpu` for the byte, table, wire, report and standalone compiler controls. The [M5 projection test](native/apple.sh) is separate and requires the Apple toolchain. The [native tool guide](../../docs/native-tools.md) lists the exact boundaries.
+
 Use a clean Git checkout, zsh, a C compiler, GNU Fortran and Python with assertions enabled. Give every run a new output directory. The driver builds in temporary directories and preserves each stage's own log. A failed stage is recorded and the remaining independent stages still run. Timed benchmarks are deliberately separate.
 
 ```sh

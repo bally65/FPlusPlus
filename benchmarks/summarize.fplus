@@ -1,0 +1,69 @@
+# Three launch medians from 21 checked rounds per shape and method.
+import delimited as csv
+import reporting as report
+
+def batch(root: str, key: str, area: i64, methods: list[str]) -> str:
+    launches=dict[str,f64]()
+    changed=i64(0)
+    for run: i64 in range(1,4):
+        t=csv.read_csv(root+"/"+key+"-"+str(run)+".csv")
+        assert t.rows==21*len(methods)
+        samples=dict[str,f64]()
+        for row: i64 in range(t.rows):
+            name=csv.cell(t,row,"method")
+            id=name+"/"+str(i64(csv.cell(t,row,"round")))
+            assert not has(samples,id)
+            bad=i64(csv.cell(t,row,"mismatches"))
+            assert bad>=0 and bad<=area
+            if bad>0:
+                assert name=="blas"
+                changed=changed+1
+            samples[id]=report.positive(csv.cell(t,row,"us"))/1000
+        for method in methods:
+            timings=list[f64]()
+            for index: i64 in range(1,22):
+                timings.append(samples[method+"/"+str(index)])
+            launches[method+"/"+str(run)]=report.median(timings)
+    columns=list[str]()
+    columns.append(key)
+    values=dict[str,f64]()
+    for method in methods:
+        three=list[f64]()
+        for run: i64 in range(1,4):
+            three.append(launches[method+"/"+str(run)])
+        values[method]=report.median(three)
+        columns.append(format_fixed(values[method],3))
+    columns.append(format_fixed(values["cpp_four"]/values["auto"],2)+"x")
+    columns.append(str(changed)+"/63")
+    return join(columns," | ")
+
+def cache_median(data: dict[str,f64], phase: str) -> f64:
+    items=list[f64]()
+    for index: i64 in range(1,4):
+        items.append(data[phase+"/"+str(index)])
+    return report.median(items)
+
+root=text_arg(1,"benchmarks/results")
+methods=split("auto cpp_same cpp_one cpp_four gpu blas forced_three")
+print("ms per call | "+join(methods," | ")+" | cpp_four / auto | BLAS rounds with differences")
+areas=dict[str,i64]()
+areas["dense1024"]=1024*1024
+areas["square512"]=512*512
+areas["rect768"]=768*1024
+areas["grid"]=1024*2048
+total=i64(0)
+for key in areas:
+    print(batch(root,key,areas[key],methods))
+    total=total+63*areas[key]
+print("Auto vs ordered CPU reference: "+report.grouped(total)+" FP32 elements, 0 bit mismatches.")
+table=csv.read_csv(root+"/cache.csv")
+assert table.rows==6
+pairs=dict[str,f64]()
+for row: i64 in range(table.rows):
+    id=csv.cell(table,row,"phase")+"/"+str(i64(csv.cell(table,row,"pair")))
+    assert not has(pairs,id)
+    pairs[id]=report.positive(csv.cell(table,row,"wall_ms"))
+cold=cache_median(pairs,"cold")
+warm=cache_median(pairs,"warm")
+reduction=format_fixed((1-warm/cold)*100,2)
+print("Launch median: "+format_fixed(cold,3)+" ms cold, "+format_fixed(warm,3)+" ms warm ("+reduction+"% reduction).")

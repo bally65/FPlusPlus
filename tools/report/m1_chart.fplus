@@ -1,0 +1,124 @@
+# Rebuild the 24 matched ratios. The separate evidence validator checks the
+# original trial statistics even on machines without an F++ toolchain.
+import delimited as csv
+import reporting as report
+from json import json_load
+
+def color(i: i64) -> str:
+    assert i>=0 and i<=2
+    if i==0:
+        return "#57e3bf"
+    if i==1:
+        return "#74baff"
+    return "#ffbd70"
+
+def label(x: i64, y: i64, content: str, size: i64, fill: str, weight: i64, anchor: str, mono: i64) -> str:
+    font="system-ui,Arial,sans-serif"
+    if mono:
+        font="ui-monospace,Menlo,Consolas,monospace"
+    text='<text x="'+str(x)+'" y="'+str(y)+'" font-family="'+font+'" text-anchor="'+anchor+'"'
+    text=text+' font-weight="'+str(weight)+'" font-size="'+str(size)+'" fill="'+fill+'">'
+    return text+report.escape(content)+'</text>'
+
+def rule(x: f64, y: i64, end: f64, bottom: i64, fill: str, width: str) -> str:
+    line=format_fixed(x,2)+" "+format_fixed(f64(y),1)+"L"+format_fixed(end,2)+" "+format_fixed(f64(bottom),1)
+    return '<path d="M'+line+'" stroke="'+fill+'" stroke-width="'+width+'" stroke-linecap="round"/>'
+
+def dot(x: f64, y: i64, i: i64) -> str:
+    return '<circle cx="'+format_fixed(x,2)+'" cy="'+str(y)+'" r="4.1" fill="'+color(i)+'"/>'
+
+def pos(v: f64) -> f64:
+    assert v>=0 and v<=13
+    return 212+v*33
+
+def span(values: dict[str,f64], stem: str, digits: i64) -> str:
+    a=values[stem+"0"]
+    b=values[stem+"1"]
+    c=values[stem+"2"]
+    return format_fixed(min(a,min(b,c)),digits)+"–"+format_fixed(max(a,max(b,c)),digits)+"×"
+
+out=list[str]()
+out.append('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 690" width="1280" height="690" role="img" aria-labelledby="title desc">')
+out.append('<title id="title">F++ and proof-enabled Rattle on checked i32 matrix loops</title>')
+out.append('<desc id="desc">Three CPU hosts each ran ten paired trials per configuration. F++ kernels were faster on every row. End-to-end differences were smaller. F++ used more peak memory.</desc>')
+out.append('<rect width="1280" height="690" rx="20" fill="#091626"/>')
+white="#f5faff"
+dimcolor="#adbed4"
+grid="#2a3b53"
+out.append(label(40,49,"F++    /    M1     ·     EXPERIMENTAL",17,color(0),650,"start",0))
+out.append(label(40,95,"Checked i32 matrix multiplication",37,white,680,"start",0))
+out.append(label(40,129,"Each host ran both compilers on one logical CPU. Each dot is the median of 10 paired kernel speed ratios.",19,dimcolor,400,"start",0))
+values=dict[str,f64]()
+for i: i64 in range(3):
+    src="benchmarks/results/m1/round"+str(i+1)
+    setup=json_load(src+"/setup.json")
+    assert setup.ok
+    parts=split(setup.values["/machine/cpu"])
+    t=csv.read_csv(src+"/summary.csv")
+    x=45+205*i
+    out.append(dot(f64(x),165,i))
+    out.append(label(x+15,171,"EPYC "+parts[2],17,color(i),600,"start",0))
+    hits=i64(0)
+    for row: i64 in range(t.rows):
+        variant=csv.cell(t,row,"variant")
+        if variant=="packed" or csv.cell(t,row,"language")!="fpp":
+            continue
+        assert csv.cell(t,row,"threshold")=="strong"
+        key=csv.cell(t,row,"n")+"/"+variant+"/"
+        for field in split("paired_speedup lower upper wall_speedup rss_cost"):
+            name=key+field+str(i)
+            assert not has(values,name)
+            values[name]=report.positive(csv.cell(t,row,field))
+        hits=hits+1
+    assert hits==8
+out.append(label(1238,171,"600 processes   /   0 failed",17,dimcolor,550,"end",0))
+out.append(rule(40,191,1238,191,grid,"1"))
+out.append(label(40,218,"N",17,white,650,"start",0))
+out.append(label(124,218,"Order",17,white,650,"start",0))
+out.append(label(228,218,"Kernel speed",17,white,650,"start",0))
+out.append(label(750,218,"Kernel",17,white,650,"middle",0))
+out.append(label(931,218,"Process",17,white,650,"middle",0))
+out.append(label(1135,218,"Peak RSS",17,white,650,"middle",0))
+out.append(label(40,242,"Square",14,dimcolor,400,"start",0))
+for tick: i64 in range(1,14,2):
+    offset=212+tick*33
+    out.append(label(offset,242,str(tick)+"×",14,dimcolor,400,"middle",0))
+    if tick==1:
+        out.append(rule(f64(offset),253,f64(offset),599,"#647692","1.5"))
+    else:
+        out.append(rule(f64(offset),253,f64(offset),599,grid,"1"))
+out.append(label(750,242,"Rattle / F++",15,dimcolor,400,"middle",0))
+out.append(label(931,242,"Rattle / F++",15,dimcolor,400,"middle",0))
+out.append(label(1135,242,"F++ / Rattle",15,dimcolor,400,"middle",0))
+sizes=split("128 256 512 1024")
+orders=split("naive reordered")
+titles=split("i-j-k i-k-j")
+for idx: i64 in range(4):
+    y0=275+idx*86
+    out.append(label(40,y0+24,sizes[idx],21,white,650,"start",0))
+    for r: i64 in range(2):
+        y=y0+r*40
+        out.append(label(124,y+5,titles[r],17,dimcolor,550,"start",1))
+        stem=sizes[idx]+"/"+orders[r]+"/"
+        for j: i64 in range(3):
+            y1=y+10*(j-1)
+            low=pos(values[stem+"lower"+str(j)])
+            high=pos(values[stem+"upper"+str(j)])
+            point=pos(values[stem+"paired_speedup"+str(j)])
+            assert low<=point and point<=high
+            out.append(rule(low,y1,high,y1,color(j),"2.6"))
+            out.append(dot(point,y1,j))
+        out.append(label(750,y+6,span(values,stem+"paired_speedup",2),17,color(0),550,"middle",1))
+        out.append(label(931,y+6,span(values,stem+"wall_speedup",3),17,white,550,"middle",1))
+        out.append(label(1135,y+6,span(values,stem+"rss_cost",2),17,color(2),550,"middle",1))
+    out.append(rule(40,y0+63,1238,y0+63,grid,"1"))
+out.append(label(40,629,"Columns span the three host medians. Whiskers mark the second and ninth ordered ratios. Process time includes warm-up.",16,dimcolor,400,"start",0))
+out.append(label(40,658,"Above 1× means faster F++ in the time columns and higher F++ memory use in the RSS column. FP64 packing is excluded.",16,dimcolor,400,"start",0))
+out.append("</svg>")
+svg=join(out,chr(10))+chr(10)
+if argc()==0:
+    assert read_text("assets/m1-matrix.svg")==svg
+else:
+    assert argc()==1
+    write_text(text_arg(1),svg)
+print("PASS three-host chart recovered from 24 matched configurations")

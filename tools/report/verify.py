@@ -108,10 +108,9 @@ def quality():
             require(text.rstrip().endswith("SUITE_EXIT=0"),"guest status")
             require("statistics" in text and "PASS" in text,"missing self-hosted application")
     require("PASS standalone compiler" in (RESULTS/"platform/seed-intel.log").read_text(),"Intel session")
-    seed=ROOT/"compiler/fxx/tools/bootstrap"
     evidence=(RESULTS/"bootstrap/modules.log").read_text()
     for file in ("stage0.f90","scanner.fplus","seed.fplus"):
-        require(sha(seed/file)in evidence,("seed has changed",file))
+        require(sha(preview_input("compiler/fxx/tools/bootstrap/"+file))in evidence,("historical seed changed",file))
     require("PASS identical source in 10 bootstrap chains of 3 generations" in evidence,"bootstrap count")
     rules=json.loads((ROOT/"compiler/fxx/tests/quality/policy.json").read_text())
     coverage=json.loads((QA/"coverage/coverage.json").read_text())
@@ -127,7 +126,7 @@ def quality():
         require(math.isclose(fraction,coverage[label+"_percent"]) and fraction>=limits["minimum_"+limit+"_percent"],label)
     for r in rows(QA/"coverage/corpus.csv"):
         if not r["source"].startswith("temporary/"):
-            require(sha(ROOT/r["source"])==r["source_sha256"],r["source"])
+            require(sha(preview_input(r["source"]))==r["source_sha256"],r["source"])
     require(len(files)==coverage["source_files"] and len(files)>=limits["minimum_distinct_translation_files"],"files")
     require(coverage["programs"]>=limits["minimum_successful_programs"],"programs")
     grammar=json.loads((QA/"grammar-10k/grammar.json").read_text())

@@ -39,6 +39,21 @@
     integer a,b,ty,j
     k=0;a=args(1);b=args(2)
     select case(id)
+    case('byte_chr','base64_encode','format_fixed')
+      if(.not.m1_profile)call fail(id//' requires --std=m1')
+      select case(id)
+      case('byte_chr')
+        if(n/=1)call fail('byte_chr expects one byte value')
+        call require_index(a)
+        k=add(node(op=id,a=a,ty=bytes_kind,prec=8))
+      case('base64_encode')
+        if(n/=1.or.v(a)%ty/=bytes_kind)call fail('base64_encode expects bytes')
+        k=add(node(op=id,a=a,ty=text_kind,prec=8))
+      case('format_fixed')
+        if(n/=2.or.v(a)%ty/=0.or.v(a)%d(1)/=0)call fail('format_fixed expects a real scalar and digit count')
+        call require_index(b)
+        k=add(node(op=id,a=a,b=b,ty=text_kind,prec=8))
+      end select
     case('words','split','splitlines','read_lines')
       if(n<1.or.v(a)%ty/=text_kind)call fail(id//' expects str')
       if(id=='split'.and.n==2)then

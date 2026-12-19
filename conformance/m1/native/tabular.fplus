@@ -1,0 +1,52 @@
+import delimited as csv
+import reporting as report
+import wire as wire
+
+test=int_arg(1)
+lf=chr(10)
+cr=chr(13)
+q=chr(34)
+s="id,text,n"+cr+lf
+if test==1:
+    a=csv.parse_table(s+"1,x",",")
+    print(a.rows)
+elif test==2:
+    a=csv.parse_table(s+"1,"+q+"unclosed,3",",")
+    print(a.rows)
+elif test==3:
+    a=csv.parse_table(s+"1,"+q+"a"+q+"tail,3",",")
+    print(a.rows)
+elif test==4:
+    a=csv.parse_table(s+"1,ab"+q+"c,3",",")
+    print(a.rows)
+elif test==5:
+    a=csv.parse_table("a,a,b"+lf+"1,2,3",",")
+    print(a.rows)
+elif test==6:
+    print(format_fixed(f64(-1.25),19))
+elif test==7:
+    print(format_fixed(fp_from_bits(u64(9218868437227405312)),3))
+elif test==8:
+    print(len(wire.varint(-1)))
+elif test==9:
+    print(len(wire.message(19000,bytes(""))))
+elif test==10:
+    print(len(wire.little(256,1)))
+elif test==11:
+    unused2=byte_chr(999)
+else:
+    value="中文🙂,"+q+"test"+q+cr+lf+"two"
+    lines=s+"1,"+csv.csv_field(value)+","+lf+"2,,3"+cr+"3,y,4"
+    table=csv.parse_table(lines,",")
+    assert table.rows==3
+    assert csv.cell(table,0,"text")==value and csv.cell(table,0,"n")==""
+    assert csv.cell(table,1,"text")=="" and csv.cell(table,2,"n")=="4"
+    assert hex(wire.little(i64(3735928559),4))=="efbeadde"
+    assert hex(wire.varint(i64(9223372036854775807)))=="ffffffffffffffff7f"
+    assert hex(wire.string_field(1,"甲"))=="0a03e794b2"
+    assert report.grouped(i64(1234567890))=="1,234,567,890"
+    assert format_fixed(f64(-0.125),2)=="-0.12"
+    assert format_fixed(f64(2.5),0)=="2"
+    assert format_fixed(f64(-0.0001),2)=="-0.00"
+    assert format_fixed(f64(7),3)=="7.000"
+    print("PASS tabular and wire formats")

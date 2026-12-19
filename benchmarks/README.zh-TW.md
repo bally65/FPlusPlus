@@ -35,14 +35,13 @@
 從專案根目錄執行，重算已附的 CSV 僅需 Python 3。
 
 ```sh
-python3 benchmarks/summarize.py
-python3 benchmarks/summarize.py benchmarks/results/repeat
+./fpp run benchmarks/summarize.fplus --std=m1 --cache --deny-unsafe
+./fpp run benchmarks/summarize.fplus --std=m1 --cache --deny-unsafe -- benchmarks/results/repeat
 ```
 
-硬體測試需要[選用工具鏈](../CLI.zh-TW.md)及 Xcode Metal 工具。請先啟用含 coremltools 9.0、NumPy 2.5.5 的 Python 環境。腳本會在 `build/` 建立新目錄，保留原先公布的結果。
+硬體測試需要[選用工具鏈](../CLI.zh-TW.md)及 Xcode Metal 工具。先前的測量使用 coremltools 9.0 和 NumPy 2.5.5。主分支已改用 F++ 投影封裝器、Xcode Core ML 編譯器與 Clang。腳本會在 `build/` 建立新目錄，保留原先公布的結果。
 
 ```sh
-export CORE_PY="$(command -v python3)"
 ./fpp doctor
 ./test.sh --m5
 ./benchmarks/run.sh

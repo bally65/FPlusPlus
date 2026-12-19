@@ -24,7 +24,7 @@ Each round has 160 matched and 40 additional F++ packing processes. **600 proces
 
 ```sh
 python3 -B conformance/m1/matmul/replay.py
-python3 -B tools/report/m1_chart.py
+./fpp run tools/report/m1_chart.fplus --std=m1 --cpu --deny-unsafe
 python3 -B conformance/m1/matmul/differential.py --modes cpu debug
 python3 -B conformance/m1/feedback/time_cases.py --json benchmarks/results/m1/scalar3/times.json
 ```

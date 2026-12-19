@@ -44,6 +44,18 @@
     "scope": "SQLite checked here. The optional local PostgreSQL service has a separate suite"
   },
   {
+    "module": "delimited",
+    "flags": [
+      "--std=m1",
+      "--deny-unsafe"
+    ],
+    "counterpart": "Python csv.reader",
+    "positive": "import delimited as lib\nt=lib.parse_table(\"x,y\"+chr(10)+chr(34)+\"a,b\"+chr(34)+\",\",\",\")\nassert t.rows==1 and lib.cell(t,0,\"x\")==\"a,b\" and lib.cell(t,0,\"y\")==\"\"\nprint(\"PASS\")\n",
+    "negative": "import delimited as lib\nx=lib.parse_table(\"a,a\"+chr(10)+\"a,b\",\",\")\nprint(x.rows)\nprint(\"CONTROL\")\n",
+    "expected_error": "assertion",
+    "scope": "Strict UTF-8, single ASCII delimiter, unique header and rectangular records"
+  },
+  {
     "module": "fourier",
     "flags": [],
     "counterpart": "NumPy fft",
@@ -143,6 +155,18 @@
     "scope": "Immutable messages tested without launching external programs"
   },
   {
+    "module": "reporting",
+    "flags": [
+      "--std=m1",
+      "--deny-unsafe"
+    ],
+    "counterpart": "statistics.median and html.escape",
+    "positive": "import reporting as lib\nv=list[f64]()\nv.append(f64(3))\nv.append(f64(1))\nassert lib.median(v)==2 and v[0]==3 and lib.escape(\"<&>\")==\"&lt;&amp;&gt;\"\nprint(\"PASS\")\n",
+    "negative": "import reporting as lib\nprint(lib.median(list[f64]()))\nprint(\"CONTROL\")\n",
+    "expected_error": "assertion",
+    "scope": "Finite samples, explicit order and HTML escaping"
+  },
+  {
     "module": "schedule",
     "flags": [],
     "counterpart": "Host task admission policy",
@@ -214,5 +238,17 @@
     "negative": "import threads as lib\nq=lib.channel(1).value\nassert not lib.receive(q,0).ok\nassert lib.drop_channel(q).ok\nprint(\"CONTROL\")\n",
     "expected_error": "",
     "scope": "Sequential consistency and finite timeout"
+  },
+  {
+    "module": "wire",
+    "flags": [
+      "--std=m1",
+      "--deny-unsafe"
+    ],
+    "counterpart": "Protobuf field encoding",
+    "positive": "import wire as lib\nassert hex(lib.varint(300))==\"ac02\"\nassert hex(lib.string_field(1,\"A\"))==\"0a0141\"\nassert hex(lib.little(255,2))==\"ff00\"\nprint(\"PASS\")\n",
+    "negative": "import wire as lib\nprint(len(lib.little(256,1)))\nprint(\"CONTROL\")\n",
+    "expected_error": "assertion",
+    "scope": "Nonnegative signed i64 values, length-delimited records and little-endian fields"
   }
 ]

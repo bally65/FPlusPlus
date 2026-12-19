@@ -1,0 +1,119 @@
+# Ratios are computed inside a pair before taking the median.
+import reporting as stats
+import delimited as csv
+from json import json_load
+
+def summarize(metric: str, old: list[f64], new: list[f64]) -> str:
+    assert len(old)>0 and len(old)==len(new)
+    ratios=list[f64]()
+    wins=i64(0)
+    for i: i64 in range(len(old)):
+        assert old[i]>0 and new[i]>0
+        ratios.append(old[i]/new[i])
+        if old[i]>new[i]:
+            wins=wins+1
+    text=metric+","+str(len(old))+","+format_fixed(stats.median(old),3)+","+format_fixed(stats.median(new),3)
+    return text+","+format_fixed(stats.median(ratios),4)+","+str(wins)
+
+def builds(folder: str) -> i64:
+    data=json_load(folder+"/builds.json")
+    assert data.ok and i64(data.values[""])==30
+    for profile in split("clean-adaptive shared-adaptive shared-hybrid"):
+        for metric in split("build_ms run_verify_ms"):
+            old=list[f64]()
+            new=list[f64]()
+            seen=set[str]()
+            for i: i64 in range(30):
+                key="/"+str(i)+"/"
+                if data.values[key+"profile"]!=profile:
+                    continue
+                trial=i64(data.values[key+"trial"])
+                assert not has(seen,str(trial))
+                seen.add(str(trial))
+                a=key+"old/"
+                b=key+"new/"
+                for prop in split("words sha256 weight_sha256 plan/0 plan/1 plan/2 plan/3 plan/4"):
+                    assert data.values[a+prop]==data.values[b+prop]
+                assert i64(data.values[a+"words"])==1048576 and i64(data.values[b+"frontends"])==1
+                if profile=="clean-adaptive":
+                    assert trial>=0 and trial<6
+                else:
+                    assert trial>=6 and trial<=17
+                    if trial==6:
+                        continue
+                old.append(stats.positive(data.values[a+metric]))
+                new.append(stats.positive(data.values[b+metric]))
+            if profile=="clean-adaptive":
+                assert len(old)==6
+            else:
+                assert len(old)==11
+            print(summarize(profile+"-"+metric,old,new))
+    return 30
+
+def times(folder: str, experiment: str, n: i64) -> i64:
+    t=csv.read_csv(folder+"/"+experiment+".csv")
+    assert t.rows==1536
+    calls=dict[str,f64]()
+    setup=dict[str,f64]()
+    first=dict[str,str]()
+    for row: i64 in range(t.rows):
+        case=csv.cell(t,row,"layout")
+        pair=i64(csv.cell(t,row,"pair"))
+        pos=i64(csv.cell(t,row,"position"))
+        name=csv.cell(t,row,"exporter")
+        it=i64(csv.cell(t,row,"iteration"))
+        assert i64(csv.cell(t,row,"words"))==n*n
+        assert pair>=1 and pair<=16 and pos>=1 and pos<=2 and it>=-2 and it<=21
+        assert name=="old" or name=="new"
+        key=case+"/"+str(pair)+"/"
+        who=key+str(pos)
+        if has(first,who):
+            assert first[who]==name
+        first[who]=name
+        base=key+name
+        cost=stats.positive(csv.cell(t,row,"load_us"))
+        if has(setup,base):
+            assert setup[base]==cost
+        setup[base]=cost
+        tag=base+"/"+str(it)
+        assert not has(calls,tag)
+        calls[tag]=stats.positive(csv.cell(t,row,"call_us"))
+    for layout in split("adaptive hybrid"):
+        start_a=list[f64]()
+        start_b=list[f64]()
+        first_a=list[f64]()
+        first_b=list[f64]()
+        warm_a=list[f64]()
+        warm_b=list[f64]()
+        count=i64(0)
+        for j: i64 in range(1,17):
+            prefix=layout+"/"+str(j)+"/"
+            assert first[prefix+"1"]!=first[prefix+"2"]
+            if first[prefix+"1"]=="new":
+                count=count+1
+            start_a.append(setup[prefix+"old"])
+            start_b.append(setup[prefix+"new"])
+            first_a.append(calls[prefix+"old/-2"])
+            first_b.append(calls[prefix+"new/-2"])
+            a=list[f64]()
+            b=list[f64]()
+            for k: i64 in range(1,22):
+                a.append(calls[prefix+"old/"+str(k)])
+                b.append(calls[prefix+"new/"+str(k)])
+            warm_a.append(stats.median(a))
+            warm_b.append(stats.median(b))
+        assert count==8
+        label=experiment+"-"+layout
+        print(summarize(label+"-load_us",start_a,start_b))
+        print(summarize(label+"-first_us",first_a,first_b))
+        print(summarize(label+"-warm_us",warm_a,warm_b))
+    return t.rows*n*n
+
+folder=text_arg(1,"benchmarks/results/native")
+print("measurement,pairs,old_median,new_median,median_old_over_new,new_faster")
+assert builds(folder)==30
+assert times(folder,"paired-run1",1024)==1610612736
+assert times(folder,"fresh-512",512)==402653184
+assert times(folder,"fresh-1024",1024)==1610612736
+assert times(folder,"matched-512",512)==402653184
+assert times(folder,"matched-1024",1024)==1610612736

@@ -227,6 +227,8 @@
       if(any(v(:nn)%ty<=-11))call runtime_part('session_store.inc')
     end if
     if(uses_text)call runtime_part('strings.inc')
+    if(any(v(:nn)%op=='byte_chr'.or.v(:nn)%op=='base64_encode'.or.v(:nn)%op=='format_fixed')) &
+      call runtime_part('encoding.inc')
     if(any((v(:nn)%op=='fp_probe'.or.v(:nn)%op=='fma').and.v(:nn)%prec==4))call runtime_part('ieee_ops.inc',real_kind=4)
     if(any((v(:nn)%op=='fp_probe'.or.v(:nn)%op=='fma').and.v(:nn)%prec==8))call runtime_part('ieee_ops.inc',real_kind=8)
     if(uses_tensor)call runtime_part('tensor.inc')

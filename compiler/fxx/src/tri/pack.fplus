@@ -1,0 +1,131 @@
+# A single Core ML 8 projection. Each matrix row is one spatial position.
+# Wire fields follow Apple's Model.proto, FeatureTypes.proto and MIL.proto.
+# Keep input/output in FP32 and transpose around the FP16 convolution.
+import wire as pb
+
+def tensor_type(code: i64, dims: str) -> bytes:
+    shape=dims.split()
+    body=pb.number(1,code)
+    if len(shape)>0:
+        body=body+pb.number(2,len(shape))
+    for n in shape:
+        body=body+pb.message(3,pb.message(1,pb.number(1,i64(n))))
+    return pb.message(1,body)
+
+def named(name: str, kind: bytes) -> bytes:
+    return pb.string_field(1,name)+pb.message(2,kind)
+
+def feature(name: str, dims: str) -> bytes:
+    packed=bytes("")
+    for d in dims.split():
+        packed=packed+pb.varint(i64(d))
+    array=pb.message(1,packed)+pb.number(2,65568)
+    return pb.string_field(1,name)+pb.message(3,pb.message(5,array))
+
+def immediate(kind: bytes, value: bytes) -> bytes:
+    return pb.message(2,kind)+pb.message(3,pb.message(1,value))
+
+def literal(text: str) -> bytes:
+    return immediate(tensor_type(2,""),pb.message(4,pb.string_field(1,text)))
+
+def operation(op: str, name: str, kind: bytes, args: bytes) -> bytes:
+    output=pb.message(3,named(name,kind))
+    # Preserve the previous exporter’s profiler labels, which differ from
+    # the tensor names. Build provenance is supplied by the actual compiler.
+    label=name
+    if name=="cast_0":
+        label="cast_2"
+    elif name=="transpose_0":
+        label="transpose_3"
+    elif name=="transpose_1":
+        label="transpose_2"
+    elif name=="result":
+        label="cast_1"
+    return pb.string_field(1,op)+args+output+pb.entry(5,"name",literal(label))
+
+def constant(name: str, kind: bytes, data: bytes) -> bytes:
+    op=operation("const",name,kind,bytes(""))+pb.entry(5,"val",data)
+    return pb.message(3,op)
+
+def string_const(name: str, s: str) -> bytes:
+    return constant(name,tensor_type(2,""),literal(s))
+
+def integers(name: str, shape: str, data: str) -> bytes:
+    kind=tensor_type(23,shape)
+    encoded=bytes("")
+    for item in data.split():
+        encoded=encoded+pb.varint(i64(item))
+    return constant(name,kind,immediate(kind,pb.message(2,pb.message(1,encoded))))
+
+def weights(k: i64, n: i64) -> bytes:
+    kind=tensor_type(10,str(n)+" "+str(k)+" 1 1")
+    blob=pb.string_field(1,"@model_path/weights/weight.bin")+pb.number(2,64)
+    return constant("conv_0_weight_0",kind,pb.message(2,kind)+pb.message(5,blob))
+
+def arg(key: str, value: str) -> bytes:
+    return pb.entry(2,key,pb.message(1,pb.string_field(1,value)))
+
+def project(k: i64, n: i64, h: i64) -> bytes:
+    src="1 "+str(h)+" 1 "+str(k)
+    dst="1 "+str(h)+" 1 "+str(n)
+    before="1 "+str(k)+" 1 "+str(h)
+    after="1 "+str(n)+" 1 "+str(h)
+    perm="0 3 2 1"
+    zero=pb.string_field(2,"result")
+    block=zero+string_const("cast_0_dtype_0","fp16")
+    block=block+integers("transpose_0_perm_0","4",perm)+weights(k,n)
+    block=block+integers("conv_0_strides_0","2","1 1")
+    block=block+string_const("conv_0_pad_type_0","valid")
+    block=block+integers("conv_0_pad_0","4","0 0 0 0")
+    block=block+integers("conv_0_dilations_0","2","1 1")
+    block=block+integers("conv_0_groups_0","","1")
+    args=arg("x","x")+arg("dtype","cast_0_dtype_0")
+    block=block+pb.message(3,operation("cast","cast_0",tensor_type(10,src),args))
+    args=arg("x","cast_0")+arg("perm","transpose_0_perm_0")
+    block=block+pb.message(3,operation("transpose","transpose_0",tensor_type(10,before),args))
+    args=arg("x","transpose_0")
+    fields="weight strides pad_type pad dilations groups"
+    for key in fields.split():
+        args=args+arg(key,"conv_0_"+key+"_0")
+    block=block+pb.message(3,operation("conv","conv_0",tensor_type(10,after),args))
+    block=block+integers("transpose_1_perm_0","4",perm)+string_const("result_dtype_0","fp32")
+    args=arg("x","conv_0")+arg("perm","transpose_1_perm_0")
+    block=block+pb.message(3,operation("transpose","transpose_1",tensor_type(10,dst),args))
+    args=arg("x","transpose_1")+arg("dtype","result_dtype_0")
+    block=block+pb.message(3,operation("cast","result",tensor_type(11,dst),args))
+    fun=pb.message(1,named("x",tensor_type(11,src)))+pb.string_field(2,"CoreML8")
+    fun=fun+pb.entry(3,"CoreML8",block)
+    mil=pb.number(1,1)+pb.entry(2,"main",fun)
+    desc=pb.message(1,feature("x",src))+pb.message(10,feature("result",dst))
+    return pb.number(1,9)+pb.message(2,desc)+pb.message(502,mil)
+
+def payload(raw: bytes, k: i64, n: i64, adaptive: i64) -> bytes:
+    assert len(raw)==4*k*n
+    # FPT1 row-major FP32 input. Its 2D header is 20 bytes.
+    header=bytes("FPT1")+byte_chr(3)+byte_chr(0)+pb.little(2,2)+pb.little(0,4)
+    values=unpack_f32(header+pb.little(k,4)+pb.little(n,4)+raw,2)
+    assert min(isfinite(values))==1
+    if adaptive:
+        if max(abs(values))>4:
+            return byte_chr(0)*(2*k*n)
+    else:
+        assert min((abs(values)==1)+(values==0))==1
+    return pack_f16(transpose(values))[20:]
+
+shape=read_text(text_arg(1)).split()
+assert len(shape)==6
+cols=i64(shape[1])
+outputs=i64(shape[2])
+rows=i64(shape[5])
+mode=text_arg(4)
+assert mode=="adaptive" or mode=="hybrid"
+assert cols>0 and cols<=2048 and cols%16==0 and outputs>=128 and outputs%128==0
+assert rows>0 and rows<=i64(shape[0])
+data=payload(read_bytes(text_arg(2)),cols,outputs,i64(mode=="adaptive"))
+base=text_arg(3)+"/Data/com.apple.CoreML/"
+# One record. A 64-byte file header and a 64-byte metadata record precede the data.
+file=pb.little(1,4)+pb.little(2,4)+byte_chr(0)*56
+record=pb.little(i64(3735928559),4)+pb.little(1,4)+pb.little(len(data),8)
+record=record+pb.little(128,8)+byte_chr(0)*40
+write_bytes(base+"weights/weight.bin",file+record+data)
+write_bytes(base+"model.mlmodel",project(cols,outputs,rows))

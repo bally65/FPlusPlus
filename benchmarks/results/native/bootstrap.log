@@ -1,0 +1,19 @@
+seed source sha256 8aed31ff172e73971ea4d6523e2b3d0a5ae759d78a78bc90d8588f31e35a6baa
+scanner source sha256 7a6573e12d5cd9ef9b8d539e6c437d6bfa5e03400db53a55224377b20e110d6d
+stage 1 emitted 66403 bytes 6c9f3c9714dc3bd381d96fc8c1606a14f43b69a9718eec659049b49d78b32c5c in 66.233 ms
+stage 2 emitted 66403 bytes 6c9f3c9714dc3bd381d96fc8c1606a14f43b69a9718eec659049b49d78b32c5c in 256.236 ms
+stage 3 emitted 66403 bytes 6c9f3c9714dc3bd381d96fc8c1606a14f43b69a9718eec659049b49d78b32c5c in 289.615 ms
+PASS 10 runtime faults trapped by a third-generation program
+PASS 20 runnable examples against production and 54 invalid sources in 3 stages
+trial 1 driver and 3 translations ms 7941.138 66.233 256.236 289.615
+trial 2 driver and 3 translations ms 3117.450 61.886 265.670 286.151
+trial 3 driver and 3 translations ms 2957.095 92.531 273.783 269.865
+trial 4 driver and 3 translations ms 2994.510 59.289 262.006 287.815
+trial 5 driver and 3 translations ms 3124.204 67.309 265.624 254.433
+trial 6 driver and 3 translations ms 3096.969 77.048 265.155 256.861
+trial 7 driver and 3 translations ms 2971.720 64.286 270.403 276.216
+trial 8 driver and 3 translations ms 3061.055 86.411 258.079 266.951
+trial 9 driver and 3 translations ms 2964.234 82.764 284.363 253.853
+trial 10 driver and 3 translations ms 2983.108 69.839 256.235 274.765
+median_ms 3027.782 68.574 265.390 272.315
+PASS identical source in 10 bootstrap chains of 3 generations 6c9f3c9714dc3bd381d96fc8c1606a14f43b69a9718eec659049b49d78b32c5c

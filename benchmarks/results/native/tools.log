@@ -1,0 +1,21 @@
+PASS cpu byte operations, all 257 prefixes and six refusals
+PASS tabular and wire formats
+PASS cpu twelve data, type and resource controls
+PASS llvm byte operations, all 257 prefixes and six refusals
+PASS tabular and wire formats
+PASS llvm twelve data, type and resource controls
+PASS debug byte operations, all 257 prefixes and six refusals
+PASS tabular and wire formats
+PASS debug twelve data, type and resource controls
+PASS incremental byte operations, all 257 prefixes and six refusals
+PASS tabular and wire formats
+PASS incremental twelve data, type and resource controls
+PASS lto byte operations, all 257 prefixes and six refusals
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: note: see the '-flto' option documentation for more information
+PASS tabular and wire formats
+PASS lto twelve data, type and resource controls
+PASS seed byte operations, all 257 prefixes and six refusals
+48 entries 99.0% {'局部達標': 47, '部分完成': 1}
+PASS three-host chart recovered from 24 matched configurations
+PASS two numerical summaries, 48 entries and 24 plotted comparisons
