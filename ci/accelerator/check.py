@@ -21,6 +21,9 @@ URL = "https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/
 DIGEST = "e7eb27add97c2adff0d082238ca56c2460fc916135f3018804217ec57daeecf2"
 
 
+HOST_DIGEST = "b8a079b6adfbc086f342535b20db5095b5b7778c966c97cd2244d28db04ed8ef"
+
+
 def require(ok, error):
     if not ok:
         raise ValueError(error)
@@ -50,7 +53,17 @@ def read_kit(root, source):
     spec = importlib.util.spec_from_file_location("release_kit", home / "run.py")
     kit = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(kit)
-    return home, kit, kit.check_sources(home)
+    hashes = kit.check_sources(home)
+    # Keep the release archive intact. Replace the assumed-shape c_sizeof
+    # expression in the extracted copy with the reviewed portable host include.
+    host = HERE / "network.inc"
+    if not host.is_file():
+        host = HERE.parents[1] / "examples/cuda/vision/network.inc"
+    contents = host.read_bytes()
+    require(kit.sha(contents) == HOST_DIGEST, "host portability fix checksum")
+    (home / "vision/network.inc").write_bytes(contents)
+    hashes["vision/network.inc"] = HOST_DIGEST
+    return home, kit, hashes
 
 
 def native_trace(path, kit, work, fc, activity=False):
@@ -197,7 +210,7 @@ def collect(root, archive, compile_only):
         native_trace(path, kit, root / "probe", fc)
         kit.compile_sources(path, root, fc)
         print(
-            "PASS CUDA event profiler and release driver compiled without linking a GPU"
+            "PASS CUDA event profiler and portable driver compiled without linking a GPU"
         )
         return
     require(sys.platform == "linux", "Linux CUDA host required")
@@ -249,6 +262,7 @@ def collect(root, archive, compile_only):
     result = {
         "version": 1,
         "source": DIGEST,
+        "host_include_sha256": HOST_DIGEST,
         "system": platform.system(),
         "gpu": fields.splitlines()[0],
         "metadata": meta,

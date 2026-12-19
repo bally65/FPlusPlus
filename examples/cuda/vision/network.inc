@@ -31,7 +31,10 @@
       if(any(shape(h2)/=[256,n]))return
     end if
     bytes(:4)=int([784,outputs],c_size_t)*int(batch,c_size_t)*c_sizeof(x(1,1))
-    bytes(5:)=[c_sizeof(w1),c_sizeof(w2),c_sizeof(w3),c_sizeof(b1),c_sizeof(b2),c_sizeof(b3)]
+    ! Some GNU Fortran versions reject c_sizeof on assumed-shape arrays.
+    ! All six contiguous arrays use the input element type and have checked shapes.
+    bytes(5:)=c_sizeof(x(1,1))*[size(w1,kind=c_size_t),size(w2,kind=c_size_t),size(w3,kind=c_size_t), &
+                                size(b1,kind=c_size_t),size(b2,kind=c_size_t),size(b3,kind=c_size_t)]
     parameters=[c_loc(w1),c_loc(w2),c_loc(w3),c_loc(b1),c_loc(b2),c_loc(b3)]
     layers=0
     buffers=0
