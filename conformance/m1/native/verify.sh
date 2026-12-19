@@ -66,4 +66,6 @@ digest "$d/table" 6071c5c94157fe7fa9858ff157496609327425dff43e4d480ac471cc6f560c
 digest "$d/table" 59a10bd8e92e74542b092745bee438616125c0e197c0512a25ae60ac5e3b588f
 tools/report/build.sh --check
 ./fpp run tools/report/m1_chart.fplus --std=m1 --cpu --deny-unsafe
+./fpp run "$here/times.fplus" --std=m1 --cpu --deny-unsafe > "$d/summary.csv"
+cmp "$d/summary.csv" benchmarks/results/native/summary.csv
 print 'PASS two numerical summaries, 48 entries and 24 plotted comparisons'

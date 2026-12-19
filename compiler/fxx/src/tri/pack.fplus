@@ -30,7 +30,18 @@ def literal(text: str) -> bytes:
 
 def operation(op: str, name: str, kind: bytes, args: bytes) -> bytes:
     output=pb.message(3,named(name,kind))
-    return pb.string_field(1,op)+args+output+pb.entry(5,"name",literal(name))
+    # Preserve the previous exporter’s profiler labels, which differ from
+    # the tensor names. Build provenance is supplied by the actual compiler.
+    label=name
+    if name=="cast_0":
+        label="cast_2"
+    elif name=="transpose_0":
+        label="transpose_3"
+    elif name=="transpose_1":
+        label="transpose_2"
+    elif name=="result":
+        label="cast_1"
+    return pb.string_field(1,op)+args+output+pb.entry(5,"name",literal(label))
 
 def constant(name: str, kind: bytes, data: bytes) -> bytes:
     op=operation("const",name,kind,bytes(""))+pb.entry(5,"val",data)

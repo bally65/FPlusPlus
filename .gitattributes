@@ -17,6 +17,7 @@ compiler/fxx/src/packages/*.inc linguist-language=f90
 compiler/fxx/src/runtime/*.inc linguist-language=f90
 compiler/fxx/src/system/*.inc linguist-language=C
 compiler/fxx/src/system/*.h linguist-language=C
+compiler/fxx/src/tri/plan.m linguist-language=Objective-C
 benchmarks/scientific/variants/*.inc linguist-language=f90
 ci/accelerator/events.inc linguist-language=f90
 examples/cuda/vision/network.inc linguist-language=f90

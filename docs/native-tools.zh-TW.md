@@ -44,7 +44,11 @@ cmp wave-from-seed.html wave-from-full.html
 - `byte_chr(n)` 將 0 至 255 之間的整數值轉成單一原始位元組。`base64_encode(b)` 使用標準字母表及等號補齊，不插入換行。M1 程式和自舉版都能使用。
 - 日常版 M1 的 `format_fixed(x,d)` 接受有限實數和 0 至 18 位小數，四捨至最近可表示的十進位值，正中間時取偶數。需要雙精度請明寫 `f64`。
 - [CSV 與 TSV](../compiler/fxx/stdlib/delimited.fplus)要求標頭不重複、各列欄數相同。可處理引號內的分隔符號、連續雙引號和多行文字。[二進位欄位](../compiler/fxx/stdlib/wire.fplus)支援可用 i64 表示的非負整數，供固定投影圖使用。涵蓋的是 [Apple 模型格式](https://apple.github.io/coremltools/mlmodel/index.html)的一部分。
-- Apple 路徑用同一份權重快照封裝與推論，保留原先的 FP16 准入條件。[Objective-C 介面](../compiler/fxx/src/tri/plan.m)透過公開的 [MLComputePlan](https://developer.apple.com/documentation/coreml/mlcomputeplan) 查詢偏好裝置。這個欄位無法證明當次真的同時動用多個裝置。實際重疊情形要用硬體追蹤確認。用 `conformance/m1/native/apple.sh 舊版專案目錄` 重跑，再用 `CORE_PY` 指定舊版的 Python 環境。新路徑會刻意改用 `CORE_PY=/no-python`。
+- Apple 路徑用同一份權重快照封裝與推論，保留原先的 FP16 准入條件。[Objective-C 介面](../compiler/fxx/src/tri/plan.m)透過公開的 [MLComputePlan](https://developer.apple.com/documentation/coreml/mlcomputeplan) 查詢偏好裝置。這個欄位無法證明當次真的同時動用多個裝置。實際重疊情形要用硬體追蹤確認。先用 `CORE_PY` 指定舊版的 Python 環境，再用 `conformance/m1/native/apple.sh 舊版專案目錄` 重跑。新路徑會刻意改用 `CORE_PY=/no-python`。
+
+## M5 實測
+
+[原始紀錄與計算方式](../benchmarks/results/native/README.md)分開列出建置、程序啟動和重複推論。兩種尺寸最終產生的 FP16 權重與 MIL 運算指令一致。2,013,265,920 個 FP32 值全數相符。四個配置暖機後的配對速度比在 0.9963～1.0034 倍之間。較早的六組冷建置後首次執行測試包含啟動、校準及驗證，配對中位數慢 3.5%。少數樣本無法證明任何情況都不會變慢。
 
 ## 占比的算法
 
