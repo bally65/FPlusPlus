@@ -1,6 +1,7 @@
 """Capture FP32 equality, end-to-end latency, NVML counters and CUDA traces."""
 import argparse
 import base64
+import ctypes
 import hashlib
 import json
 import os
@@ -94,6 +95,24 @@ def verify(data,require_traces=True):
     return result
 
 
+def driver_library(soname,symbol):
+    # A GPU container can mount the driver via the dynamic loader's search
+    # path without putting it in the host cache. Resolve the actual symbol.
+    class Info(ctypes.Structure):
+        _fields_=[("path",ctypes.c_char_p),("base",ctypes.c_void_p),
+                  ("symbol",ctypes.c_char_p),("address",ctypes.c_void_p)]
+    info=Info()
+    fn=ctypes.CDLL(None).dladdr
+    fn.argtypes=[ctypes.c_void_p,ctypes.POINTER(Info)]
+    fn.restype=ctypes.c_int
+    provider=ctypes.CDLL(soname)
+    require(fn(ctypes.cast(getattr(provider,symbol),ctypes.c_void_p),ctypes.byref(info))>0 and info.path,
+            "cannot locate "+soname)
+    source_path=Path(os.fsdecode(info.path)).resolve(strict=True)
+    require(source_path.is_file() and "stubs" not in source_path.parts,"invalid driver library")
+    return source_path
+
+
 def collect(work,kit_file,compile_only):
     home,kit,hashes=read_kit(work,kit_file)
     for name in SIGNATURES:
@@ -109,11 +128,10 @@ def collect(work,kit_file,compile_only):
         device=execute(["nvidia-smi","--query-gpu=name,driver_version,compute_cap","--format=csv,noheader"],work)
         require(len(device.splitlines())==1 and "T4" in device,"select one T4")
         print("GPU",device.strip(),flush=True)
-        ld=execute(["ldconfig","-p"],work).splitlines()
-        for filename in ("libcuda","libnvidia-ml"):
-            libs=[Path(line.split("=>")[-1].strip()) for line in ld if line.strip().startswith(filename+".so.1 ")]
-            require(libs and libs[0].is_file(),"missing "+filename)
-            (work/(filename+".so")).symlink_to(libs[0])
+        for filename,symbol in (("libcuda","cuInit"),("libnvidia-ml","nvmlInit_v2")):
+            installed=driver_library(filename+".so.1",symbol)
+            (work/(filename+".so")).symlink_to(installed)
+            print("Driver",filename,installed.name,flush=True)
         os.environ["LIBRARY_PATH"]=str(work)+":"+os.environ.get("LIBRARY_PATH","")
     kit.compile_sources(home,work,fc)
     cmd=[fc,"-O3","-std=f2018","-ffp-contract=off","-fno-fast-math","-J",work,"-I",home,
