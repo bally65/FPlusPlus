@@ -1,0 +1,458 @@
+[
+  {
+    "id": "G001",
+    "production": "program",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(1)\n",
+    "reject": "# empty\n"
+  },
+  {
+    "id": "G002",
+    "production": "module",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/modules.inc",
+    "accept": "import tiny\nprint(tiny.twice(2))\n",
+    "reject": "import broken\nprint(broken.twice(2))\n"
+  },
+  {
+    "id": "G003",
+    "production": "import",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/modules.inc",
+    "accept": "import tiny as lib\nprint(lib.twice(1))\n",
+    "reject": "from tiny twice\nprint(twice(1))\n"
+  },
+  {
+    "id": "G004",
+    "production": "imported",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/modules.inc",
+    "accept": "from tiny import twice as mul\nprint(mul(1))\n",
+    "reject": "from tiny import twice as\nprint(1)\n"
+  },
+  {
+    "id": "G005",
+    "production": "name",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/name_index.inc",
+    "accept": "_X1=2\n_x1=3\nprint(_X1+_x1)\n",
+    "reject": "1a=3\nprint(1)\n"
+  },
+  {
+    "id": "G006",
+    "production": "qualified",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/modules.inc",
+    "accept": "import tiny as q\nprint(q.twice(3))\n",
+    "reject": "import tiny as q\nprint(q..twice(2))\n"
+  },
+  {
+    "id": "G007",
+    "production": "number",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(.5+2.0)\n",
+    "reject": "print(1.2.3)\n"
+  },
+  {
+    "id": "G008",
+    "production": "digits",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(12345)\n",
+    "reject": "print(12_345)\n"
+  },
+  {
+    "id": "G009",
+    "production": "exponent",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(13.2e-4)\n",
+    "reject": "print(1.0e+)\n"
+  },
+  {
+    "id": "G010",
+    "production": "string",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/statements.inc",
+    "accept": "print(\"a\"\"b\",'c''d')\n",
+    "reject": "print('abc)\n"
+  },
+  {
+    "id": "G011",
+    "production": "comment",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/modules.inc",
+    "accept": "print(\"#\") # trailing\n",
+    "reject": "print(1 # missing close\n"
+  },
+  {
+    "id": "G012",
+    "production": "block",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "if 1:\n    print(4)\n",
+    "reject": "if 1:\n  print(4)\n"
+  },
+  {
+    "id": "G013",
+    "production": "statement",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "a=1\nprint(a)\n",
+    "reject": "unknown_command a\n"
+  },
+  {
+    "id": "G014",
+    "production": "assignment",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "a=1\nprint(a)\n",
+    "reject": "a==1\nprint(a)\n"
+  },
+  {
+    "id": "G015",
+    "production": "mutation",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/container_parser.inc",
+    "accept": "a=list[i32]()\na.append(4)\na[0]=7\nprint(a[0])\n",
+    "reject": "a=list[i32]()\na.unknown(4)\nprint(1)\n"
+  },
+  {
+    "id": "G016",
+    "production": "output",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/statements.inc",
+    "accept": "print(\"A\",1,2)\n",
+    "reject": "print()\n"
+  },
+  {
+    "id": "G017",
+    "production": "assertion",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "assert 2==2\n",
+    "reject": "assert\n"
+  },
+  {
+    "id": "G018",
+    "production": "transfer",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/loops.inc",
+    "accept": "for i in range(4):\n    break\nprint(1)\n",
+    "reject": "continue\nprint(1)\n"
+  },
+  {
+    "id": "G019",
+    "production": "conditional",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/statements.inc",
+    "accept": "if 1:\n    print(1)\nelif 0:\n    print(2)\nelse:\n    print(3)\n",
+    "reject": "if 0:\n    print(1)\nelse 1:\n    print(2)\n"
+  },
+  {
+    "id": "G020",
+    "production": "loop",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/loops.inc",
+    "accept": "n=i64(0)\nwhile n<2:\n    n=n+1\nprint(n)\n",
+    "reject": "for i range(4):\n    print(i)\n"
+  },
+  {
+    "id": "G021",
+    "production": "binding",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "for i: i64 in range(3):\n    print(i)\n",
+    "reject": "for i: i32 in range(3):\n    print(i)\n"
+  },
+  {
+    "id": "G022",
+    "production": "iterable",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/loops.inc",
+    "accept": "for i,s in enumerate(\"abc\"):\n    print(i,s)\n",
+    "reject": "for i,s in \"abc\":\n    print(s)\n"
+  },
+  {
+    "id": "G023",
+    "production": "cleanup",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/result.inc",
+    "accept": "def f(n: i64) -> i64:\n    if n>0:\n        defer f(0)\n    return n\nprint(f(1))\n",
+    "reject": "defer f(1)\nprint(1)\n"
+  },
+  {
+    "id": "G024",
+    "production": "write",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/statements.inc",
+    "accept": "write_text(\"example.txt\",\"ok\")\nprint(1)\n",
+    "reject": "write_bytes(\"example.txt\",i64(1))\nprint(1)\n"
+  },
+  {
+    "id": "G025",
+    "production": "declaration",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "def id(x):\n    return x\nprint(id(2))\n",
+    "reject": "def bad x:\n    return x\nprint(0)\n"
+  },
+  {
+    "id": "G026",
+    "production": "definition",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/procedures.inc",
+    "accept": "def inc(x: i64) -> i64:\n    return x+1\nprint(inc(2))\n",
+    "reject": "def bad(x: i64) -> i64:\n    y=x\nprint(0)\n"
+  },
+  {
+    "id": "G027",
+    "production": "parameters",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/generic.inc",
+    "accept": "def id[T](x: T) -> T:\n    return x\nprint(id(i32(1)))\n",
+    "reject": "def id[T,T](x: T) -> T:\n    return x\nprint(id(i32(1)))\n"
+  },
+  {
+    "id": "G028",
+    "production": "variable",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/generic.inc",
+    "accept": "def id[T: Integer](x: T) -> T:\n    return x\nprint(id(i32(1)))\n",
+    "reject": "def id[T: Integer](x: T) -> T:\n    return x\nprint(id(\"a\"))\n"
+  },
+  {
+    "id": "G029",
+    "production": "formal",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/procedures.inc",
+    "accept": "def f(x: i64,y: i64) -> i64:\n    return x+y\nprint(f(1,2))\n",
+    "reject": "def f(x: i64,y) -> i64:\n    return x\nprint(0)\n"
+  },
+  {
+    "id": "G030",
+    "production": "record",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/record_parser.inc",
+    "accept": "struct X:\n    value: i32\nprint(X(7).value)\n",
+    "reject": "cstruct X:\n    value: str\nprint(0)\n"
+  },
+  {
+    "id": "G031",
+    "production": "field",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/record_parser.inc",
+    "accept": "interface X:\n    field: f64\nprint(1)\n",
+    "reject": "struct X:\n    a: i32\n    a: i64\nprint(0)\n"
+  },
+  {
+    "id": "G032",
+    "production": "enumeration",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/record_parser.inc",
+    "accept": "enum E:\n    a\n    b\nassert E.a!=E.b\n",
+    "reject": "enum E:\n    a\n    a\nprint(0)\n"
+  },
+  {
+    "id": "G033",
+    "production": "type",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/procedures.inc",
+    "accept": "def ok1() -> Result[i64]:\n    return ok(1)\nprint(ok1().value)\n",
+    "reject": "def f() -> Unknown:\n    return 0\nprint(1)\n"
+  },
+  {
+    "id": "G034",
+    "production": "scalar",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/procedures.inc",
+    "accept": "def f() -> bytes:\n    return bytes(\"ok\")\nprint(hex(f()))\n",
+    "reject": "def f() -> f16:\n    return 1.0\nprint(1)\n"
+  },
+  {
+    "id": "G035",
+    "production": "inttype",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/integers.inc",
+    "accept": "print(i64(-9223372036854775808))\n",
+    "reject": "print(i8(128))\n"
+  },
+  {
+    "id": "G036",
+    "production": "collection",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/container_parser.inc",
+    "accept": "a=dict[str,i32]()\na[\"k\"]=5\nprint(a[\"k\"])\n",
+    "reject": "a=dict[i64,str]()\nprint(len(a))\n"
+  },
+  {
+    "id": "G037",
+    "production": "tensor",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/tensor_parser.inc",
+    "accept": "def first(x: tensor[f32,1]) -> f32:\n    return x[0]\nprint(first(ones(3)))\n",
+    "reject": "def f(x: tensor[f32,-1]) -> f32:\n    return f32(0)\nprint(0)\n"
+  },
+  {
+    "id": "G038",
+    "production": "callable",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/callable.inc",
+    "accept": "def g(x: i32) -> i32:\n    return x\ndef f(a: fn[i32,i32]) -> i32:\n    return a(1)\nprint(f(g))\n",
+    "reject": "def f(x: fn[]) -> i32:\n    return 1\nprint(0)\n"
+  },
+  {
+    "id": "G039",
+    "production": "native",
+    "profile": "1.4",
+    "implementation": "compiler/fxx/src/ffi_parser.inc",
+    "accept": "unsafe extern def absolute(x: f64) -> f64 = \"fabs\"\nprint(1)\n",
+    "reject": "unsafe extern def f(x: f64) -> f64 = \"bad-name\"\nprint(1)\n"
+  },
+  {
+    "id": "G040",
+    "production": "expr",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(1 or 0)\n",
+    "reject": "print(1 or)\n"
+  },
+  {
+    "id": "G041",
+    "production": "and_expr",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(1 and 0)\n",
+    "reject": "print(and 0)\n"
+  },
+  {
+    "id": "G042",
+    "production": "negation",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(not (1==0))\n",
+    "reject": "print(not)\n"
+  },
+  {
+    "id": "G043",
+    "production": "comparison",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(1<2)\n",
+    "reject": "print(1<2<3)\n"
+  },
+  {
+    "id": "G044",
+    "production": "relation",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(2>=2)\n",
+    "reject": "print(1=1)\n"
+  },
+  {
+    "id": "G045",
+    "production": "sum_expr",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(3-2+4)\n",
+    "reject": "print(3+)\n"
+  },
+  {
+    "id": "G046",
+    "production": "product",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(i64(-7)//3)\n",
+    "reject": "print(1 */ 2)\n"
+  },
+  {
+    "id": "G047",
+    "production": "factor",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(-2**2)\n",
+    "reject": "print(-\"abc\")\n"
+  },
+  {
+    "id": "G048",
+    "production": "power",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print((-2)**2)\n",
+    "reject": "print(2**0)\n"
+  },
+  {
+    "id": "G049",
+    "production": "postfix",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(\"a:b\".split(\":\")[0])\n",
+    "reject": "print(([1,2])[0)\n"
+  },
+  {
+    "id": "G050",
+    "production": "atom",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print((4+1))\n",
+    "reject": "print(())\n"
+  },
+  {
+    "id": "G051",
+    "production": "array",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print([[1,2],[3,4]])\n",
+    "reject": "print([[1,2],[3]])\n"
+  },
+  {
+    "id": "G052",
+    "production": "call",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(sqrt(f64(4)))\n",
+    "reject": "print(sqrt(1,2))\n"
+  },
+  {
+    "id": "G053",
+    "production": "args",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "print(min(2,3))\n",
+    "reject": "print(min(2,))\n"
+  },
+  {
+    "id": "G054",
+    "production": "section",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/tensor_parser.inc",
+    "accept": "print(arange(6)[1:4:2])\n",
+    "reject": "print(arange(3)[:::1])\n"
+  },
+  {
+    "id": "G055",
+    "production": "reduction",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/tensor_nodes.inc",
+    "accept": "print(sum(ones(5),lanes=2))\n",
+    "reject": "print(sum(ones(5),lanes=3))\n"
+  },
+  {
+    "id": "G056",
+    "production": "rank_zero",
+    "profile": "m1",
+    "implementation": "compiler/fxx/src/tensor_nodes.inc",
+    "accept": "print(sum(reshape(ones(1),())))\n",
+    "reject": "print(len(ones(())))\n"
+  },
+  {
+    "id": "G057",
+    "production": "kernel",
+    "profile": "kernel",
+    "implementation": "compiler/fxx/src/parser.f90",
+    "accept": "x=input(8)\nexport(x*2)\n",
+    "reject": "x=input(8)\nexport(x)\n"
+  }
+]

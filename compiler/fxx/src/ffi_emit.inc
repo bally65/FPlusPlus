@@ -139,6 +139,9 @@
         if(t==text_kind)then
           call put('if(index('//src//',c_null_char)/=0)call fpp_error("embedded NUL in C string",'//loc//')')
         end if
+        if(array_preview.and.t<=tensor_key)then
+          call put('if(size('//buffer_name(s%params(i))//')==0)call fpp_error("empty foreign tensor",'//loc//')')
+        end if
         if(indirect_c(t,s%prec(i)))call put('private'//str(i)//'='//src)
         if(.not.is_fn_type(t))cycle
         r=record_key-t

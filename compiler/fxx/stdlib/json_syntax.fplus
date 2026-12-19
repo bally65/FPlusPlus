@@ -1,0 +1,81 @@
+# Optional grammar-only check. No map construction or duplicate-key resolution.
+# Uses the same UTF-8 decoding, surrogate policy and depth limit as the public parser.
+from json import skip_ws, scan_string, scan_number, decimal_digit, ScannedText
+
+struct SyntaxCheck:
+    ok: i32
+    offset: i64
+    message: str
+
+def json_syntax(text: str) -> SyntaxCheck:
+    source=bytes(text)
+    n=len(source)
+    cursor=i64(0)
+    done=i64(0)
+    stack=list[i64]()
+    # 0/1/2 object start, key after a comma, end of pair
+    # 3/4/5 array start, value after a comma, end of item
+    while 1:
+        cursor=skip_ws(source,cursor)
+        if not stack:
+            if done:
+                if cursor==n:
+                    return SyntaxCheck(1,cursor,"")
+                return SyntaxCheck(0,cursor,"extra input")
+            done=i64(1)
+        else:
+            if cursor==n:
+                return SyntaxCheck(0,cursor,"unfinished container")
+            state=stack[-1]
+            ch=source[cursor]
+            if ((state==0 or state==2) and ch==125) or ((state==3 or state==5) and ch==93):
+                stack.remove(-1)
+                cursor=cursor+1
+                continue
+            if state==2 or state==5:
+                if ch!=44:
+                    return SyntaxCheck(0,cursor,"expected delimiter")
+                stack[-1]=state-1
+                cursor=cursor+1
+                continue
+            if state<2:
+                if ch!=34:
+                    return SyntaxCheck(0,cursor,"expected key")
+                key=scan_string(source,cursor)
+                if key.error:
+                    return SyntaxCheck(0,key.stop,key.error)
+                cursor=skip_ws(source,key.stop)
+                if cursor>=n or source[cursor]!=58:
+                    return SyntaxCheck(0,cursor,"expected colon")
+                cursor=skip_ws(source,cursor+1)
+                stack[-1]=i64(2)
+            else:
+                stack[-1]=i64(5)
+        if cursor>=n:
+            return SyntaxCheck(0,cursor,"expected value")
+        lead=source[cursor]
+        if lead==123 or lead==91:
+            if len(stack)>=256:
+                return SyntaxCheck(0,cursor,"nesting limit")
+            if lead==123:
+                stack.append(i64(0))
+            else:
+                stack.append(i64(3))
+            cursor=cursor+1
+        elif lead==34:
+            token=scan_string(source,cursor)
+            if token.error:
+                return SyntaxCheck(0,token.stop,token.error)
+            cursor=token.stop
+        elif lead==45 or decimal_digit(lead):
+            number=scan_number(source,cursor)
+            if number.error:
+                return SyntaxCheck(0,number.stop,number.error)
+            cursor=number.stop
+        elif source[cursor:cursor+4]==bytes("true") or source[cursor:cursor+4]==bytes("null"):
+            cursor=cursor+4
+        elif source[cursor:cursor+5]==bytes("false"):
+            cursor=cursor+5
+        else:
+            return SyntaxCheck(0,cursor,"invalid value")
+    return SyntaxCheck(0,cursor,"incomplete input")

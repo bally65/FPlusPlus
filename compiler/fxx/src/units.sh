@@ -106,7 +106,11 @@ fpp_separate_build() {
   (umask 077; mkdir -p "$unit_cache" "$build")
   [[ -d "$unit_cache" && -O "$unit_cache" ]] || { print -u2 'fpp: expected an owned module cache';return 2; }
   flags_unit=(-O3 -fno-fast-math -ffp-contract=off)
+  if [[ ${fc:t} == (gfortran|gfortran-<->) ]];then flags_unit+=(-fno-backtrace);fi
   if (( debug ));then flags_unit=(-O0 -g -fcheck=all -ftrapv -ffp-contract=off);fi
+  if [[ -n ${FPP_M1:-} && ${fc:t} == (gfortran|gfortran-<->) ]];then
+    flags_unit+=(-fno-unsafe-math-optimizations -frounding-math -fsignaling-nans -fprotect-parens)
+  fi
   if (( lto ));then flags_unit+=(-flto);fi
   files=("$host".part*.f90(N))
   if (( $#files ));then has_submodules=1;fi

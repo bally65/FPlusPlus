@@ -1,0 +1,24 @@
+# Atomic units. Reduced radial function u(0)=u(40)=0. The first eigenvalue
+# is the threshold where LDL^T has a nonpositive pivot (Sturm bisection).
+def energy(n: i64) -> f64:
+    h=f64(40)/f64(n+1)
+    diagonal=f64(1)/(h*h)
+    off2=(diagonal*f64(0.5))**2
+    lo=f64(-2)
+    hi=f64(0)
+    for iteration: i64 in range(64):
+        mid=(lo+hi)*f64(0.5)
+        pivot=diagonal-f64(1)/h-mid
+        for j: i64 in range(2,n+1):
+            if pivot<=0:
+                break
+            pivot=diagonal-f64(1)/(f64(j)*h)-mid-off2/pivot
+        if pivot<=0:
+            hi=mid
+        else:
+            lo=mid
+    return (lo+hi)*f64(0.5)
+
+n=int_arg(1,400)
+assert n>=10 and n<=100000
+print(n,energy(n))

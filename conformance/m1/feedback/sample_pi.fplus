@@ -1,0 +1,19 @@
+# Independent Monte Carlo workload. Each coordinate has exactly 26 bits.
+n=int_arg(1,50000000)
+st=int_arg(2,i64(88172645463325252))
+assert n>0 and st!=0
+inside=i64(0)
+started=monotime()
+for i: i64 in range(n):
+    st=bit_xor(st,shl(st,13))
+    st=bit_xor(st,shr(st,7))
+    st=bit_xor(st,shl(st,17))
+    x=f64(shr(st,38))
+    st=bit_xor(st,shl(st,13))
+    st=bit_xor(st,shr(st,7))
+    st=bit_xor(st,shl(st,17))
+    y=f64(shr(st,38))
+    if x*x+y*y < f64(4503599627370496.0):
+        inside=inside+1
+elapsed=monotime()-started
+print(inside,st,f64(4)*f64(inside)/f64(n),elapsed)

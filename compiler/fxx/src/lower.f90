@@ -2,8 +2,11 @@ module lower
   use tree
   implicit none
   integer::unit,gu,ng,leaves(16),nl,ops,current_first=1,unit_offset=0
+  integer,allocatable :: last_read(:)
+  integer :: checked_end=0,count_last=0,cleanup_slot=0
   logical::eligible,split_trig
-  logical,allocatable :: read_only(:)
+  logical::gnu_signed_lowering=.false.
+  logical,allocatable :: read_only(:),emit_body(:)
   integer,allocatable::fixed_text(:),destination(:)
   integer::map_h,map_w,period,fused_maps=0
 contains
@@ -19,6 +22,7 @@ contains
   include 'constant_text.inc'
   include 'container_emit.inc'
   include 'record_emit.inc'
+  include 'ieee_emit.inc'
   include 'session_emit.inc'
   include 'effects.inc'
   include 'tensors.inc'
@@ -139,6 +143,8 @@ contains
     case('text','concat','repeat','byte_len','text_len','ord','chr','text_at','text_slice','text_cmp','text_arg', &
          'read_text','read_bytes','str','bytes','hex','find','file_exists','parse_int','parse_real','writefile')
       barrier=.true.;v(i)%material=.true.
+    case('fp_probe','fp_bits','fp_from_bits','fma')
+      barrier=.true.;v(i)%material=.true.
     case('iop','icast','iabs','isum','int_arg','call','formal','nresult','monotime')
       barrier=.true.;v(i)%material=.true.
     case('rangestart','body','endbody','setret','break','continue','result','iterator')
@@ -151,7 +157,7 @@ contains
          'argmin','argmax','minval','maxval')
       v(i)%material=.true.
       barrier=.true.
-    case('sourcepoint', &
+    case('sourcepoint','cleanup', &
          'display','label','assertion','branch','otherwise','endbranch','loopstart','loopguard','loopend','update','save', &
          'csv','arg','argc','join','carry','copy','slice','index')
       barrier=.true.
@@ -183,7 +189,7 @@ contains
          'tensor_guarded','tensor_xor_ok','tensor_walsh','tensor_xor','tensor_fft','tensor_csr','tensor_band', &
              'csv','tensor_csv','tensor_init','tensor_at','tensor_bin','tensor_mat','tensor_slice','tensor_dim')
           call mark(j,.true.)
-        case('deferred','try_value','fields','join_fields','count_fields','strip_text')
+        case('fp_probe','fma','deferred','try_value','fields','join_fields','count_fields','strip_text')
           call mark(j,.true.)
         case('member')
           if(aux(j)==3.and.records(record_key-v(v(j)%a)%ty)%is_result)call mark(j,.true.)
@@ -322,7 +328,7 @@ contains
       return
     end if
     select case(v(i)%op)
-    case('sourcepoint', &
+    case('sourcepoint','cleanup', &
          'display','label','assertion','branch','otherwise','endbranch','loopstart','loopguard','loopend','update','save', &
          'body','endbody','setret','rangestart','break','continue','writefile','push_item','put_item','add_key', &
          'clear_store','remove','discard','reserve','tensor_put')
@@ -530,7 +536,9 @@ contains
       call put('end if')
       call put('end block')
   end subroutine
-  subroutine generate(i)
+  include 'count_emit.inc'
+  include 'checked_product.inc'
+  subroutine generate_node(i)
     integer,intent(in)::i
     integer::a,b,j,k
     character(:),allocatable::z,x,y,s,op
@@ -563,6 +571,8 @@ contains
       call put(z//'=merge(0._8,1._8,c_associated('//name(a)//'))')
     case('deferred')
       return
+    case('fp_probe','fp_bits','fp_from_bits','fma')
+      call emit_ieee(i)
     case('result_ok','result_err')
       call build_result(i)
     case('try_value')
@@ -617,7 +627,7 @@ contains
       call put('block')
       call put('integer(8) :: ticks,frequency')
       call put('call system_clock(ticks,frequency)')
-      call put('if(frequency<=0)error stop "missing monotonic clock"')
+      call put('if(frequency<=0)call fpp_error("missing monotonic clock",'//location(i)//')')
       call put(z//'=real(ticks,8)/real(frequency,8)')
       call put('end block')
     case('argc')
@@ -641,7 +651,7 @@ contains
       call put('real(8),allocatable::data(:)')
       call put('allocate(data(0:'//str(v(i)%n-1)//'))')
       call put('call read_table('//filepath(i)//',data,'//str(v(i)%d(2))//')')
-      if(v(i)%prec==4)call put('if(any(abs(data)>huge(1.0)))error stop "FP32 conversion overflow"')
+      if(v(i)%prec==4)call put('if(any(abs(data)>huge(1.0)))call fpp_error("FP32 conversion overflow",'//location(i)//')')
       call put(z//'=data')
       call put('end block')
     case('list')
@@ -658,8 +668,13 @@ contains
       end do
     case('index')
       call put(z//'='//ref(a))
-      call put('if(ibits(transfer(real('//z//',8),0_8),52,11)==2047)error stop "non-finite index"')
-      call put('if('//z//'<0.or.'//z//'>='//str(int(v(i)%x))//'.or.'//z//'/=aint('//z//'))error stop "index out of bounds"')
+      if(array_preview)then
+        call put('if('//z//'/=aint('//z//'))call fpp_error("fractional index",'//location(i)//')')
+        call put('if('//z//'<0)'//z//'='//z//'+'//str(int(v(i)%x)))
+      end if
+      call put('if(ibits(transfer(real('//z//',8),0_8),52,11)==2047)call fpp_error("non-finite index",'//location(i)//')')
+      call put('if('//z//'<0.or.'//z//'>='//str(int(v(i)%x))//'.or.'//z//'/=aint('//z//'))'// &
+        'call fpp_error("index out of bounds",'//location(i)//')')
     case('at')
       if(b>0)then
         call put(z//'='//name(a)//'(int('//ref(b)//'))')
@@ -803,6 +818,8 @@ contains
     call plan_text_constants()
     call plan_text_joins()
     call plan_destinations()
+    call plan_checked_products()
+    call plan_bodies()
     open(newunit=gu,file=device,status='replace')
     if(separate)then
       open(newunit=unit,file=host//'.api.f90',status='replace')
@@ -834,6 +851,7 @@ contains
     end if
     if(uses_tensor)then
       call put('integer,parameter :: fpp_tensor_max='//str(limit))
+      call put('logical,parameter :: array_preview='//merge('.true. ','.false.',array_preview))
       call runtime_part('tensor_decl.inc')
     end if
     call record_declarations()

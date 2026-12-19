@@ -1,0 +1,31 @@
+# Observe handle lifetime and cleanup through the checked library interface.
+from memory import View, allocate_buffer, release_buffer, borrow, read_byte, write_byte, allocation_stats, clear_pool
+from system_status import handles
+
+def leave_scope() -> Result[View]:
+    buffer=try(allocate_buffer(32,16,1))
+    defer release_buffer(buffer)
+    view=try(borrow(buffer,0,32))
+    assert write_byte(view,0,17).ok
+    assert read_byte(view,0).value==17
+    return ok(view)
+
+assert handles()==0
+rounds=int_arg(1,128)
+for t: i64 in range(rounds):
+    former=leave_scope()
+    assert former.ok
+    assert not read_byte(former.value,0).ok
+    assert not write_byte(former.value,0,23).ok
+    replacement=allocate_buffer(32,16,1).value
+    assert replacement.handle!=former.value.base.handle
+    assert not read_byte(former.value,0).ok
+    current=borrow(replacement,0,32).value
+    assert read_byte(current,0).value==0
+    assert release_buffer(replacement).ok
+    assert not release_buffer(replacement).ok
+    assert handles()==0
+    assert allocation_stats().live_bytes==0
+assert clear_pool()==32
+assert allocation_stats().retained_bytes==0
+print("LIFETIME-OK",rounds)

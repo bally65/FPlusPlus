@@ -31,7 +31,7 @@ fpp_compile_identity() {
 
 fpp_cache_key() {
   {
-    print -r -- "fpp-cpu-objects-v1 $jit $debug ${FPP_VERIFY_EACH:-0}"
+    print -r -- "fpp-cpu-objects-v2 $jit $debug ${FPP_M1:-0} ${FPP_VERIFY_EACH:-0}"
     if ((jit)); then
       fpp_compile_identity flang
       fpp_compile_identity "$llvm_bin/opt"

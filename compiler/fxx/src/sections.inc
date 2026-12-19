@@ -61,8 +61,13 @@
         if(items>1)delta(sub)=stride*inc
         offset=offset+start*stride
       else if(v(first)%op=='const'.and.v(first)%prec==0)then
-        n=whole(first,.true.)
-        if(n>=axis)call fail('index out of bounds')
+        if(array_preview)then
+          n=section_int(first)
+          if(n<0)n=n+axis
+        else
+          n=whole(first,.true.)
+        end if
+        if(n<0.or.n>=axis)call fail('index out of bounds')
         offset=offset+n*stride
       else
         if(library.or.axes(first)>0.or.v(first)%ty<0)call fail('runtime index requires a program scalar')

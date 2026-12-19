@@ -1,0 +1,1850 @@
+{
+  "revision": "0fc74ac15fa57e322624f598b286e2f5840b6c1d",
+  "baseline": "e799cdbab7fac80f41afde01ade362c2b965f6a3",
+  "seed": 20261219,
+  "samples": 50000000,
+  "rounds": 15,
+  "toolchain": {
+    "clang": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+    "gfortran": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "flang": "Homebrew flang version 23.1.7"
+  },
+  "os": [
+    "Darwin",
+    "27.2.0",
+    "arm64"
+  ],
+  "trials": [
+    {
+      "case": "sample_pi",
+      "trial": 0,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14459991455078125,
+      "wall_ns": 147812750
+    },
+    {
+      "case": "sample_pi",
+      "trial": 0,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.1928558349609375,
+      "wall_ns": 196176875
+    },
+    {
+      "case": "sample_pi",
+      "trial": 0,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13711905479431152,
+      "wall_ns": 140807958
+    },
+    {
+      "case": "sample_pi",
+      "trial": 0,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5112292766571045,
+      "wall_ns": 514102375
+    },
+    {
+      "case": "sample_pi",
+      "trial": 0,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13874399999622256,
+      "wall_ns": 141505541
+    },
+    {
+      "case": "sample_pi",
+      "trial": 1,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14044618606567383,
+      "wall_ns": 143447084
+    },
+    {
+      "case": "sample_pi",
+      "trial": 1,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5123748779296875,
+      "wall_ns": 515708583
+    },
+    {
+      "case": "sample_pi",
+      "trial": 1,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13876799994613975,
+      "wall_ns": 141345167
+    },
+    {
+      "case": "sample_pi",
+      "trial": 1,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13680267333984375,
+      "wall_ns": 139858084
+    },
+    {
+      "case": "sample_pi",
+      "trial": 1,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.1925058364868164,
+      "wall_ns": 195513958
+    },
+    {
+      "case": "sample_pi",
+      "trial": 2,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5117831230163574,
+      "wall_ns": 514842667
+    },
+    {
+      "case": "sample_pi",
+      "trial": 2,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13768792152404785,
+      "wall_ns": 141244333
+    },
+    {
+      "case": "sample_pi",
+      "trial": 2,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14079737663269043,
+      "wall_ns": 143822916
+    },
+    {
+      "case": "sample_pi",
+      "trial": 2,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13825199997518212,
+      "wall_ns": 140550083
+    },
+    {
+      "case": "sample_pi",
+      "trial": 2,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19224810600280762,
+      "wall_ns": 195300000
+    },
+    {
+      "case": "sample_pi",
+      "trial": 3,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13962888717651367,
+      "wall_ns": 142405917
+    },
+    {
+      "case": "sample_pi",
+      "trial": 3,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5115451812744141,
+      "wall_ns": 514763375
+    },
+    {
+      "case": "sample_pi",
+      "trial": 3,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13756322860717773,
+      "wall_ns": 140864750
+    },
+    {
+      "case": "sample_pi",
+      "trial": 3,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19278478622436523,
+      "wall_ns": 195830417
+    },
+    {
+      "case": "sample_pi",
+      "trial": 3,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13913899997714907,
+      "wall_ns": 141505625
+    },
+    {
+      "case": "sample_pi",
+      "trial": 4,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13671088218688965,
+      "wall_ns": 140047167
+    },
+    {
+      "case": "sample_pi",
+      "trial": 4,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19243907928466797,
+      "wall_ns": 195354125
+    },
+    {
+      "case": "sample_pi",
+      "trial": 4,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.512721061706543,
+      "wall_ns": 515810916
+    },
+    {
+      "case": "sample_pi",
+      "trial": 4,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13853600004222244,
+      "wall_ns": 140964333
+    },
+    {
+      "case": "sample_pi",
+      "trial": 4,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14052391052246094,
+      "wall_ns": 143160875
+    },
+    {
+      "case": "sample_pi",
+      "trial": 5,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14125299453735352,
+      "wall_ns": 144590375
+    },
+    {
+      "case": "sample_pi",
+      "trial": 5,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5127360820770264,
+      "wall_ns": 516284959
+    },
+    {
+      "case": "sample_pi",
+      "trial": 5,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19345808029174805,
+      "wall_ns": 197096791
+    },
+    {
+      "case": "sample_pi",
+      "trial": 5,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.1406841278076172,
+      "wall_ns": 144071250
+    },
+    {
+      "case": "sample_pi",
+      "trial": 5,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13892699999269098,
+      "wall_ns": 141210083
+    },
+    {
+      "case": "sample_pi",
+      "trial": 6,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.1413199999369681,
+      "wall_ns": 143772042
+    },
+    {
+      "case": "sample_pi",
+      "trial": 6,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14067292213439941,
+      "wall_ns": 143968666
+    },
+    {
+      "case": "sample_pi",
+      "trial": 6,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5122950077056885,
+      "wall_ns": 515303375
+    },
+    {
+      "case": "sample_pi",
+      "trial": 6,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.1376938819885254,
+      "wall_ns": 141010917
+    },
+    {
+      "case": "sample_pi",
+      "trial": 6,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19288277626037598,
+      "wall_ns": 195666042
+    },
+    {
+      "case": "sample_pi",
+      "trial": 7,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13793683052062988,
+      "wall_ns": 141161417
+    },
+    {
+      "case": "sample_pi",
+      "trial": 7,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14119696617126465,
+      "wall_ns": 144250875
+    },
+    {
+      "case": "sample_pi",
+      "trial": 7,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5133423805236816,
+      "wall_ns": 516572416
+    },
+    {
+      "case": "sample_pi",
+      "trial": 7,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13885899994056672,
+      "wall_ns": 141467500
+    },
+    {
+      "case": "sample_pi",
+      "trial": 7,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19303393363952637,
+      "wall_ns": 195872666
+    },
+    {
+      "case": "sample_pi",
+      "trial": 8,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13887900009285659,
+      "wall_ns": 140851917
+    },
+    {
+      "case": "sample_pi",
+      "trial": 8,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19336986541748047,
+      "wall_ns": 196239584
+    },
+    {
+      "case": "sample_pi",
+      "trial": 8,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13763713836669922,
+      "wall_ns": 140639875
+    },
+    {
+      "case": "sample_pi",
+      "trial": 8,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5123341083526611,
+      "wall_ns": 515441959
+    },
+    {
+      "case": "sample_pi",
+      "trial": 8,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14137816429138184,
+      "wall_ns": 144624375
+    },
+    {
+      "case": "sample_pi",
+      "trial": 9,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13790011405944824,
+      "wall_ns": 141152708
+    },
+    {
+      "case": "sample_pi",
+      "trial": 9,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13872799999080598,
+      "wall_ns": 141038750
+    },
+    {
+      "case": "sample_pi",
+      "trial": 9,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14040613174438477,
+      "wall_ns": 143495042
+    },
+    {
+      "case": "sample_pi",
+      "trial": 9,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19255614280700684,
+      "wall_ns": 195576750
+    },
+    {
+      "case": "sample_pi",
+      "trial": 9,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5121657848358154,
+      "wall_ns": 515297625
+    },
+    {
+      "case": "sample_pi",
+      "trial": 10,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13975999993272126,
+      "wall_ns": 142071125
+    },
+    {
+      "case": "sample_pi",
+      "trial": 10,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14032411575317383,
+      "wall_ns": 143238750
+    },
+    {
+      "case": "sample_pi",
+      "trial": 10,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19259381294250488,
+      "wall_ns": 195523208
+    },
+    {
+      "case": "sample_pi",
+      "trial": 10,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.137833833694458,
+      "wall_ns": 140764083
+    },
+    {
+      "case": "sample_pi",
+      "trial": 10,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5218508243560791,
+      "wall_ns": 524869709
+    },
+    {
+      "case": "sample_pi",
+      "trial": 11,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13882207870483398,
+      "wall_ns": 142494208
+    },
+    {
+      "case": "sample_pi",
+      "trial": 11,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5139269828796387,
+      "wall_ns": 517151792
+    },
+    {
+      "case": "sample_pi",
+      "trial": 11,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.1394210000289604,
+      "wall_ns": 141756625
+    },
+    {
+      "case": "sample_pi",
+      "trial": 11,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14075207710266113,
+      "wall_ns": 143620542
+    },
+    {
+      "case": "sample_pi",
+      "trial": 11,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19329404830932617,
+      "wall_ns": 196478666
+    },
+    {
+      "case": "sample_pi",
+      "trial": 12,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.1392230987548828,
+      "wall_ns": 142427416
+    },
+    {
+      "case": "sample_pi",
+      "trial": 12,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13998700003139675,
+      "wall_ns": 142503667
+    },
+    {
+      "case": "sample_pi",
+      "trial": 12,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5124258995056152,
+      "wall_ns": 515845041
+    },
+    {
+      "case": "sample_pi",
+      "trial": 12,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14114117622375488,
+      "wall_ns": 144676875
+    },
+    {
+      "case": "sample_pi",
+      "trial": 12,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19526386260986328,
+      "wall_ns": 198350084
+    },
+    {
+      "case": "sample_pi",
+      "trial": 13,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19467401504516602,
+      "wall_ns": 197890958
+    },
+    {
+      "case": "sample_pi",
+      "trial": 13,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14055500004906207,
+      "wall_ns": 143048334
+    },
+    {
+      "case": "sample_pi",
+      "trial": 13,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14289283752441406,
+      "wall_ns": 145913833
+    },
+    {
+      "case": "sample_pi",
+      "trial": 13,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5128848552703857,
+      "wall_ns": 516328541
+    },
+    {
+      "case": "sample_pi",
+      "trial": 13,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13885998725891113,
+      "wall_ns": 142351041
+    },
+    {
+      "case": "sample_pi",
+      "trial": 14,
+      "mode": "cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13887524604797363,
+      "wall_ns": 141741042
+    },
+    {
+      "case": "sample_pi",
+      "trial": 14,
+      "mode": "clang",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.13972099998500198,
+      "wall_ns": 141863625
+    },
+    {
+      "case": "sample_pi",
+      "trial": 14,
+      "mode": "base_llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.19348883628845215,
+      "wall_ns": 196237208
+    },
+    {
+      "case": "sample_pi",
+      "trial": 14,
+      "mode": "llvm",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.14203500747680664,
+      "wall_ns": 144845959
+    },
+    {
+      "case": "sample_pi",
+      "trial": 14,
+      "mode": "base_cpu",
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "kernel_s": 0.5146999359130859,
+      "wall_ns": 517943875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 0,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03175234794616699,
+      "wall_ns": 35863083
+    },
+    {
+      "case": "reciprocals",
+      "trial": 0,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.031857967376708984,
+      "wall_ns": 34686750
+    },
+    {
+      "case": "reciprocals",
+      "trial": 0,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.0337369441986084,
+      "wall_ns": 36670000
+    },
+    {
+      "case": "reciprocals",
+      "trial": 0,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.031723976135253906,
+      "wall_ns": 34577791
+    },
+    {
+      "case": "reciprocals",
+      "trial": 0,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.02691800007596612,
+      "wall_ns": 29111875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 1,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03673887252807617,
+      "wall_ns": 40174875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 1,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.033804893493652344,
+      "wall_ns": 37320917
+    },
+    {
+      "case": "reciprocals",
+      "trial": 1,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03194785118103027,
+      "wall_ns": 35110917
+    },
+    {
+      "case": "reciprocals",
+      "trial": 1,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.025145999970845878,
+      "wall_ns": 27147250
+    },
+    {
+      "case": "reciprocals",
+      "trial": 1,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03235125541687012,
+      "wall_ns": 35105042
+    },
+    {
+      "case": "reciprocals",
+      "trial": 2,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.033373117446899414,
+      "wall_ns": 36001667
+    },
+    {
+      "case": "reciprocals",
+      "trial": 2,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.031588077545166016,
+      "wall_ns": 34458500
+    },
+    {
+      "case": "reciprocals",
+      "trial": 2,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03346991539001465,
+      "wall_ns": 35976125
+    },
+    {
+      "case": "reciprocals",
+      "trial": 2,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03174090385437012,
+      "wall_ns": 34650875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 2,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.02545100008137524,
+      "wall_ns": 27462000
+    },
+    {
+      "case": "reciprocals",
+      "trial": 3,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.031369924545288086,
+      "wall_ns": 34632917
+    },
+    {
+      "case": "reciprocals",
+      "trial": 3,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.031720876693725586,
+      "wall_ns": 34331667
+    },
+    {
+      "case": "reciprocals",
+      "trial": 3,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.025897999992594123,
+      "wall_ns": 27985792
+    },
+    {
+      "case": "reciprocals",
+      "trial": 3,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03296995162963867,
+      "wall_ns": 35480834
+    },
+    {
+      "case": "reciprocals",
+      "trial": 3,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.034822940826416016,
+      "wall_ns": 37372917
+    },
+    {
+      "case": "reciprocals",
+      "trial": 4,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.033628225326538086,
+      "wall_ns": 36152875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 4,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.02532800007611513,
+      "wall_ns": 27359875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 4,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03177189826965332,
+      "wall_ns": 34433416
+    },
+    {
+      "case": "reciprocals",
+      "trial": 4,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.034619808197021484,
+      "wall_ns": 37492708
+    },
+    {
+      "case": "reciprocals",
+      "trial": 4,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.031633853912353516,
+      "wall_ns": 34516416
+    },
+    {
+      "case": "reciprocals",
+      "trial": 5,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.031311988830566406,
+      "wall_ns": 34009375
+    },
+    {
+      "case": "reciprocals",
+      "trial": 5,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03384900093078613,
+      "wall_ns": 36383834
+    },
+    {
+      "case": "reciprocals",
+      "trial": 5,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03346109390258789,
+      "wall_ns": 35992417
+    },
+    {
+      "case": "reciprocals",
+      "trial": 5,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03191995620727539,
+      "wall_ns": 34805875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 5,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.024875000002793968,
+      "wall_ns": 26708000
+    },
+    {
+      "case": "reciprocals",
+      "trial": 6,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03489995002746582,
+      "wall_ns": 37736292
+    },
+    {
+      "case": "reciprocals",
+      "trial": 6,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03104114532470703,
+      "wall_ns": 33917875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 6,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03364205360412598,
+      "wall_ns": 36411333
+    },
+    {
+      "case": "reciprocals",
+      "trial": 6,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03182196617126465,
+      "wall_ns": 34772208
+    },
+    {
+      "case": "reciprocals",
+      "trial": 6,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.025500999996438622,
+      "wall_ns": 27323750
+    },
+    {
+      "case": "reciprocals",
+      "trial": 7,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.02508199994917959,
+      "wall_ns": 26872500
+    },
+    {
+      "case": "reciprocals",
+      "trial": 7,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.033686161041259766,
+      "wall_ns": 36392292
+    },
+    {
+      "case": "reciprocals",
+      "trial": 7,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.033648014068603516,
+      "wall_ns": 36233500
+    },
+    {
+      "case": "reciprocals",
+      "trial": 7,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03166627883911133,
+      "wall_ns": 34693167
+    },
+    {
+      "case": "reciprocals",
+      "trial": 7,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.032244205474853516,
+      "wall_ns": 34867458
+    },
+    {
+      "case": "reciprocals",
+      "trial": 8,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.025163000100292265,
+      "wall_ns": 27191042
+    },
+    {
+      "case": "reciprocals",
+      "trial": 8,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.0336761474609375,
+      "wall_ns": 36214875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 8,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03183269500732422,
+      "wall_ns": 34791875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 8,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03499293327331543,
+      "wall_ns": 37612458
+    },
+    {
+      "case": "reciprocals",
+      "trial": 8,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03127574920654297,
+      "wall_ns": 34140750
+    },
+    {
+      "case": "reciprocals",
+      "trial": 9,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03184175491333008,
+      "wall_ns": 34541917
+    },
+    {
+      "case": "reciprocals",
+      "trial": 9,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03458404541015625,
+      "wall_ns": 37221333
+    },
+    {
+      "case": "reciprocals",
+      "trial": 9,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.02610699995420873,
+      "wall_ns": 27856750
+    },
+    {
+      "case": "reciprocals",
+      "trial": 9,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03347897529602051,
+      "wall_ns": 35826583
+    },
+    {
+      "case": "reciprocals",
+      "trial": 9,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03214383125305176,
+      "wall_ns": 34897125
+    },
+    {
+      "case": "reciprocals",
+      "trial": 10,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.034741878509521484,
+      "wall_ns": 37172542
+    },
+    {
+      "case": "reciprocals",
+      "trial": 10,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.025910999975167215,
+      "wall_ns": 27715125
+    },
+    {
+      "case": "reciprocals",
+      "trial": 10,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03219199180603027,
+      "wall_ns": 34568875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 10,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03184390068054199,
+      "wall_ns": 34501250
+    },
+    {
+      "case": "reciprocals",
+      "trial": 10,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03155708312988281,
+      "wall_ns": 34254875
+    },
+    {
+      "case": "reciprocals",
+      "trial": 11,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03349876403808594,
+      "wall_ns": 36197625
+    },
+    {
+      "case": "reciprocals",
+      "trial": 11,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03183293342590332,
+      "wall_ns": 34575666
+    },
+    {
+      "case": "reciprocals",
+      "trial": 11,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.025048999930731952,
+      "wall_ns": 26867833
+    },
+    {
+      "case": "reciprocals",
+      "trial": 11,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03188800811767578,
+      "wall_ns": 34546916
+    },
+    {
+      "case": "reciprocals",
+      "trial": 11,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.033483028411865234,
+      "wall_ns": 36159416
+    },
+    {
+      "case": "reciprocals",
+      "trial": 12,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.02618299995083362,
+      "wall_ns": 27944792
+    },
+    {
+      "case": "reciprocals",
+      "trial": 12,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03143906593322754,
+      "wall_ns": 34369250
+    },
+    {
+      "case": "reciprocals",
+      "trial": 12,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03261995315551758,
+      "wall_ns": 35376167
+    },
+    {
+      "case": "reciprocals",
+      "trial": 12,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.033408164978027344,
+      "wall_ns": 36265709
+    },
+    {
+      "case": "reciprocals",
+      "trial": 12,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03182673454284668,
+      "wall_ns": 34736625
+    },
+    {
+      "case": "reciprocals",
+      "trial": 13,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.0335538387298584,
+      "wall_ns": 35971416
+    },
+    {
+      "case": "reciprocals",
+      "trial": 13,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03200817108154297,
+      "wall_ns": 35006166
+    },
+    {
+      "case": "reciprocals",
+      "trial": 13,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03055739402770996,
+      "wall_ns": 33081333
+    },
+    {
+      "case": "reciprocals",
+      "trial": 13,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.025802999967709184,
+      "wall_ns": 27743625
+    },
+    {
+      "case": "reciprocals",
+      "trial": 13,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03191089630126953,
+      "wall_ns": 34544250
+    },
+    {
+      "case": "reciprocals",
+      "trial": 14,
+      "mode": "base_llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03481125831604004,
+      "wall_ns": 37573334
+    },
+    {
+      "case": "reciprocals",
+      "trial": 14,
+      "mode": "base_cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03193211555480957,
+      "wall_ns": 34654750
+    },
+    {
+      "case": "reciprocals",
+      "trial": 14,
+      "mode": "cpu",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.03116607666015625,
+      "wall_ns": 33981666
+    },
+    {
+      "case": "reciprocals",
+      "trial": 14,
+      "mode": "clang",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.02574300009291619,
+      "wall_ns": 27567334
+    },
+    {
+      "case": "reciprocals",
+      "trial": 14,
+      "mode": "llvm",
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "kernel_s": 0.032980918884277344,
+      "wall_ns": 35702959
+    }
+  ],
+  "solve_build_s": {
+    "base_cpu": [
+      0.687898292,
+      0.697043708,
+      0.673854209,
+      0.671891625,
+      0.673814083,
+      0.675449541,
+      0.675346792
+    ],
+    "cpu": [
+      0.662496667,
+      0.667952292,
+      0.663624667,
+      0.664290084,
+      0.665152916,
+      0.665871458,
+      0.66717
+    ],
+    "cache": [
+      0.055504084,
+      0.042804167,
+      0.041284459,
+      0.042052542,
+      0.04287925,
+      0.040467208,
+      0.041552833
+    ]
+  },
+  "cpu": "Apple M5",
+  "inputs": {
+    "case_names.fplus": "60292908341608fa9e06ebef8f32666c18237068e203ef91396bde37ddcd3fd7",
+    "hydrogen.fplus": "d6546d643c48b16322098fb1456de0b4db9c6560d58c6dedccd89e9a79260963",
+    "matmul_error.fplus": "d6d494953e20ec43002e4c44fb6d49e550fd28ad9fe9cec0b7325069a7da2dd4",
+    "overflow.fplus": "a22356a9c0c816a2b454e7ec7fb102882a4f2b23a54bb81a2c6e94de16bb1444",
+    "range_hint.fplus": "cf4a4eec70c4e9bc98f73c10218be0c52be03bd515257c9e2e471141e8594a94",
+    "reciprocals.c": "8a8a5f3ee1169c1706b6381aacf4c903865a8939896d7f08021a85a39a51d6ef",
+    "reciprocals.fplus": "a3833d76da52c81dc30e6a0acb49dcdff178214bd3c78a369fc23b39060fa72f",
+    "sample_pi.c": "c8190ec380c3e6d32077dedec8a1e215fada895bb782d2d4d7274c8e9e2ac28b",
+    "sample_pi.fplus": "0cd6e146027d5c26dd28a74c76e1a3e6fd962630943edbb2229d5eca9b507e48",
+    "solve.fplus": "cb6f67496a732efdf84187f24c2a5bbe9e04b509dfbef5a797ca9a9a226baee4",
+    "sum32.fplus": "eb9d78b60235fa66e48f0884186278b579c405784c9ad607309978f9dfe500cd",
+    "unicode.fplus": "73988ba8ad025022d4a2c5d386943817d275785635b85278bb1b3ebe9592da95"
+  },
+  "summary": {
+    "sample_pi": {
+      "values": [
+        39267859,
+        -4808832633341995013,
+        "0x1.921a56178ebcfp+1"
+      ],
+      "clang": {
+        "kernel_s": 0.13892699999269098,
+        "wall_ns": 141505541
+      },
+      "base_cpu": {
+        "kernel_s": 0.5124258995056152,
+        "wall_ns": 515810916
+      },
+      "base_llvm": {
+        "kernel_s": 0.19288277626037598,
+        "wall_ns": 195872666
+      },
+      "cpu": {
+        "kernel_s": 0.137833833694458,
+        "clang_over_kernel_s": [
+          1.0040967896449489,
+          1.0090227226524338,
+          1.0143661418181045
+        ],
+        "base_cpu_over_kernel_s": [
+          3.6806097844998837,
+          3.7186186050864674,
+          3.750404163186009
+        ],
+        "wall_ns": 141152708,
+        "clang_over_wall_ns": [
+          0.994823768556263,
+          1.0021683191236312,
+          1.0106327997457767
+        ],
+        "base_cpu_over_wall_ns": [
+          3.621810010230053,
+          3.654155971281769,
+          3.687370570584965
+        ]
+      },
+      "llvm": {
+        "kernel_s": 0.14075207710266113,
+        "clang_over_kernel_s": [
+          0.9819217039522785,
+          0.9875101204214803,
+          0.9964915053806501
+        ],
+        "base_llvm_over_kernel_s": [
+          1.3622615982193516,
+          1.37067329401739,
+          1.3806941394630887
+        ],
+        "wall_ns": 143968666,
+        "clang_over_wall_ns": [
+          0.9739154758663607,
+          0.9828823911560651,
+          0.9936779874111551
+        ],
+        "base_llvm_over_wall_ns": [
+          1.3547993285749864,
+          1.3629512718634558,
+          1.3709867869346777
+        ]
+      }
+    },
+    "reciprocals": {
+      "values": [
+        "0x1.a51a65cf13fb7p+0"
+      ],
+      "clang": {
+        "kernel_s": 0.025500999996438622,
+        "wall_ns": 27462000
+      },
+      "base_cpu": {
+        "kernel_s": 0.03183269500732422,
+        "wall_ns": 34654750
+      },
+      "base_llvm": {
+        "kernel_s": 0.03347897529602051,
+        "wall_ns": 36159416
+      },
+      "cpu": {
+        "kernel_s": 0.031720876693725586,
+        "clang_over_kernel_s": [
+          0.785530404981523,
+          0.8057153856541059,
+          0.832817361891186
+        ],
+        "base_cpu_over_kernel_s": [
+          0.982076573845403,
+          1.0043638172472529,
+          1.0194164407760484
+        ],
+        "wall_ns": 34516416,
+        "clang_over_wall_ns": [
+          0.7731854454271303,
+          0.7969586604176038,
+          0.8151597182857447
+        ],
+        "base_cpu_over_wall_ns": [
+          0.98982128183912,
+          1.007192406920183,
+          1.0234200128641
+        ]
+      },
+      "llvm": {
+        "kernel_s": 0.033648014068603516,
+        "clang_over_kernel_s": [
+          0.7348813648490822,
+          0.7531768278038526,
+          0.7978790229933288
+        ],
+        "base_llvm_over_kernel_s": [
+          0.9201396550157696,
+          0.9995302624836303,
+          1.0391014386044404
+        ],
+        "wall_ns": 36233500,
+        "clang_over_wall_ns": [
+          0.7340622761196635,
+          0.7504188325101968,
+          0.7899327250462155
+        ],
+        "base_llvm_over_wall_ns": [
+          0.9289616209135685,
+          0.9989444335091046,
+          1.0385914075362679
+        ]
+      }
+    },
+    "solve_base_cpu_s": 0.675346792,
+    "solve_cpu_s": 0.665152916,
+    "solve_cache_s": 0.042052542
+  }
+}

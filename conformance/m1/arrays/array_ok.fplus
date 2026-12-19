@@ -1,0 +1,102 @@
+# Native CPU extension tests. All result checks happen in F++.
+def plus_one(x: tensor[f32,0]) -> tensor[f32,0]:
+    return x+f32(1)
+
+n=int_arg(1,4)
+z=int_arg(2,0)
+assert n>=2 and z==0
+
+# Rank zero has one value. Zero-length axes have no values.
+one=ones(())
+none=zeros(())
+assert rank(one)==0 and size(one)==1
+assert rank(none)==0 and size(none)==1
+assert sum(one)==1 and sum(none)==0
+assert sum(plus_one(one))==2
+assert sum(one+one)==2
+assert sum(one+arange(n))==n*(n+1)/2
+assert size(zeros((3)))==3
+
+fixed=arange(4)
+assert fixed[-1]==3 and fixed[-4]==0
+assert size(fixed[2:2])==0
+assert size(fixed[4:6])==0
+assert size(fixed[-20:20])==4
+assert size(fixed[1:2:-1])==0
+assert sum(fixed[::-1])==6
+assert size(fixed[:-1:-1])==0
+assert fixed[-2::-1][0]==2
+assert size(arange(n)[n:n])==0
+
+a=arange(n,3)
+assert a[-1,-1]==f32(3*n-1)
+assert a[-n,-3]==0
+assert sum(a[-1,:])==f32(9*n-6)
+assert sum(a[:,-1])==(n*(3*n+1))/2
+a[-1,-2]=f32(19)
+assert a[n-1,1]==19
+big=arange(n,2,1,1,1)
+assert big[-1,-1,-1,-1,-1]==f32(2*n-1)
+big[-1,-1,-1,-1,-1]=f32(17)
+assert big[n-1,1,0,0,0]==17
+
+b=zeros(z,n)
+assert rank(b)==2 and size(b)==0
+assert dim(b,0)==0 and dim(b,1)==n
+assert size(b[:,::-1])==0
+assert size(b[::-1,:])==0
+assert size(b[:,-1])==0
+assert size(reshape(b,n,0))==0
+assert size(reshape(b,0,0,2))==0
+assert size(b+ones(1,n))==0
+assert size(ones(1,n)+b)==0
+assert size(zeros(n,z)+ones(n,1))==0
+assert size(transpose(zeros(n,z)))==0
+assert dim(transpose(b),1)==0
+assert size(softmax(zeros(n,z)))==0
+assert size(log_softmax(zeros(n,z)))==0
+assert size(flatten(b))==0
+assert sum(b)==0
+assert sum(b,lanes=8)==0
+assert sum(b*f32(3)+f32(1))==0
+assert dot(b,b)==0
+assert norm(b)==0
+assert isnan(mean(b))
+assert isnan(mean(b*f32(2)))
+assert isnan(variance(b))
+assert isnan(stddev(b))
+by_col=sum(b,axis=0)
+assert len(by_col)==n and sum(by_col)==0
+assert size(sum(b,axis=1))==0
+assert size(sum(b,axis=1,keepdims=1))==0
+assert size(max(b,axis=1))==0
+assert sum(isnan(mean(b,axis=0)))==f32(n)
+assert sum(isnan(variance(b,axis=0)))==f32(n)
+assert sum(isnan(stddev(b,axis=0)))==f32(n)
+assert sum(norm(b,axis=0))==0
+assert sum(sum(zeros(n,z),axis=1))==0
+
+v=zeros(z)
+assert v @ v ==0
+assert size(zeros(0,n)@ones(n,3))==0
+assert size(ones(3,n)@zeros(n,0))==0
+out=zeros(8,z)@zeros(z,8)
+assert size(out)==64 and sum(out)==0
+assert min(out)==0 and max(out)==0
+out64=f64(zeros(4,z))@f64(zeros(z,16))
+assert size(out64)==64 and sum(out64)==0
+assert size(zeros(0,1,3,n)@ones(1,2,n,4))==0
+col=zeros(n,z)@zeros(z,1)
+assert dim(col,0)==n and dim(col,1)==1 and sum(col)==0
+assert sum(ones(n,2)@ones(2,3))==f32(6*n)
+single=reshape(f64(ones(1)),())
+assert rank(single)==0 and size(single)==1 and sum(single)==1
+restored=reshape(single,1,1)
+assert size(restored)==1 and restored[0,0]==1
+q=reshape(arange(24),2,-1,3)
+assert dim(q,1)==4 and q[1,3,2]==23
+r=reshape(arange(n,3),-1,n)
+assert dim(r,0)==3 and dim(r,1)==n
+e=reshape(v,-1,2)
+assert dim(e,0)==0 and dim(e,1)==2
+print("ARRAY-OK",n)

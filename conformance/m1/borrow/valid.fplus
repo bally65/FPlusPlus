@@ -1,0 +1,45 @@
+import memory as m
+from system_status import handles
+
+def first(p: m.View) -> Result[i64]:
+    v=try(m.subview(p,0,p.length))
+    return m.read_byte(v,0)
+
+def make(n: i64) -> Result[m.Buffer]:
+    a=try(m.allocate_buffer(n,16,1))
+    return ok(a)
+
+def edit(n: i64, at: i64) -> Result[i64]:
+    a=try(make(n))
+    defer m.release_buffer(a)
+    window=try(m.borrow(a,0,n))
+    change=try(m.write_byte(window,at,99))
+    if at==0:
+        return first(window)
+    return m.read_byte(window,at)
+
+def matrix() -> Result[f64]:
+    a=try(m.allocate_matrix(2,3,0,64,1))
+    defer m.release_buffer(a.base)
+    changed=try(m.store(a,0,2,f64(17)))
+    return m.load(a,0,2)
+
+assert handles()==0
+iterations=int_arg(1,256)
+for j: i64 in range(iterations):
+    assert edit(16,0).value==99
+    assert edit(16,1).value==99
+    assert not edit(16,16).ok
+    assert matrix().value==17
+    assert handles()==0
+owner=m.allocate_buffer(16,32,1).value
+left=m.borrow(owner,0,4).value
+right=m.borrow(owner,4,12).value
+assert m.write_byte(left,0,7).ok
+assert m.write_byte(right,0,11).ok
+assert m.read_byte(left,0).value==7
+assert m.read_byte(right,0).value==11
+assert m.release_buffer(owner).ok
+assert m.with_buffer(8,16,1,first).value==0
+assert m.allocation_stats().live_bytes==0 and handles()==0
+print("BORROW-OK",iterations)

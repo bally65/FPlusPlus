@@ -12,6 +12,10 @@
     if(rc/=0)call fail('cannot read '//path)
     nfiles=nfiles+1
     files(nfiles)=path;modnames(nfiles)=id;modfirst(nfiles)=ns+1
+    if(borrow_check.and.any(id==[character(13)::'system_status','threads','memory']))then
+      if(.not.trusted_storage_unit(nfiles))call fail('borrow check forbids shadowing '//id,1604)
+      if(.not.system_mode.and..not.checking)call fail('add --system for the checked runtime',1604)
+    end if
     modstate(nfiles)=1
     row=0
     do
@@ -44,7 +48,11 @@
         end if
       end do
       line(ns)%text=trim(s(:n))
-      if(deny_unsafe)call check_unsafe_tokens()
+      if(deny_unsafe)then
+        call check_unsafe_tokens()
+      else if(borrow_check)then
+        if(.not.trusted_storage_unit(nfiles))call check_unsafe_tokens()
+      end if
       if(index(line(ns)%text,achar(9))>0)call fail('use spaces for indentation')
       if(rc==iostat_end)exit
     end do

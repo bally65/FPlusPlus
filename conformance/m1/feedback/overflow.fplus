@@ -1,0 +1,7 @@
+def power(n: i64) -> i64:
+    total=i64(1)
+    for i: i64 in range(n):
+        total=total*8
+    return total
+
+print(power(int_arg(1,21)))

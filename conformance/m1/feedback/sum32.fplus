@@ -1,0 +1,8 @@
+# With 2^24 entries, the final 8192 half-unit increments round away
+# from a serial f32 accumulator. All inputs are exactly representable.
+n=int_arg(1,16777216)
+assert n>=8192
+x=ones(n)
+for i: i64 in range(n-8192,n):
+    x[i]=0.5
+print(sum(x),sum(x,lanes=32),sum(f64(x)),n-4096)

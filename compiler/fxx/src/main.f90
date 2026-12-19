@@ -13,6 +13,8 @@ program compiler
   call get_command_argument(1,filename,status=rc)
   if(rc/=0)error stop 'path too long'
   call get_command_argument(2,target)
+  call get_environment_variable('FPP_GNU_SIGNED_LOWERING',system_option,status=rc)
+  gnu_signed_lowering=rc==0.and.system_option=='1'
   watchpoints=target=='debugger'.or.target=='debugger_units'
   profiling=target=='profile'.or.target=='profile_units'
   if(watchpoints)then
@@ -51,6 +53,14 @@ program compiler
   flang_arm_abi=system_option=='1'
   call get_environment_variable('FPP_DENY_UNSAFE',system_option,status=rc)
   deny_unsafe=rc==0.and.system_option=='1'
+  call get_environment_variable('FPP_ARRAY_PREVIEW',system_option,status=rc)
+  array_preview=rc==0.and.system_option=='1'
+  call get_environment_variable('FPP_STABLE_OUTPUT',system_option,status=rc)
+  stable_output=rc==0.and.system_option=='1'
+  call get_environment_variable('FPP_BORROW_CHECK',system_option,status=rc)
+  borrow_check=rc==0.and.system_option=='1'
+  call get_environment_variable('FPP_M1',system_option,status=rc)
+  m1_profile=rc==0.and.system_option=='1'
   call initialize_tree()
   call parse()
   if(auditing)then

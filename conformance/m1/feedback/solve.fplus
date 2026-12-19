@@ -1,0 +1,10 @@
+from linalg import solve_dense
+n=int_arg(1,15)
+a=f64(zeros(n,n))
+b=f64(zeros(n))
+for i: i64 in range(n):
+    a[i,i]=2
+    b[i]=2*f64(i+1)
+solution=solve_dense(a,b)
+assert solution.ok
+print(solution.x[n-1],solution.residual)

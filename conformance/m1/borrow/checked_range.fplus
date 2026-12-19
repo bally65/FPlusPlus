@@ -1,0 +1,15 @@
+import memory as m
+from system_status import handles
+
+def size_check(at: i64) -> Result[i64]:
+    b=try(m.allocate_buffer(16,16,0))
+    defer m.release_buffer(b)
+    v=try(m.borrow(b,at,4))
+    return m.read_byte(v,0)
+
+assert not size_check(-1).ok
+assert size_check(12).value==0
+assert not size_check(13).ok
+assert not size_check(i64(9223372036854775807)).ok
+assert handles()==0 and m.allocation_stats().live_bytes==0
+print("DYNAMIC-RANGE-OK")

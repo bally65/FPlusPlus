@@ -98,6 +98,7 @@ integer function fp_bytes(dims,mode,g,line) result(bytes)
   integer(8) total,width,row,groups,tail
   integer n
   n=tensor_count(dims,line)
+  if(n==0)call fpp_error("empty packed tensor",line)
   total=12+4*size(dims)
   if(mode<=3)then
     if(g/=0)call fpp_error("unexpected packed group",line)

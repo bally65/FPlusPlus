@@ -1,5 +1,18 @@
 /* Bounded, zero-initialized storage. A checked-out buffer cannot be recycled
    until all operations that pinned it before close have completed. */
+#ifdef _WIN32
+#include <malloc.h>
+static int reserve_aligned(void **p,size_t alignment,size_t bytes) {
+    *p=_aligned_malloc(bytes,alignment);
+    return *p?0:ENOMEM;
+}
+static void release_aligned(void *p) { if(p)_aligned_free(p); }
+#else
+static int reserve_aligned(void **p,size_t alignment,size_t bytes) {
+    return posix_memalign(p,alignment,bytes);
+}
+static void release_aligned(void *p) { free(p); }
+#endif
 typedef struct {
     resource base;
     pthread_mutex_t lock;
@@ -26,13 +39,13 @@ static void dispose_buffer(resource *p) {
             break;
         }
     }
-    free(q->data);
+    release_aligned(q->data);
     pthread_mutex_unlock(&mem_lock);
     free(q);
 }
 static void clear_unlocked(void) {
     for(int j=0;j<POOL_SLOTS;j++) {
-        free(pool[j].data);
+        release_aligned(pool[j].data);
         pool[j]=(spare){0};
     }
     held_bytes=0;
@@ -79,7 +92,7 @@ fpp_result fpp_memory_new(int64_t bytes,int64_t alignment,int32_t reuse) {
         }
         if(!q->data) {
             if(bytes>quota-live_bytes-held_bytes)clear_unlocked();
-            if(posix_memalign(&q->data,q->align,q->size)!=0)rc=FPP_NOMEM;
+            if(reserve_aligned(&q->data,q->align,q->size)!=0)rc=FPP_NOMEM;
             else system_allocs++;
         }
         if(!rc) {

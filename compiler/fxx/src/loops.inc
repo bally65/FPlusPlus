@@ -183,6 +183,7 @@
       if(integer_loop)v(begin)%ty=8
       iterator=add(node(op='iterator',ty=merge(8,0,integer_loop),prec=8))
       aux(iterator)=begin
+      if(source==0.and..not.integer_loop)text_of(iterator)%text=trim(name)
       if(index_name/='')then
         index_id=int_builtin('i64',[iterator,0],1)
         call assign(index_name,index_id)

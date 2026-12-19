@@ -87,8 +87,10 @@ def once(d,engine):
              capture_output=True,timeout=240)
     log=r.stderr.decode()
     assert r.returncode==0 and log.count('value of failed Result')==1,(r,log)
-    errors=[s for s in log.splitlines() if 'STOP' in s or 'Error:' in s or 'error stop' in s or '^' in s]
-    assert len(errors)==1,(errors,log)
+    # Both engines must report the user frame exactly once without
+    # leaking the compiler's STOP line, addresses or native backtrace.
+    expected=['F++ value of failed Result at line 6','  in main at interactive.fplus:6']
+    assert log.splitlines()==expected,(engine,log)
     assert b'18446744073709551615'in r.stdout and '台灣🙂'.encode() in r.stdout
     return r.stdout
 

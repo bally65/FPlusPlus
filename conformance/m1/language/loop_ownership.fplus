@@ -1,0 +1,23 @@
+import memory as m
+from system_status import handles
+
+def steps(limit: i64) -> Result[i64]:
+    j=i64(0)
+    while j < limit:
+        b=try(m.allocate_buffer(16,16,0))
+        defer m.release_buffer(b)
+        v=try(m.borrow(b,0,1))
+        stamp=try(m.write_byte(v,0,17))
+        j=j+1
+        if j%2==1:
+            continue
+        if j==8:
+            break
+        if j==limit:
+            return ok(j)
+    return ok(j)
+
+for n: i64 in range(1,33):
+    assert steps(n).value==min(n,8)
+    assert handles()==0 and m.allocation_stats().live_bytes==0
+print("LOOP-OK")

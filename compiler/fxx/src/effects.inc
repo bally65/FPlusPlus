@@ -20,6 +20,36 @@
     end if
   end function
 
+  subroutine print_number(id,expression,more)
+    integer,intent(in) :: id
+    character(*),intent(in) :: expression
+    logical,intent(in) :: more
+    character(:),allocatable :: edit,tail
+    if(.not.stable_output)then
+      if(more)then
+        call put("write(*,'(1x,g0,1x)',advance='no') "//expression)
+      else
+        call put("print *, "//expression)
+      end if
+      return
+    end if
+    ! Explicit decimal point, nearest rounding and exponent width. 9 and
+    ! 17 significant digits allow exact finite binary32/64 round trips.
+    if(v(id)%ty>0.or.(v(id)%op=='const'.and.v(id)%prec==0))then
+      edit='i0'
+    else if(v(id)%prec==8)then
+      edit='es24.16e3'
+    else
+      edit='es16.8e3'
+    end if
+    tail=''
+    if(more)then
+      edit=edit//',1x'
+      tail=",advance='no'"
+    end if
+    call put("write(*,'(dp,rn,ss,*(1x,"//edit//"))'"//tail//") "//expression)
+  end subroutine
+
   function filepath(i)result(s)
     integer,intent(in)::i
     character(:),allocatable::s
@@ -51,9 +81,13 @@
       call put("write(*,'(a)'"//tail//") "//fstring(s))
     case('display')
       if(is_dynamic(a))then
-        s=name(a)//'%dims('//str(axes(a))//')'
+        if(axes(a)==0)then
+          s='1'
+        else
+          s='max(1,'//name(a)//'%dims('//str(axes(a))//'))'
+        end if
         call put('do i=0,size('//buffer_name(a)//')-1,'//s)
-        call put('print *, '//buffer_name(a)//'(i:i+'//s//'-1)')
+        call print_number(a,buffer_name(a)//'(i:i+'//s//'-1)',aux(i)>0)
         call put('end do')
         return
       end if
@@ -65,23 +99,19 @@
           call put("write(*,'(a)') "//ref(a))
         end if
       else if(aux(i)>0)then
-        call put("write(*,'(1x,g0,1x)',advance='no') "//ref(a))
+        call print_number(a,ref(a),.true.)
       else if(h>=2)then
         call put('do i=0,'//str(v(a)%n-1)//','//str(v(a)%d(h)))
-        call put('print *, '//name(a)//'(i:i+'//str(v(a)%d(h)-1)//')')
+        call print_number(a,name(a)//'(i:i+'//str(v(a)%d(h)-1)//')',.false.)
         call put('end do')
       else
-        call put('print *, '//ref(a))
+        call print_number(a,ref(a),.false.)
       end if
     case('assertion')
       s='('//ref(a)//'==0)'
       if(v(a)%d(1)>0)s='any('//s//')'
       if(is_dynamic(a))s='any('//buffer_name(a)//'==0)'
-      if(nproc>0)then
-        call put('if('//s//')call fpp_error("assertion failed",'//location(i)//')')
-      else
-        call put('if('//s//')error stop "F++ assertion failed at line '//str(source_line(ln))//'"')
-      end if
+      call put('if('//s//')call fpp_error("assertion failed",'//location(i)//')')
     case('branch')
       call put('if('//ref(a)//'/=0)then')
     case('otherwise')
@@ -103,6 +133,11 @@
       call put('loop'//local_number(i)//': do')
     case('rangestart')
       call put('block')
+      if(unit_range(i))then
+        call put('integer(8) :: ri'//local_number(i))
+        call put('loop'//local_number(i)//': do ri'//local_number(i)//'=0_8,max(0_8,'//ref(b)//')-1_8')
+        return
+      end if
       if(v(i)%ty==8)then
         ! The exclusive stop and the final increment can both lie outside
         ! signed 64 bits. Narrow only the actual values seen by the body.
@@ -113,16 +148,20 @@
         s='1_16'
       else
         call put('integer(8) :: ri'//local_number(i)//',fstart,fstop,fstep')
-        call put('fstart=range_value(real('//ref(a)//',8))')
-        call put('fstop=range_value(real('//ref(b)//',8))')
-        call put('fstep=range_value(real('//ref(aux(i))//',8))')
+        call put('fstart=range_value(real('//ref(a)//',8),'//location(i)//')')
+        call put('fstop=range_value(real('//ref(b)//',8),'//location(i)//')')
+        call put('fstep=range_value(real('//ref(aux(i))//',8),'//location(i)//')')
         s='1_8'
       end if
-      call put('if(fstep==0)error stop "zero step in range at line '//str(source_line(ln))//'"')
+      call put('if(fstep==0)call fpp_error("zero step in range",'//location(i)//')')
       call put('loop'//local_number(i)//': do ri'//local_number(i)//'=fstart,fstop-sign('//s//',fstep),fstep')
+    case('cleanup')
+      call run_cleanup(a)
     case('continue')
+      if(m1_profile)call unwind_until(i,aux(i)+1)
       call put('cycle loop'//local_number(aux(i)))
     case('break')
+      if(m1_profile)call unwind_until(i,aux(i)+1)
       call put('exit loop'//local_number(aux(i)))
     case('loopguard')
       call put('if('//ref(a)//'==0)exit')
@@ -140,6 +179,7 @@
       if(is_dynamic(a))then
         s='1'
         if(axes(a)==2)s=name(a)//'%dims(2)'
+        if(array_preview)call put('if(size('//buffer_name(a)//')==0)call fpp_error("empty CSV output",'//location(i)//')')
         call put('call write_table('//filepath(i)//',real('//buffer_name(a)//',8),'//s//')')
         return
       end if
@@ -151,10 +191,12 @@
   end function
 
   subroutine io_helpers()
-    logical uses_int,uses_text
+    logical uses_int,uses_text,needs_errors
+    needs_errors=any(v(:nn)%op=='assertion'.or.v(:nn)%op=='rangestart'.or.v(:nn)%op=='index'.or. &
+      v(:nn)%op=='monotime'.or.v(:nn)%op=='csv')
     uses_text=any(v(:nn)%ty<0)
     uses_int=any(v(:nn)%ty>0).or.uses_text
-    if(.not.split_trig.and..not.session.and.nproc==0.and..not.uses_int.and..not.any(use_seven).and. &
+    if(.not.needs_errors.and..not.split_trig.and..not.session.and.nproc==0.and..not.uses_int.and..not.any(use_seven).and. &
         .not.any(v(:nn)%op=='arg'.or.v(:nn)%op=='csv'.or.v(:nn)%op=='save'.or.v(:nn)%op=='rangestart'))return
     call put('contains')
     if(uses_ffi)call ffi_helpers()
@@ -162,7 +204,7 @@
     if(split_trig)call runtime_part('trig.inc')
     if(watchpoints)call runtime_part('watch.inc')
     if(profiling)call runtime_part('profile.inc')
-    if(uses_int.or.nproc>0.or.watchpoints)then
+    if(uses_int.or.nproc>0.or.watchpoints.or.needs_errors)then
       call traceback_body()
       call runtime_part('errors.inc')
     end if
@@ -175,6 +217,8 @@
       if(any(v(:nn)%ty<=-11))call runtime_part('session_store.inc')
     end if
     if(uses_text)call runtime_part('strings.inc')
+    if(any((v(:nn)%op=='fp_probe'.or.v(:nn)%op=='fma').and.v(:nn)%prec==4))call runtime_part('ieee_ops.inc',real_kind=4)
+    if(any((v(:nn)%op=='fp_probe'.or.v(:nn)%op=='fma').and.v(:nn)%prec==8))call runtime_part('ieee_ops.inc',real_kind=8)
     if(uses_tensor)call runtime_part('tensor.inc')
     if(any(v(:nn)%op=='tensor_axis'))call runtime_part('axis.inc')
     if(any(v(:nn)%op=='tensor_pack'.or.v(:nn)%op=='tensor_unpack'.or.v(:nn)%op=='tensor_qlinear')) &
@@ -187,13 +231,15 @@
     end if
     if(any(v(:nn)%op=='tensor_csr'))call runtime_part('sparse.inc')
     if(any(v(:nn)%ty<=-11))call runtime_part('containers.inc')
+    if(allocated(last_read))call runtime_part('i32_gemm.inc')
     if(any(v(:nn)%op=='fields'.or.v(:nn)%op=='join_fields'.or.v(:nn)%op=='count_fields')) &
       call runtime_part('fields.inc')
     if(any(v(:nn)%op=='rangestart'))then
-      call put('integer(8) function range_value(x)')
+      call put('integer(8) function range_value(x,line)')
+      call put('integer, intent(in) :: line')
       call put('real(8), intent(in) :: x')
-      call put('if(ibits(transfer(x,0_8),52,11)==2047)error stop "nonfinite range bound"')
-      call put('if(abs(x)>9007199254740991.0_8.or.x/=aint(x))error stop "range requires exact integers"')
+      call put('if(ibits(transfer(x,0_8),52,11)==2047)call fpp_error("nonfinite range bound",line)')
+      call put('if(abs(x)>9007199254740991.0_8.or.x/=aint(x))call fpp_error("range requires exact integers",line)')
       call put('range_value=int(x,8)')
       call put('end function')
     end if

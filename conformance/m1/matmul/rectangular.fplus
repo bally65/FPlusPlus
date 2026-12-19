@@ -1,0 +1,28 @@
+style=int_arg(1)
+rows=int_arg(2)
+inner=int_arg(3)
+cols=int_arg(4)
+a=list[i32]()
+b=list[i32]()
+c=list[i32]()
+for token in text_arg(5).split():
+    a.append(i32(token))
+for token in text_arg(6).split():
+    b.append(i32(token))
+for token in text_arg(7).split():
+    c.append(i32(token))
+if style==0:
+    for i: i64 in range(rows):
+        for j: i64 in range(cols):
+            out=i32(0)
+            for k: i64 in range(inner):
+                out=out+a[i*inner+k]*b[k*cols+j]
+            c[i*cols+j]=out
+else:
+    for i: i64 in range(rows):
+        for k: i64 in range(inner):
+            left=a[i*inner+k]
+            for j: i64 in range(cols):
+                c[i*cols+j]=c[i*cols+j]+left*b[k*cols+j]
+for p: i64 in range(len(c)):
+    print(c[p])

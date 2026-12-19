@@ -1,0 +1,207 @@
+{
+  "spec": "m1.0-experimental",
+  "language": "F++",
+  "default": "1.4",
+  "stability": "experimental",
+  "profiles": {
+    "1.4": {
+      "option": "--std=1.4",
+      "print": "native",
+      "nested_defer": false,
+      "borrow_check": false
+    },
+    "m1": {
+      "option": "--std=m1",
+      "print": "stable",
+      "nested_defer": true,
+      "borrow_check": true
+    }
+  },
+  "queries": {
+    "installed_toolchain": "doctor",
+    "language": "--version",
+    "contract": "--features"
+  },
+  "cpu_formats": [
+    "i8",
+    "i16",
+    "i32",
+    "i64",
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "f32",
+    "f64"
+  ],
+  "capabilities": [
+    [
+      "core",
+      "preview",
+      "1.4",
+      "native CPU",
+      "case-sensitive identifiers and four-space blocks"
+    ],
+    [
+      "integer_arithmetic",
+      "checked",
+      "1.4",
+      "native CPU",
+      "signed or unsigned widths with explicit mixed-sign casts"
+    ],
+    [
+      "checked_matrix",
+      "experimental",
+      "1.4",
+      "native CPU",
+      "recognized flat i32 lists, original checked loop on unknown bounds"
+    ],
+    [
+      "ieee_probe",
+      "experimental",
+      "m1",
+      "native CPU",
+      "scalar binary32/64, nontrapping environment"
+    ],
+    [
+      "array_shapes",
+      "experimental",
+      "m1",
+      "native CPU",
+      "real tensors and slices, no general fancy indexing"
+    ],
+    [
+      "stable_print",
+      "experimental",
+      "m1",
+      "native CPU",
+      "decimal point, nearest, binary32/64 round trip digits"
+    ],
+    [
+      "lexical_defer",
+      "experimental",
+      "m1",
+      "typed procedures",
+      "cooperative exits, no forced termination guarantee"
+    ],
+    [
+      "native_borrow",
+      "experimental",
+      "m1",
+      "--system",
+      "Buffer, View, MatrixStorage in checked modules"
+    ],
+    [
+      "raw_ffi",
+      "explicit",
+      "1.4",
+      "native CPU",
+      "outside the checked profile"
+    ],
+    [
+      "threads",
+      "experimental",
+      "1.4",
+      "--system",
+      "POSIX or winpthreads, sequentially consistent atomics"
+    ],
+    [
+      "network_database",
+      "optional",
+      "1.4",
+      "--services",
+      "Unix builds with matching client libraries"
+    ],
+    [
+      "packages",
+      "preview",
+      "1.4",
+      "Unix",
+      "repository-local locked sources and offline builds"
+    ],
+    [
+      "metal",
+      "subset",
+      "1.4",
+      "Apple Silicon",
+      "eligible FP32 kernels"
+    ],
+    [
+      "ane",
+      "experimental",
+      "1.4",
+      "Apple Silicon",
+      "separate Core ML controlled workloads, no general lowering"
+    ],
+    [
+      "cuda",
+      "experimental",
+      "1.4",
+      "NVPTX",
+      "verified target-specific programs, no full model frontend"
+    ],
+    [
+      "amd_gpu",
+      "unverified",
+      "none",
+      "none",
+      "no hardware evidence"
+    ],
+    [
+      "intel_gpu",
+      "unverified",
+      "none",
+      "none",
+      "no hardware evidence"
+    ],
+    [
+      "wasm",
+      "subset",
+      "1.4",
+      "kernel",
+      "standalone numerical kernels"
+    ],
+    [
+      "embedded",
+      "experimental",
+      "1.4",
+      "kernel",
+      "object and emulation only, board unverified"
+    ]
+  ],
+  "columns": [
+    "feature",
+    "status",
+    "introduced_in_profile",
+    "target",
+    "limit"
+  ],
+  "native_cli": {
+    "unix": [
+      "check",
+      "emit",
+      "run",
+      "build",
+      "--system",
+      "--borrow-check",
+      "--stable-output"
+    ],
+    "windows": [
+      "check",
+      "emit",
+      "build",
+      "--system",
+      "--borrow-check",
+      "--stable-output",
+      "--flang"
+    ]
+  },
+  "options": [
+    "--std=1.4",
+    "--std=m1",
+    "--borrow-check",
+    "--stable-output",
+    "--deny-unsafe"
+  ],
+  "scope": "Language capabilities only. No assertion that a particular device or compiler is installed."
+}

@@ -3,7 +3,9 @@
     character(*),intent(in)::slot
     character(:),allocatable::out
     select case(element(a))
-    case(1:4)
+    case(3)
+      out=name(a)//'%iv32('//slot//')'
+    case(1,2,4)
       out=name(a)//'%iv('//slot//')'
     case(9:12)
       out=name(a)//'%uv('//slot//')'

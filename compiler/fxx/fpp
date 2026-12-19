@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Build orchestration only. The language front end and Metal host are Fortran.
 set -eu
+unset FPP_ARRAY_PREVIEW FPP_STABLE_OUTPUT FPP_BORROW_CHECK FPP_M1
 here=${0:A:h}
 fc=${FC:-gfortran}
 if [[ $fc == */* ]];then fc=${fc:a};fi
@@ -10,6 +11,7 @@ if [[ -f "$here/../../.fplus.sha256" && -z ${FPLUS_BUILD_DIR:-} ]];then
   key=$(shasum -a 256 "$here/../../.fplus.sha256" |awk '{print $1}')
   export FPLUS_BUILD_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/fplusplus/$key"
 fi
+unset FPP_GNU_SIGNED_LOWERING
 source "$here/src/build_cache.sh"
 source "$here/src/tool_cache.sh"
 # Do not embed a random job directory or a private checkout name in
@@ -35,6 +37,9 @@ fpp_prepare_front() {
 mode=${1:-help}
 if [[ $mode == *.fplus ]]; then set -- run "$@"; mode=run; fi
 case $mode in
+  --features)
+    (( $# == 1 )) || { print -ru2 'usage: fpp --features';exit 2; }
+    cat "$here/features.json";exit 0;;
   compiler-path)
     (( $# <= 2 )) && [[ ${2:-fplus} == (fplus|fpp-package|repl) ]] || {
       print -ru2 'usage: fpp compiler-path [fplus|fpp-package|repl]';exit 2; }
@@ -107,6 +112,7 @@ case $mode in
     print '  --autodiff              FP32 reverse mode with Apple BLAS on macOS'
     print '  --portable-ad           FP32 reverse mode with Fortran MATMUL'
     print '  --system                use the native memory and concurrency runtime'
+    print '  --borrow-check          check native Buffer and View lifetimes, implies --system'
     print '  --link FILE.o           include an external object, archive or shared library'
     print '  header|archive|shared SOURCE -o FILE  export the typed C ABI'
     print '  object SOURCE --target NAME    freestanding fixed-shape direct IR'
@@ -118,6 +124,9 @@ case $mode in
     print '  --incremental caches GNU CPU modules, --lto adds link-time optimization'
     print '  check --used-only       skip samples for unused, untyped functions'
     print '  check --diagnostics=json  return structured front-end diagnostics'
+    print '  --features             print the experimental language capability matrix as JSON'\n    print '  --std=1.4|--std=m1    compatible default or experimental CPU profile'
+    print '  --stable-output        use identical print formats on CPU and LLVM'
+    print '  --array-preview        experimental shapes for CPU run, build, emit and check'
     print '  --deny-unsafe          reject unsafe declarations, pointer reads and explicit --link'
     print '  --stats prints graph counts and cache use to stderr'
     print '  run, build, ir or object --sme           explicit static FP32 products with fused rounding'
@@ -125,6 +134,7 @@ case $mode in
     print '  run or build SOURCE --llvm               CPU via Flang, opt, llc'
     print '  adaptive SOURCE --weights W.bin -o NEW_DIR    tuned FP32 matrix multiply'
     print '  hybrid SOURCE --weights W.bin -o NEW_DIR'
+    print '  emit SOURCE --llvm     Fortran with the Flang target ABI for instrumentation'
     print '  emit: Fortran source     llvm: full program via Flang'
     print '  kernel: C ABI Fortran    ir: fused pointwise LLVM IR'
     print '  build: native binary     run: compile then execute [-- arg1 arg2 ...]'
@@ -151,6 +161,7 @@ locked=0
 unset FPLUS_PACKAGE_DIR
 link_files=()
 system_runtime=0
+standard=""
 science=0
 use_accelerate=0
 services=0
@@ -172,6 +183,11 @@ while (( $# )); do
     --stats) stats=1;;
     --locked|--offline) locked=1;;
     --deny-unsafe) export FPP_DENY_UNSAFE=1;;
+    --array-preview) export FPP_ARRAY_PREVIEW=1;;
+    --stable-output) export FPP_STABLE_OUTPUT=1;;
+    --std=1.4|--std=m1)
+      [[ -z $standard ]] || { print -ru2 'fpp: choose a single standard';exit 2; }
+      standard=${1#--std=};;
     --used-only) [[ $mode == check ]] || exit 2;used_only=1;;
     --diagnostics=json) [[ $mode == check ]] || exit 2;export FPLUS_DIAGNOSTICS=json;json_diags=1;;
     --target) (( $#>=2 )) && [[ -n $2 ]] || exit 2;cross=$2;shift;;
@@ -204,6 +220,7 @@ while (( $# )); do
     --autodiff) autodiff=1;;
     --portable-ad) autodiff=2;;
     --system) system_runtime=1;;
+    --borrow-check) system_runtime=1; export FPP_BORROW_CHECK=1;;
     --science) science=1;;
     --accelerate) use_accelerate=1;;
     --services) system_runtime=1;services=1;;
@@ -217,6 +234,23 @@ while (( $# )); do
   esac
   shift
 done
+if [[ $standard == m1 ]];then
+  export FPP_ARRAY_PREVIEW=1 FPP_STABLE_OUTPUT=1 FPP_M1=1
+  export FPP_BORROW_CHECK=1
+elif [[ $standard == 1.4 && -n ${FPP_ARRAY_PREVIEW:-} ]];then
+  print -ru2 'fpp: --array-preview requires an experimental profile';exit 2
+fi
+if [[ -n ${FPP_STABLE_OUTPUT:-} ]];then
+  [[ ( $mode == run || $mode == build || $mode == emit || $mode == check ) && $backend != gpu &&
+     $sme == 0 && -z $cross ]] || { print -ru2 'fpp: stable print requires CPU program mode';exit 2; }
+  backend=cpu
+fi
+if [[ -n ${FPP_ARRAY_PREVIEW:-} ]];then
+  [[ ( $mode == run || $mode == build || $mode == emit || $mode == check ) && $backend != gpu &&
+     $sme == 0 && -z $cross && -z $instrument ]] || {
+    print -ru2 'fpp: --array-preview supports CPU run, build, emit and check';exit 2; }
+  backend=cpu
+fi
 if [[ -n "$instrument" ]];then
   [[ $backend != gpu && $jit == 0 && $sme == 0 && $system_runtime == 0 && -z $cross && $lto == 0 ]] || {
     print -u2 'source observation uses a single-threaded native CPU program';exit 2; }
@@ -259,8 +293,13 @@ if (( autodiff ));then
     print -u2 'fpp: autodiff uses a single-owner CPU program'; exit 2; }
   backend=cpu
 fi
+if [[ -n ${FPP_BORROW_CHECK:-} ]];then
+  [[ ( $mode == build || $mode == run || $mode == check || $mode == emit ) &&
+      $services == 0 && $#link_files == 0 && $autodiff == 0 && $science == 0 && $use_accelerate == 0 ]] || {
+    print -ru2 'fpp: --borrow-check supports system CPU programs without additional native interfaces';exit 2; }
+fi
 if (( system_runtime ));then
-  [[ ( $mode == build || $mode == run || $mode == shared || $mode == archive ) && $sme == 0 && $backend != gpu ]] || exit 2
+  [[ ( $mode == build || $mode == run || $mode == shared || $mode == archive || $mode == check || $mode == emit ) && $sme == 0 && $backend != gpu ]] || exit 2
   backend=cpu
   export FPLUS_SYSTEM=1
 fi
@@ -282,7 +321,7 @@ if (( debug ));then
   backend=cpu
 fi
 if (( jit )); then
-  [[ ( $mode == build || $mode == run ) && $backend != gpu ]] || exit 2
+  [[ ( $mode == build || $mode == run || $mode == emit ) && $backend != gpu ]] || exit 2
   backend=cpu
 fi
 if [[ -n "$symbols" ]];then
@@ -347,7 +386,7 @@ if ((autodiff)) && [[ $mode != check ]];then
   fi
   link_files+=("$tmp/autodiff.o")
 fi
-if ((system_runtime));then
+if ((system_runtime)) && [[ $mode != check && $mode != emit ]];then
   if [[ $OSTYPE == darwin* ]];then export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-$(sw_vers -productVersion|cut -d. -f1-2)};fi
   native_opts=(-std=c11 -O3 -fno-fast-math -ffp-contract=off -fPIC -pthread)
   if ((debug));then native_opts+=(-O0 -g);fi
@@ -431,6 +470,12 @@ if [[ $instrument == profile ]];then
 fi
 if [[ $instrument == debug ]];then backend=debugger;fi
 if [[ -n "$instrument" && $incremental == 1 ]];then backend="${backend}_units";fi
+# Specialize only a direct GNU program build. Other backends retain
+# the original lowering even if their front end itself uses GNU.
+if [[ $jit == 0 && $debug == 0 && $incremental == 0 && $backend == (cpu|auto) &&
+      $mode == (build|run|emit) && ${fc:t} == (gfortran|gfortran-<->) ]];then
+  export FPP_GNU_SIGNED_LOWERING=1
+fi
 host="$tmp/main.f90"
 device="$tmp/kernels.f90"
 if ((project_cache));then
@@ -503,7 +548,11 @@ if [[ $mode != build && $mode != run ]]; then
   exit 0
 fi
 flags=(-O3 -fno-fast-math -ffp-contract=off -J "$tmp")
+if [[ ${fc:t} == (gfortran|gfortran-<->) ]];then flags+=(-fno-backtrace);fi
 if ((debug));then flags=(-O0 -g -fcheck=all -ftrapv -ffp-contract=off -J "$tmp");fi
+if [[ -n ${FPP_M1:-} && $jit == 0 && ${fc:t} == (gfortran|gfortran-<->) ]];then
+  flags+=(-fno-unsafe-math-optimizations -frounding-math -fsignaling-nans -fprotect-parens)
+fi
 if [[ $backend == sme_host ]]; then
   export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-27.2}
   sme_objects=()

@@ -202,7 +202,14 @@
       do j=first,n
         call require_index(args(j))
         if(v(args(j))%op=='const'.and.v(args(j))%prec==0)then
-          if(v(args(j))%x<=0)call fail('invalid size or index')
+          if(array_preview.and.first==2.and.v(args(j))%x==-1)then
+            dynamic=.true.
+          else if(array_preview.and.v(args(j))%x==0)then
+            ! Zero is a padding sentinel in static shapes. Materialize a descriptor.
+            dynamic=.true.
+          else if(v(args(j))%x<=0)then
+            call fail('invalid size or index')
+          end if
         else
           dynamic=.true.
         end if
@@ -240,6 +247,7 @@
     case('len','rank','size','dim')
       if(n/=merge(2,1,id=='dim'))call fail('wrong dimension query')
       if(id=='dim')call require_index(b)
+      if(id=='len'.and.r==0)call fail('rank-zero tensor has no length')
       if(id=='rank')then
         k=literal(real(r,real64),0)
       else
@@ -251,6 +259,7 @@
       if(n/=1)call fail('expected one tensor')
       if(id=='flatten')r=1
       if(id=='transpose'.and.r<2)call fail('transpose requires at least two axes')
+      if((id=='softmax'.or.id=='log_softmax').and.r==0)call fail('softmax requires an axis')
       if(id=='f32')p=4
       if(id=='f64')p=8
       k=add(node(op='tensor_unary',a=a,ty=tensor_type(r,p),prec=p))

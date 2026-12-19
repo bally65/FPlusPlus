@@ -71,7 +71,7 @@
     call put('call tensor_layout('//name(a)//'%dims,'//name(b)//'%dims,plan,'//location(i)//')')
     call put('call tensor_allocate('//z//',int(plan%dims,8),'//p//','//location(i)//')')
     call put('m=size(plan%dims);w=plan%dims(m);sa=plan%sa(m);sb=plan%sb(m)')
-    call put('do r=0,size('//buffer_name(i)//')/w-1')
+    call put('do r=0,size('//buffer_name(i)//')/max(1,w)-1')
     call put('call tensor_offsets(plan,r,m-1,ia,ib)')
     call put('do j=0,w-1')
     lft=x//'(ia+sa*j)';rgt=y//'(ib+sb*j)'
@@ -106,6 +106,11 @@
     call put('integer :: m,k,n,bt,ia,ib,ic,offset')
     call put('real('//p//') :: left')
     call put('call tensor_product_setup('//name(a)//','//name(b)//','//name(i)//','//p//',plan,m,k,n,'//location(i)//')')
+    if(array_preview)then
+      call put('if(k==0)then')
+      call put(z//'(:)=0')
+      call put('else if(size('//z//')>0)then')
+    end if
     call put('do bt=0,size('//z//')/(m*n)-1')
     call put('call tensor_offsets(plan,bt,size(plan%dims),ia,ib)')
     call put('ia=ia*m*k;ib=ib*k*n;ic=bt*m*n')
@@ -156,12 +161,27 @@
     call put('end do')
     call put('end do')
     call put('end do')
+    if(array_preview)call put('end if')
     call put('end block')
   end subroutine
   subroutine tensor_reduce_node(i,a,b)
     integer,intent(in)::i,a,b
     character(:),allocatable::op,x,z,s
     x=buffer_name(a);z=name(i);op=text_of(i)%text
+    if(array_preview)then
+      select case(op)
+      case('min','max','argmin','argmax')
+        call put('if(size('//x//')==0)call fpp_error("empty reduction has no extremum",'//location(i)//')')
+      case('variance','stddev','norm')
+        call put('if(size('//x//')==0)then')
+        if(op=='norm')then
+          call put(z//'=0')
+        else
+          call set_empty_nan(i,z)
+        end if
+        call put('else')
+      end select
+    end if
     select case(op)
     case('sum','mean')
       call emit_mapped_fold(i,a)
@@ -178,6 +198,7 @@
       call put(z//'='//op(4:)//'loc('//x//',dim=1)-1')
     case('norm','variance','stddev')
       call scaled_moment(op,x,z,'size('//x//')')
+      if(array_preview)call put('end if')
     end select
   end subroutine
   subroutine tensor_unary_node(i,a)
@@ -196,7 +217,7 @@
       call put(z//'(:)='//x//'(:)');return
     end if
     if(op=='transpose')then
-      call put('do l=0,size('//x//')-1,'//w//'*'//h)
+      call put('do l=0,size('//x//')-1,max(1,'//w//'*'//h//')')
       call put('do j=0,'//w//'-1')
       call put('do i=0,'//h//'-1')
       call put(z//'(l+j*'//h//'+i)='//x//'(l+i*'//w//'+j)')
@@ -206,7 +227,9 @@
       return
     end if
     if(op=='softmax'.or.op=='log_softmax')then
+      if(array_preview)call put('if(size('//x//')>0)then')
       call softmax_rows(op,x,z,'size('//x//')',name(a)//'%dims('//str(r)//')')
+      if(array_preview)call put('end if')
       return
     end if
     call put('do i=0,size('//x//')-1')
@@ -255,6 +278,7 @@
       dim=name(a)//'%dims('//str(j)//')'
       slot=index_arg(ids(j),where)
       call put('subscript='//slot)
+      if(array_preview)call put('if(subscript<0)subscript=subscript+'//dim)
       call put('if(subscript<0.or.subscript>='//dim//')call fpp_error("tensor index out of bounds",'//where//')')
       if(j==1)then
         call put('i=int(subscript)')
@@ -271,6 +295,16 @@
     a=v(i)%a;b=v(i)%b;op=trim(v(i)%op);z=buffer_name(i);where=location(i)
     p=v(i)%prec;r=axes(i)
     if(a>0)x=buffer_name(a)
+    ! Formats and specialized kernels below require nonempty inputs.
+    if(array_preview)then
+      select case(op)
+      case('tensor_xor','tensor_guarded','tensor_xor_ok','tensor_band','tensor_fft')
+        call put('if(size('//x//')==0.or.size('//buffer_name(b)//')==0)'// &
+                 'call fpp_error("empty specialized operand",'//where//')')
+      case('tensor_pack','tensor_qlinear','tensor_walsh')
+        call put('if(size('//x//')==0)call fpp_error("empty specialized operand",'//where//')')
+      end select
+    end if
     select case(op)
     case('tensor_pack')
       d='0_8'
@@ -317,6 +351,7 @@
         call put('call csv_extents('//filepath(i)//',dims,'//where//')')
       end if
       call put('call tensor_allocate('//name(i)//',dims,'//str(p)//','//where//')')
+      if(array_preview)call put('if(size('//z//')==0)call fpp_error("empty CSV input",'//where//')')
       if(p==8)then
         call put('call read_table('//filepath(i)//','//z//',int(dims(2)))')
       else
@@ -336,9 +371,10 @@
     case('tensor_init')
       d=tensor_params(b,r,where)
       if(a>0)then
-        call put('if(tensor_count('//d//','//where//')/=size('//x//'))call fpp_error("reshape changes element count",'//where//')')
+        call put('call tensor_reshape('//name(i)//','//d//','//str(p)//',size('//x//'),'//where//')')
+      else
+        call put('call tensor_allocate('//name(i)//','//d//','//str(p)//','//where//')')
       end if
-      call put('call tensor_allocate('//name(i)//','//d//','//str(p)//','//where//')')
       select case(text_of(i)%text)
       case('reshape')
         call put(z//'(:)='//x//'(:)')

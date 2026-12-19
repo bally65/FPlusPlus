@@ -231,6 +231,8 @@ Whole-array `sum` and `mean` accept `lanes=1`, `2`, `4`, `8`, `16` or `32` in pr
 
 The CPU compiler can fuse up to six single-use, same-precision scalar broadcasts into a whole-array sum or mean in the same statement. Ordered additions remain ordered. Reuse, intervening effects or incompatible shapes and precisions preserve the required intermediates. `--stats` counts eliminated maps and explicit parallel reductions. [Rounding oracle](tests/v14/lanes.py) · [NumPy comparisons](tests/v14/axis.py) · [Build and runtime measurements](../../benchmarks/tradeoffs/README.md)
 
+**Large FP32 reductions** can lose every 0.5 increment once the running sum reaches 2²³. Widen before accumulation with `sum(f64(x))`. A final `f64(sum(x))` cannot recover discarded increments. `sum(x,lanes=32)` can help on some inputs, with no general accuracy guarantee. See the [16,777,216-term example](../../conformance/m1/feedback/sum32.fplus).
+
 ## Denying native declarations
 
 `./fpp check SOURCE --deny-unsafe` diagnoses `unsafe extern`, `unsafe export` and `unsafe_bytes` with FPP1404, including in imported dependencies and unused bodies. The CLI also rejects explicit `--link`. System modules that need native declarations are affected. File I/O remains possible. Use OS isolation when working with untrusted programs.

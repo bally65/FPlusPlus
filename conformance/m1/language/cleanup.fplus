@@ -1,0 +1,58 @@
+def note(tag: i64) -> i32:
+    print(tag)
+    return 1
+
+def failed() -> Result[i64]:
+    return err("upstream")
+
+def fail_late() -> Result[i64]:
+    print(88)
+    return err("release failure")
+
+def scope(path: i64) -> Result[i64]:
+    defer note(1)
+    if path>0:
+        defer note(2)
+        if path==1:
+            defer note(3)
+            return ok(101)
+        if path==2:
+            defer note(4)
+            value=try(failed())
+        defer note(5)
+    else:
+        defer note(6)
+    print(7)
+    return ok(107)
+
+def iterate(n: i64) -> i64:
+    defer note(9)
+    for j: i64 in range(n):
+        defer note(j+10)
+        if j==1:
+            defer note(j+20)
+            continue
+        if j==2:
+            defer note(j+30)
+            break
+        print(8)
+    return 97
+
+def two_errors(n: i64) -> Result[i64]:
+    defer note(90)
+    defer fail_late()
+    if n>0:
+        return err("primary")
+    return ok(9)
+
+assert scope(0).value==107
+assert scope(1).value==101
+assert scope(2).error=="upstream"
+assert scope(3).value==107
+assert iterate(int_arg(1,4))==97
+one=two_errors(0)
+assert not one.ok
+print(one.error)
+two=two_errors(1)
+assert not two.ok
+print(two.error)

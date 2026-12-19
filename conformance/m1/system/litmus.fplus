@@ -1,0 +1,81 @@
+import threads as t
+from system_status import handles
+
+def op(w: t.Work) -> i64:
+    x=t.Atomic(w.inbox)
+    y=t.Atomic(w.outbox)
+    assert t.receive(t.Channel(w.context),5000).ok
+    if w.index==0:
+        assert t.fetch_add(x,1).value==0
+        return t.current(y).value
+    if w.index==1:
+        assert t.compare_exchange(x,0,1).value==1
+        assert t.compare_exchange(y,0,1).value==1
+        return 0
+    if w.index==2:
+        a=t.current(x).value
+        b=t.current(y).value
+        return 2*a+b
+    return t.fetch_add(x,1).value
+
+def publish(w: t.Work) -> i64:
+    m=t.Mutex(w.context)
+    assert t.lock(m,5000).ok
+    assert t.fetch_add(t.Atomic(w.inbox),1).value==0
+    assert t.send(t.Channel(w.outbox),37,5000).ok
+    assert t.unlock(m).ok
+    return 89
+
+n=int_arg(1,1024)
+assert n>0 and n<=1000000
+assert handles()==0
+q=t.channel(4).value
+m=t.mutex().value
+hist=list[i64]()
+for j: i64 in range(24):
+    hist.append(0)
+for i: i64 in range(n):
+    x=t.atomic(0).value
+    y=t.atomic(0).value
+    # Store buffering, both writes precede the peer reads in program order.
+    a=t.spawn(op,t.Work(x.handle,y.handle,q.handle,0)).value
+    b=t.spawn(op,t.Work(y.handle,x.handle,q.handle,0)).value
+    assert t.send(q,1,5000).ok and t.send(q,1,5000).ok
+    sb=t.join(a,5000).value*2+t.join(b,5000).value
+    assert sb>0 and sb<=3
+    hist[sb]=hist[sb]+1
+    assert t.compare_exchange(x,1,0).value==1 and t.compare_exchange(y,1,0).value==1
+    # Message passing, seeing the published flag implies seeing its data.
+    writer=t.spawn(op,t.Work(x.handle,y.handle,q.handle,1)).value
+    reader=t.spawn(op,t.Work(y.handle,x.handle,q.handle,2)).value
+    assert t.send(q,1,5000).ok and t.send(q,1,5000).ok
+    assert t.join(writer,5000).value==0
+    mp=t.join(reader,5000).value
+    assert mp!=2 and mp>=0 and mp<=3
+    hist[mp+4]=hist[mp+4]+1
+    assert t.compare_exchange(x,1,0).value==1 and t.compare_exchange(y,1,0).value==1
+    # Independent readers of independent writes.
+    wx=t.spawn(op,t.Work(x.handle,y.handle,q.handle,3)).value
+    wy=t.spawn(op,t.Work(y.handle,x.handle,q.handle,3)).value
+    rxy=t.spawn(op,t.Work(x.handle,y.handle,q.handle,2)).value
+    ryx=t.spawn(op,t.Work(y.handle,x.handle,q.handle,2)).value
+    for k: i64 in range(4):
+        assert t.send(q,1,5000).ok
+    assert t.join(wx,5000).value==0 and t.join(wy,5000).value==0
+    ir=t.join(rxy,5000).value*4+t.join(ryx,5000).value
+    assert ir!=10 and ir>=0 and ir<=15
+    hist[ir+8]=hist[ir+8]+1
+    assert t.compare_exchange(x,1,0).value==1
+    worker=t.spawn(publish,t.Work(x.handle,q.handle,m.handle,0)).value
+    assert t.receive(q,5000).value==37
+    assert t.lock(m,5000).ok
+    assert t.current(x).value==1
+    assert t.unlock(m).ok
+    assert t.join(worker,5000).value==89
+    assert t.current(x).value==1 and t.pending(q).value==0
+    assert t.drop_atomic(x).ok and t.drop_atomic(y).ok
+    assert handles()==2
+assert t.drop_mutex(m).ok and t.drop_channel(q).ok
+assert handles()==0
+for i: i64 in range(24):
+    print(hist[i])

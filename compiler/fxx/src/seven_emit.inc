@@ -14,6 +14,8 @@
       x=buffer_name(a);y=buffer_name(b);z=buffer_name(i)
       m=name(a)//'%dims(1)';k=name(a)//'%dims(2)';n=name(b)//'%dims(2)'
       call put('if('//k//'/='//name(b)//'%dims(1))call fpp_error("matmul inner dimensions differ",'//location(i)//')')
+      if(array_preview)call put('if(min('//m//','//n//','//k//')==0)'// &
+          'call fpp_error("empty seven-product operand",'//location(i)//')')
       call put('call tensor_allocate('//name(i)//',int(['//m//','//n//'],8),'//p//','//location(i)//')')
     else
       x=name(a);y=name(b);z=name(i)

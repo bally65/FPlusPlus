@@ -47,6 +47,7 @@ contains
   include 'check_inline.inc'
   include 'symbols.inc'
   include 'unsafe_policy.inc'
+  include 'borrow_check.inc'
   include 'modules.inc'
   include 'statements.inc'
   include 'loops.inc'
@@ -61,6 +62,7 @@ contains
   include 'text_parser.inc'
   include 'container_parser.inc'
   include 'record_parser.inc'
+  include 'ieee_nodes.inc'
   include 'session_parser.inc'
   subroutine ws()
     do while(idx<=len_trim(line(ln)%text))
@@ -214,7 +216,7 @@ contains
   recursive integer function expr(minp,bp)result(k)
     integer,intent(in)::minp
     integer,optional,intent(in)::bp
-    integer levelbp,zero,one,truth,lhs
+    integer levelbp,zero,one,truth,lhs,op_column,after_rhs
     logical named_axis,named_lanes
     integer::a,b,j,m,pr,t,pwr,base,ca,cb
     integer,allocatable::args(:),sub(:)
@@ -282,6 +284,22 @@ contains
           k=direct_f64()
           if(k/=0)goto 120
         end if
+        ! An empty dimension tuple is distinct from no argument. Leave
+        ! parenthesized expressions, user procedures and callable names alone.
+        if(array_preview.and.(id=='zeros'.or.id=='ones'))then
+          if(resolve(id,owner(ln))==0.and..not.callable_value(find_binding(id)))then
+            base=idx
+            if(eat('('))then
+              if(eat(')'))then
+                call need(')')
+                k=add(node(op='tensor_init',ty=tensor_type(0,4),prec=4))
+                text_of(k)%text=id
+                goto 120
+              end if
+            end if
+            idx=base
+          end if
+        end if
         if(id=='csv'.or.id=='csv64')then
           k=csv_node(id)
           goto 120
@@ -291,6 +309,22 @@ contains
             if(m>=maxarg)call fail('too many arguments, check FPP_MAX_PARAMS, FPP_MAX_FIELDS and FPP_MAX_RANK')
             m=m+1
             if(m==2)then
+              if(array_preview.and.id=='reshape'.and.resolve(id,owner(ln))==0)then
+                if(.not.callable_value(find_binding(id)))then
+                  base=idx
+                  if(eat('('))then
+                    if(eat(')'))then
+                      call need(')')
+                      t=max(4,v(args(1))%prec)
+                      a=runtime_value(args(1),t)
+                      k=add(node(op='tensor_init',a=a,ty=tensor_type(0,t),prec=t))
+                      text_of(k)%text=id
+                      goto 120
+                    end if
+                  end if
+                  idx=base
+                end if
+              end if
               named_axis=named_argument('axis')
               if(.not.named_axis)named_lanes=named_argument('lanes')
             end if
@@ -314,6 +348,8 @@ contains
           k=indirect_call(a,args,m)
         else if(j>0)then
           k=invoke(j,args,m)
+        else if(m1_profile.and.any(id==[character(12)::'fp_probe','fp_bits','fp_from_bits','fma']))then
+          k=ieee_node(id,args,m)
         else if(id=='ok'.or.id=='err'.or.id=='try')then
           k=result_builtin(id,args,m)
         else if(id=='bind')then
@@ -395,6 +431,11 @@ contains
         k=store_read(k,a,.false.)
       else if(is_text(k))then
         k=text_index(k)
+      else if(array_preview.and.v(k)%ty==0.and.axes(k)>0)then
+        ! Fixed real arrays may produce empty slices. A descriptor keeps
+        ! rank separate from padding and retains the element precision.
+        k=runtime_value(k,max(4,v(k)%prec))
+        k=runtime_section(k)
       else
         k=section_node(k)
       end if
@@ -402,14 +443,16 @@ contains
     c=next()
     if(c=='*'.and.idx<len(line(ln)%text))then
       if(line(ln)%text(idx:idx+1)=='**')then
-        idx=idx+2
-        b=expr(3);pwr=whole(b,.false.)
+        op_column=idx;idx=idx+2
+        b=expr(3);after_rhs=idx;idx=op_column
+        pwr=whole(b,.false.)
         if(pwr>max_power)call fail('power must be between 1 and FPP_MAX_POWER='//str(max_power))
         if(v(k)%ty<0.and..not.is_dynamic(k))call fail('power requires numbers')
         base=k
         do j=2,pwr
           k=binary('*',k,base)
         end do
+        idx=after_rhs
       end if
     end if
     do
@@ -417,30 +460,31 @@ contains
       if(index('+-*/@%',c)==0)exit
       pr=merge(1,2,index('+-',c)>0)
       if(pr<minp)exit
-      id=c;idx=idx+1
+      op_column=idx;id=c;idx=idx+1
       if(c=='/'.and.idx<=len(line(ln)%text))then
         if(line(ln)%text(idx:idx)=='/')then
           idx=idx+1;id='//'
         end if
       end if
-      b=expr(pr+1)
+      b=expr(pr+1);after_rhs=idx;idx=op_column
       if(c=='@')then
         k=mat_node(k,b)
       else
         k=binary(id,k,b)
       end if
+      idx=after_rhs
     end do
     if(minp==1.and.levelbp<=3)then
       c=next()
       if(index('=<>!',c)>0)then
-        id=c;idx=idx+1
+        op_column=idx;id=c;idx=idx+1
         if(idx<=len(line(ln)%text))then
           if(line(ln)%text(idx:idx)=='=')then
             id=id//'=';idx=idx+1
           end if
         end if
         if(id=='='.or.id=='!')call fail('expected == or !=')
-        b=expr(1,4)
+        b=expr(1,4);after_rhs=idx;idx=op_column
         if(v(k)%ty==ptr_kind.or.v(b)%ty==ptr_kind)call fail('test a pointer with is_null')
         if(is_store(k).or.is_store(b))call fail('collections cannot be compared directly')
         if(is_record(k))then
@@ -459,6 +503,7 @@ contains
             k=add(node(op='cmp'//id,a=ca,b=cb,prec=max(4,v(ca)%prec,v(cb)%prec),d=sub))
           end if
         end if
+        idx=after_rhs
       end if
     end if
 140 if(minp==1.and.levelbp<=2)then
@@ -536,6 +581,22 @@ contains
     indent=verify(line(j)%text,' ')-1
   end function
   recursive subroutine block_parse(first,last,margin,ret)
+    integer,intent(in) :: first,last,margin
+    integer,intent(out) :: ret
+    integer start,k
+    start=nn+1
+    call parse_block_body(first,last,margin,ret)
+    if(.not.m1_profile.or.level/=1.or.margin<=4)return
+    ! A lexical defer runs once at fall-through. The closing event also
+    ! bounds the interval in which a nonlocal exit must invoke it.
+    do k=nn,start,-1
+      if(v(k)%op/='deferred'.or.v(k)%cleanup_end/=0)cycle
+      call event('cleanup',k)
+      v(k)%cleanup_end=nn
+    end do
+  end subroutine
+
+  recursive subroutine parse_block_body(first,last,margin,ret)
     integer,intent(in)::first,last,margin
     integer,intent(out)::ret
     integer::i,k,beg,finish,range_ids(3),source,returned,j_range
@@ -698,6 +759,7 @@ contains
       root_bindings=binding(:nb)
     end if
     call compile_procedures()
+    if(borrow_check)call check_borrowed_storage()
     if(watchpoints.and.len_trim(focus_point)>0.and.focus_unit==0) &
       call fail('no executable statement at debug focus '//trim(focus_point))
     if(auditing)then

@@ -34,12 +34,44 @@
     end do
   end subroutine
 
+  subroutine run_cleanup(id)
+    integer,intent(in)::id
+    character(:),allocatable :: value
+    call call_native(id)
+    if(cleanup_slot==0.or..not.is_result_node(id))return
+    value=name(id)
+    call put('if('//value//'%field1==0.and.fpp_cleanup_line==0)then')
+    call put('fpp_cleanup_line='//location(id))
+    call put("fpp_cleanup_error='deferred call failed at line "//location(id)//" ' // "//value//"%field2")
+    call put('end if')
+  end subroutine
+
+  subroutine unwind_until(i,first)
+    integer,intent(in)::i,first
+    integer j
+    do j=i-1,first,-1
+      if(v(j)%op/='deferred')cycle
+      if(v(j)%cleanup_end/=0.and.v(j)%cleanup_end<i)cycle
+      call run_cleanup(j)
+    end do
+  end subroutine
+
   subroutine finish_native(i)
     integer,intent(in)::i
-    integer j
-    do j=i-1,current_first,-1
-      if(v(j)%op=='deferred')call call_native(j)
-    end do
+    character(:),allocatable :: slot
+    call unwind_until(i,current_first)
+    if(cleanup_slot>0)then
+      call put('if(fpp_cleanup_line/=0)then')
+      if(is_result_node(cleanup_slot))then
+        slot=name(cleanup_slot)
+        call put("if("//slot//"%field1==0)fpp_cleanup_error="//slot//"%field2//' | '//fpp_cleanup_error")
+        call put(slot//'%field1=0')
+        call put(slot//'%field2=fpp_cleanup_error')
+      else
+        call put('call fpp_error(fpp_cleanup_error,fpp_cleanup_line)')
+      end if
+      call put('end if')
+    end if
     if(profiling)call put('call fpp_profile_resume(fp_caller)')
     call trace_stmt('fpp_depth=fdep-1')
     call put('return')
