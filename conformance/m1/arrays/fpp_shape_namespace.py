@@ -154,3 +154,104 @@ def broadcast_to(x,shape):
 def broadcast_arrays(*arrays):
     shape=broadcast_shapes(*(x.shape for x in arrays))
     return tuple(broadcast_to(x,shape) for x in arrays)
+
+
+def _values(data):
+    if data is None:
+        return ()
+    return tuple(int(x) for x in np.asarray(data).ravel())
+
+
+@lru_cache(None)
+def compile_plan():
+    src=Path(__file__).with_name("plan.fplus")
+    exe=BUILD/"plan"
+    sp.run([ROOT/"fpp","build",src,"--std=m1","--deny-unsafe","--"+MODE,"-o",exe],
+           check=True,timeout=180,stdout=sp.DEVNULL)
+    return exe,hashlib.sha256(src.read_bytes()).hexdigest()
+
+
+def plan(name,shape,a=(),b=()):
+    exe,digest=compile_plan()
+    args=[_values(v) for v in (shape,a,b)]
+    result=sp.run([exe,name,*(" ".join(map(str,s))for s in args)],
+                  capture_output=True,text=True,timeout=20,check=True)
+    failed=result.stdout.startswith("ERROR ")
+    with (BUILD/"calls.jsonl").open("a") as f:
+        record={"op":name,"input":args,"program":digest,"returncode":result.returncode,
+                "stdout":hashlib.sha256(result.stdout.encode()).hexdigest(),"rejected":failed}
+        f.write(json.dumps(record,separators=(",",":"))+"\n")
+    if failed:
+        if "axis out of range" in result.stdout:
+            raise IndexError(result.stdout.strip())
+        raise ValueError(result.stdout.strip())
+    fields=np.fromstring(result.stdout,dtype=np.int64,sep=" ")
+    rank,n=map(int,fields[:2])
+    dims=tuple(map(int,fields[2:2+rank]))
+    if rank!=len(dims) or n!=math.prod(dims) or len(fields)!=2+rank+n:
+        raise ValueError("invalid F++ plan")
+    return dims,fields[2+rank:]
+
+
+def expand_dims(x,axis):
+    return gather(x,plan("expand_dims",x.shape,axis))
+
+
+def squeeze(x,axis):
+    return gather(x,plan("squeeze",x.shape,axis))
+
+
+def permute_dims(x,axes):
+    return gather(x,plan("permute_dims",x.shape,axes))
+
+
+def moveaxis(x,source,destination):
+    return gather(x,plan("moveaxis",x.shape,source,destination))
+
+
+def roll(x,shift,*,axis=None):
+    return gather(x,plan("roll",x.shape,axis,shift))
+
+
+def tile(x,repetitions):
+    return gather(x,plan("tile",x.shape,repetitions))
+
+
+def repeat(x,repeats,*,axis=None):
+    return gather(x,plan("repeat",x.shape,axis,repeats))
+
+
+def _payloads(arrays):
+    if len(arrays)<1:
+        raise ValueError("nonempty sequence required")
+    dtype=np.result_type(*(x.dtype for x in arrays))
+    raw=np.empty(sum(x.size for x in arrays),dtype=dtype)
+    start=0
+    for x in arrays:
+        raw[start:start+x.size]=x.ravel(order="C")
+        start+=x.size
+    return raw
+
+
+def stack(arrays,*,axis=0):
+    raw=_payloads(arrays)
+    shape=arrays[0].shape
+    if any(a.shape!=shape for a in arrays):
+        raise ValueError("incompatible input shapes")
+    return gather(raw,plan("stack",shape,axis,len(arrays)))
+
+
+def unstack(x,*,axis=0):
+    out=gather(x,plan("unstack",x.shape,axis))
+    return tuple(np.asarray(y) for y in out)
+
+
+def concat(arrays,*,axis=0):
+    if len(arrays)<1:
+        raise ValueError("nonempty sequence required")
+    out=arrays[0]
+    if len(arrays)==1:
+        return reshape(out,(-1,) if axis is None else out.shape)
+    for other in arrays[1:]:
+        out=gather(_payloads((out,other)),plan("concat",out.shape,other.shape,axis))
+    return out

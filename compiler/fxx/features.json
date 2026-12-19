@@ -181,6 +181,13 @@
       "1.4",
       "kernel",
       "OpenCL C 1.2, fixed FP32 matrix product with optional bias and ReLU"
+    ],
+    [
+      "layout",
+      "experimental",
+      "m1",
+      "native CPU",
+      "Reusable row-major index maps up to 256 axes and 16777216 entries"
     ]
   ],
   "columns": [

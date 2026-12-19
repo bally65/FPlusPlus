@@ -13,6 +13,10 @@ import run
 # Each tuple pins the raw scheduled processes, full-output aggregate and
 # host description, in that order. The old control retains its own pins.
 ROUNDS = {
+    "round3": (
+        "81a16621e3ea83c14afa1d59c760a5752137485b0200002fc3599d849123df78",
+        "08fa2602ef1ee55f0ec692dc2d450cf3a927fba0de1b29700d040202aa8fda03",
+        "661f8d1b307ce97c39d7b877be43905a8e4342eb197157be510945d92569864a"),
     "round2": (
         "5c624ecda991c118a8edad6c1fd294a48c8217711273dc307b56f46ef9cadb2b",
         "08fa2602ef1ee55f0ec692dc2d450cf3a927fba0de1b29700d040202aa8fda03",

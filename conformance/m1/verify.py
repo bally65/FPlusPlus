@@ -79,6 +79,8 @@ def main():
         check("matrix-replay","matmul/replay.py")
         check("ieee-controls","numeric/controls.py",*full)
         step("real-shapes",ROOT/"fpp","run",HERE/"arrays/array_ok.fplus","--std=m1","--cpu")
+        for backend in full:
+            step("layout-"+backend,ROOT/"fpp","run",HERE/"arrays/layout_contract.fplus","--std=m1","--deny-unsafe","--"+backend)
         step("packed",ROOT/"fpp","run",HERE/"matmul/packed.fplus","--cpu")
         if options.m5:
             check("arithmetic","language/checked_diff.py",out/"signed")

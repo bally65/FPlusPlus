@@ -18,6 +18,8 @@ m1fullwidth.exe 1 -9223372036854775808 0 1 >fullwidth.txt 2>&1
 if not errorlevel 1 goto failed
 findstr /C:"tensor index out of bounds at line 8" fullwidth.txt || goto failed
 echo PASS M1 first iteration of a 2**63-trip range
+call :translate "%m1%\arrays\layout_contract.fplus" m1layout "--std=m1" || goto failed
+m1layout.exe || goto failed
 call :translate "%m1%\matmul\packed.fplus" m1packed "--std=m1" || goto failed
 m1packed.exe || goto failed
 call :translate "%m1%\matmul\rectangular.fplus" m1rect "--std=m1" || goto failed

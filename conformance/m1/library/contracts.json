@@ -80,6 +80,18 @@
     "scope": "Syntax only with no object conversion"
   },
   {
+    "module": "layout",
+    "flags": [
+      "--std=m1",
+      "--deny-unsafe"
+    ],
+    "counterpart": "Array API dimension manipulation",
+    "positive": "import layout as lib\ns=list[i64]()\ns.append(2)\nplan=lib.stack(s,-1,3).value\nout=lib.apply64(plan,f64(arange(6))).value\nassert out==f64([0,2,4,1,3,5])\nprint(\"PASS\")\n",
+    "negative": "import layout as lib\ns=list[i64]()\ns.append(3)\na=list[i64]()\na.append(0)\nassert not lib.insert_remove(s,a,0).ok\nprint(\"CONTROL\")\n",
+    "expected_error": "",
+    "scope": "Rank and row-major offset planning with explicit gather"
+  },
+  {
     "module": "linalg",
     "flags": [],
     "counterpart": "NumPy linalg.solve",

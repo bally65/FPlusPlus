@@ -1,0 +1,308 @@
+# Row-major layout operations. Select --std=m1 for empty tensor payloads.
+# An index map can be reused for many payloads of the same logical shape.
+struct Layout:
+    shape: list[i64]
+    indices: list[i64]
+
+def volume(shape: list[i64]) -> i64:
+    if len(shape)>256:
+        return -1
+    size_=i64(1)
+    empty=i64(0)
+    for d in shape:
+        if d<0 or d>16777216:
+            return -1
+        if d==0:
+            empty=i64(1)
+        else:
+            if size_>i64(16777216)//d:
+                return -1
+            size_=size_*d
+    if empty:
+        return 0
+    return size_
+
+def normalized(raw: list[i64], rank_: i64) -> Result[list[i64]]:
+    if rank_<0 or rank_>256 or len(raw)>rank_:
+        return err("axis count")
+    result=list[i64]()
+    for item in raw:
+        axis=item
+        if axis<0:
+            axis=axis+rank_
+        if axis<0 or axis>=rank_:
+            return err("axis out of range")
+        for previous in result:
+            if previous==axis:
+                return err("duplicate axis")
+        result.append(axis)
+    return ok(result)
+
+def identity_map(dims: list[i64]) -> Result[Layout]:
+    n=volume(dims)
+    if n<0:
+        return err("shape limit")
+    idx=list[i64]()
+    idx.reserve(n)
+    for i: i64 in range(n):
+        idx.append(i)
+    return ok(Layout(dims,idx))
+
+def insert_remove(shape: list[i64], axes_: list[i64], insert: i64) -> Result[Layout]:
+    if volume(shape)<0:
+        return err("shape limit")
+    end=len(shape)
+    if insert:
+        end=end+len(axes_)
+    selected=try(normalized(axes_,end))
+    dims=list[i64]()
+    pos=i64(0)
+    for j: i64 in range(end):
+        found=i64(0)
+        for axis in selected:
+            if j==axis:
+                found=i64(1)
+        if insert:
+            if found:
+                dims.append(1)
+            else:
+                dims.append(shape[pos])
+                pos=pos+1
+        elif found:
+            if shape[j]!=1:
+                return err("cannot squeeze a non-singleton axis")
+        else:
+            dims.append(shape[j])
+    return identity_map(dims)
+
+def inner_size(shape: list[i64], axis: i64) -> i64:
+    assert axis>=0 and axis<len(shape) and volume(shape)>=0
+    stride=i64(1)
+    for j: i64 in range(axis+1,len(shape)):
+        stride=stride*shape[j]
+    return stride
+
+def permute(shape: list[i64], raw: list[i64]) -> Result[Layout]:
+    n=volume(shape)
+    if n<0 or len(raw)!=len(shape):
+        return err("permutation shape")
+    order=try(normalized(raw,len(shape)))
+    dims=list[i64]()
+    strides=list[i64]()
+    for a in order:
+        dims.append(shape[a])
+        strides.append(inner_size(shape,a))
+    offsets=list[i64]()
+    offsets.reserve(n)
+    for i: i64 in range(n):
+        original=i64(0)
+        q=i
+        for j: i64 in range(len(dims)-1,-1,-1):
+            original=original+(q%dims[j])*strides[j]
+            q=q//dims[j]
+        offsets.append(original)
+    return ok(Layout(dims,offsets))
+
+def move_axes(shape: list[i64], src: list[i64], dst: list[i64]) -> Result[Layout]:
+    if len(src)!=len(dst) or volume(shape)<0:
+        return err("move axes")
+    left=try(normalized(src,len(shape)))
+    right=try(normalized(dst,len(shape)))
+    remaining=list[i64]()
+    for i: i64 in range(len(shape)):
+        used=i64(0)
+        for j in left:
+            if i==j:
+                used=i64(1)
+        if not used:
+            remaining.append(i)
+    order=list[i64]()
+    k=i64(0)
+    for pos: i64 in range(len(shape)):
+        selected=i64(-1)
+        for j: i64 in range(len(right)):
+            if pos==right[j]:
+                selected=left[j]
+        if selected==-1:
+            selected=remaining[k]
+            k=k+1
+        order.append(selected)
+    return permute(shape,order)
+
+def roll(shape: list[i64], axes_: list[i64], shifts: list[i64]) -> Result[Layout]:
+    n=volume(shape)
+    if n<0:
+        return err("shape limit")
+    axes=try(normalized(axes_,len(shape)))
+    flat=len(axes)==0 and len(shifts)==1
+    if not flat and len(axes)!=len(shifts):
+        return err("roll axes")
+    offsets=list[i64]()
+    offsets.reserve(n)
+    strides=list[i64]()
+    for t in axes:
+        strides.append(inner_size(shape,t))
+    for i: i64 in range(n):
+        pos=i
+        if flat:
+            pos=(i-shifts[0]%n)%n
+        else:
+            for j: i64 in range(len(axes)):
+                dim_=shape[axes[j]]
+                block=strides[j]
+                old=(i//block)%dim_
+                replacement=(old-shifts[j]%dim_)%dim_
+                pos=pos+(replacement-old)*block
+        offsets.append(pos)
+    return ok(Layout(shape,offsets))
+
+def tile(shape: list[i64], repeats: list[i64]) -> Result[Layout]:
+    if volume(shape)<0 or len(repeats)>256:
+        return err("tile rank")
+    rank_=max(len(shape),len(repeats))
+    dims=list[i64]()
+    original=list[i64]()
+    for i: i64 in range(rank_):
+        d=i64(1)
+        if i>=rank_-len(shape):
+            d=shape[i-rank_+len(shape)]
+        t=i64(1)
+        if i>=rank_-len(repeats):
+            t=repeats[i-rank_+len(repeats)]
+        if t<0 or t>16777216:
+            return err("tile count")
+        original.append(d)
+        dims.append(d*t)
+    n=volume(dims)
+    if n<0:
+        return err("shape limit")
+    offsets=list[i64]()
+    offsets.reserve(n)
+    for i: i64 in range(n):
+        q=i
+        pos=i64(0)
+        stride=i64(1)
+        for j: i64 in range(rank_-1,-1,-1):
+            pos=pos+((q%dims[j])%original[j])*stride
+            stride=stride*original[j]
+            q=q//dims[j]
+        offsets.append(pos)
+    return ok(Layout(dims,offsets))
+
+def repeat_axis(shape: list[i64], axes_: list[i64], repeats: list[i64]) -> Result[Layout]:
+    size_=volume(shape)
+    if size_<0 or len(axes_)>1:
+        return err("repeat shape")
+    dims=shape
+    axis=i64(0)
+    if len(axes_)==0:
+        dims=list[i64]()
+        dims.append(size_)
+    else:
+        axes=try(normalized(axes_,len(shape)))
+        axis=axes[0]
+    before=dims[axis]
+    if len(repeats)!=1 and len(repeats)!=before:
+        return err("repeat counts")
+    if len(repeats)==1:
+        if repeats[0]<0 or repeats[0]>16777216:
+            return err("repeat limit")
+    block=inner_size(dims,axis)
+    index_=list[i64]()
+    for j: i64 in range(before):
+        times=repeats[0]
+        if len(repeats)>1:
+            times=repeats[j]
+        if times<0 or times>16777216-len(index_):
+            return err("repeat limit")
+        for part: i64 in range(times):
+            index_.append(j)
+    dims[axis]=len(index_)
+    n=volume(dims)
+    if n<0:
+        return err("shape limit")
+    offsets=list[i64]()
+    offsets.reserve(n)
+    for i: i64 in range(n):
+        q=i//block
+        offsets.append(((q//len(index_))*before+index_[q%len(index_)])*block+i%block)
+    return ok(Layout(dims,offsets))
+
+# Stack uses a flat sequence of equal-shape arrays. Unstack returns a
+# leading slice count followed by each slice's logical shape.
+def stack(shape: list[i64], raw_axis: i64, count_: i64) -> Result[Layout]:
+    size_=volume(shape)
+    if size_<0 or count_<=0 or count_>16777216:
+        return err("stack size")
+    raw=list[i64]()
+    raw.append(raw_axis)
+    axes=try(normalized(raw,len(shape)+1))
+    axis=axes[0]
+    dims=list[i64]()
+    for i: i64 in range(len(shape)+1):
+        if i==axis:
+            dims.append(count_)
+        if i<len(shape):
+            dims.append(shape[i])
+    n=volume(dims)
+    if n<0:
+        return err("shape limit")
+    block=inner_size(dims,axis)
+    offsets=list[i64]()
+    offsets.reserve(n)
+    for i: i64 in range(n):
+        q=i//block
+        offsets.append((q%count_)*size_+(q//count_)*block+i%block)
+    return ok(Layout(dims,offsets))
+
+def unstack(shape: list[i64], raw_axis: i64) -> Result[Layout]:
+    raw=list[i64]()
+    raw.append(raw_axis)
+    zero=list[i64]()
+    zero.append(0)
+    return move_axes(shape,raw,zero)
+
+def concat(left: list[i64], right: list[i64], raw: list[i64]) -> Result[Layout]:
+    size1=volume(left)
+    size2=volume(right)
+    if size1<0 or size2<0 or len(raw)>1:
+        return err("invalid input size")
+    if len(raw)==0:
+        vector=list[i64]()
+        vector.append(size1+size2)
+        return identity_map(vector)
+    if len(left)!=len(right):
+        return err("different ranks")
+    axes=try(normalized(raw,len(left)))
+    axis=axes[0]
+    dims=left
+    for j: i64 in range(len(left)):
+        if j!=axis and left[j]!=right[j]:
+            return err("non-concatenated axes differ")
+    dims[axis]=left[axis]+right[axis]
+    n=volume(dims)
+    if n<0:
+        return err("shape limit")
+    block=inner_size(dims,axis)
+    offsets=list[i64]()
+    offsets.reserve(n)
+    for i: i64 in range(n):
+        row=i//(block*dims[axis])
+        column=i%(block*dims[axis])
+        if column<block*left[axis]:
+            offsets.append(row*block*left[axis]+column)
+        else:
+            offsets.append(size1+row*block*right[axis]+column-block*left[axis])
+    return ok(Layout(dims,offsets))
+
+def apply64(plan: Layout, x: tensor[f64,1]) -> Result[tensor[f64,1]]:
+    offsets=plan.indices
+    if volume(plan.shape)!=len(offsets):
+        return err("invalid plan size")
+    y=f64(zeros(len(offsets)))
+    for j: i64 in range(len(offsets)):
+        src=offsets[j]
+        if src<0 or src>=len(x):
+            return err("invalid source index")
+        y[j]=x[src]
+    return ok(y)
