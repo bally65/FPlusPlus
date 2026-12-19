@@ -7,6 +7,25 @@ LICENSE text eol=lf
 *.command text eol=lf
 *.svg text eol=lf
 *.png binary
+# .inc is ambiguous. Follow the including language or the emitted source.
+compiler/fgpu.inc linguist-language=f90
+compiler/fxx/src/*.inc linguist-language=f90
+compiler/fxx/src/auto/*.inc linguist-language=f90
+compiler/fxx/src/ml/*.inc linguist-language=f90
+compiler/fxx/src/numerics/*.inc linguist-language=f90
+compiler/fxx/src/packages/*.inc linguist-language=f90
+compiler/fxx/src/runtime/*.inc linguist-language=f90
+compiler/fxx/src/system/*.inc linguist-language=C
+compiler/fxx/src/system/*.h linguist-language=C
+benchmarks/scientific/variants/*.inc linguist-language=f90
+ci/accelerator/events.inc linguist-language=f90
+examples/cuda/vision/network.inc linguist-language=f90
+# The older .fxx examples template free-form Fortran. .fplus is a distinct language.
+compiler/fxx/bench/*.fxx linguist-language=f90
+compiler/fxx/examples/*.fxx linguist-language=f90
+benchmarks/tradeoffs/explorer.template linguist-language=HTML
+examples/heterogeneous/viewer.template linguist-language=HTML
+tools/report/measurements.template linguist-language=HTML
 compiler/fxx/results/** linguist-generated=true
 benchmarks/results/** linguist-generated=true
 research/spectra/reference/** linguist-generated=true
