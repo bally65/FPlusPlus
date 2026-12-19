@@ -638,4 +638,5 @@ if __name__=="__main__":
         repeated_models(Path(directory))
         service(Path(directory))
         derived(Path(directory))
+    sp.run([sys.executable,"-B",ROOT/"ci/verify_cloud.py"],check=True)
     print("PASS offline evidence checks")

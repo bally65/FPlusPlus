@@ -1,5 +1,7 @@
 # 本機持續整合
 
+[六組主機與 NVIDIA T4](../docs/cloud.zh-TW.md) · [託管主機工作流程](../.github/workflows/platforms.yml) · [GitHub 發布後驗證](../.github/workflows/verify-preview.yml) · [離線重算](verify_cloud.py)
+
 從原始碼根目錄執行。每次使用新輸出路徑。每一個步驟留下獨立日誌，第一個失敗的步驟會停止該次驗收並回傳非零狀態。驗收不需要提交、推送、對外發布或帳號憑證。
 
 ```sh

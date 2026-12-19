@@ -2,7 +2,11 @@
 
 [網頁版](../examples/waves/index.html) · [跨平台測試程式](../compiler/fxx/tests/platform) · [原始結果](../compiler/fxx/results/platform) · [安裝和升級](compatibility.md)
 
-以同一台 Apple M5 進行。下表把編譯器本身、由其他平台產生的固定數值核心、模擬器和相容層分開。沒有使用遠端測試機。效能比較僅採原生 M5。
+**雲端補驗**　[六組主機皆通過](cloud.zh-TW.md)。Windows Server 2025 x86-64、Windows 11 ARM64、Ubuntu 24.04 與 macOS 15.8.3 的兩種 CPU 架構均原生建置與執行。[完整紀錄](results/platforms.json)列出每組工具鏈。另有 Colab T4 的三層 CUDA 推論測試。
+
+## 原始 M5 與本機客體紀錄
+
+下表保留第 12 版發布時的測試方式。該批效能比較僅採原生 M5。
 
 | 平台 | 覆蓋範圍 | 驗證形式 |
 |---|---|---|
@@ -31,7 +35,7 @@
 | Linux arm64 / x86-64 | [ARM64](../compiler/fxx/results/platform/seed-linux-aarch64.log) · [x86-64](../compiler/fxx/results/platform/seed-linux-x86_64.log)，兩者均為 QEMU 客體 |
 | Windows arm64 / x86-64 | [ARM64](../compiler/fxx/results/platform/seed-windows-aarch64.log) · [x86-64](../compiler/fxx/results/platform/seed-windows-x86_64.log)，兩者均在 Wine 執行 |
 
-目前只有 M5 具備原生硬體驗收。上述表格無法證明 Windows 實機的作業系統整合、驅動或效能，也沒有推論 Intel 和其他 ARM 處理器的速度。
+本機舊資料中只有 M5 具備原生硬體驗收。雲端另驗了 Windows CPU 工具。上述模擬測試無法證明 Windows 實機的作業系統整合、驅動或效能，也沒有推論 Intel 和其他 ARM 處理器的速度。
 
 ## 重現方法
 

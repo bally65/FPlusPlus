@@ -28,7 +28,7 @@ build/launch build/map.cubin
 
 [完整數值比對與裝置操作](vision/README.md)涵蓋三個可獨立組譯的分類器核心。新版支援 `export(x@w)`、`export(relu(x@w))`、`export(x@w+b)` 和 `export(relu(x@w+b))`。偏置需為與輸出欄數相同的一維向量或單列矩陣，三份輸入精度須一致。程式碼生成在矩陣加總完成後才加入偏置，沒有改變乘積累加順序。
 
-[新版驗證](../../compiler/fxx/results/ai/ptx/vision/host.log)共 64 份小型 PTX、80 組主機索引比對及 6 組拒絕案例。加上三個網路核心共 88 份 PTX，全部都以 NVIDIA 組譯器重跑兩次。實體 NVIDIA 執行環境待驗。
+[新版驗證](../../compiler/fxx/results/ai/ptx/vision/host.log)共 64 份小型 PTX、80 組主機索引比對及 6 組拒絕案例。加上三個網路核心共 88 份 PTX，全部都以 NVIDIA 組譯器重跑兩次。[後續在 Tesla T4](../../docs/cloud.zh-TW.md) 實測三個 sm_75 分類器核心。其餘目標僅驗組譯或主機運算。
 
 ## 前一版的五個案例
 

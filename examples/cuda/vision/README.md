@@ -2,7 +2,7 @@
 
 [第一層](layer1.fplus) · [第二層](layer2.fplus) · [分類輸出](layer3.fplus) · [Fortran 主機端](network.inc) · [逐層檢查器](compare.F90) · [執行紀錄](../../../compiler/fxx/results/ai/ptx/vision/mnist/result.json)
 
-**本機驗到的是 F++ 的計算內容、主機呼叫和 NVIDIA 組譯。尚未在實體 NVIDIA GPU 執行。** 下面的正確率來自同一份已訓練權重，在 M5 主機上驗算執行緒中間碼。此實驗沒有 CUDA 吞吐、延遲或每張能耗數字。
+**[Tesla T4 實卡驗證](../../../docs/cloud.zh-TW.md)通過。** 另以 1,000 筆合成影像、十個程序，完成 7,780,000 次 FP32 比對，差異 0 個。下方 MNIST 正確率來自早期 M5 主機驗算，和實卡測試使用不同資料。
 
 ```text
 輸入     100 × 784
@@ -60,4 +60,4 @@ python3 -B examples/cuda/vision/make_kit.py "$work/ptx" "$work/kit"
 
 - [M5 封裝測試](../../../compiler/fxx/results/ai/ptx/vision/kit/m5.log)兩份 ZIP 雜湊相同，含十個反例。執行器會拒絕將主機驗算結果認作原生 GPU 輸出。額外用[十輪合成輸入](../../../compiler/fxx/results/ai/ptx/vision/kit/trials.csv)重驗 7,780,000 個主機 FP32 值。
 - [x86-64 Linux](../../../compiler/fxx/results/ai/ptx/vision/kit/linux-x86_64.log)和 [ARM64 Linux](../../../compiler/fxx/results/ai/ptx/vision/kit/linux-aarch64.log)均使用隔離的 QEMU 客體。以 Python 3.14、GNU Fortran 15.2 驗過全部原始碼，並確認沒有 `libcuda` 時會失敗且不產生成績。
-- 真正的 `--device` 需要另備 Linux NVIDIA 實卡。每次記錄的是主機端完整呼叫時間，包含建立、傳輸、同步、讀回和清理。這個預覽版沒有實測 CUDA 時間。
+- 真正的 `--device` 需要另備 Linux NVIDIA 實卡。每次記錄的是主機端完整呼叫時間，包含建立、傳輸、同步、讀回和清理。第 12 版發布後已另存 [T4 完整呼叫與核心時間](../../../docs/results/t4.json)。

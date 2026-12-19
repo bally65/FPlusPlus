@@ -15,7 +15,7 @@ S03	並行模型	通用執行緒、同步、取消與共享狀態機制未展示
 S04	非同步 I/O	事件迴圈及背壓等能力未展示	可處理高併發網路、逾時、取消、背壓與優雅關閉。	局部達標	非阻塞事件迴圈、連線上限及背壓、逾時、取消和關閉已驗。512 條連線同時進行，HTTP 與 TLS 各十次。資料庫查詢和名稱解析仍為同步。	examples/server/fanout.py
 S05	通用 I/O	CSV 與命令列已有特定支援；通用 I/O 未展示	檔案、串流、目錄、權限、程序、IPC、網路、TLS。	局部達標	POSIX 檔案串流、目錄、權限、子程序、雙向 IPC、socket 和 TLS 已在 M5 與模擬 Linux 執行。沒有驗證 Windows 原生系統模組。	docs/runtime.md
 S06	跨語言整合	已有固定形狀 C ABI 核心；一般雙向 FFI 未展示	結構體、指標、回呼、字串、例外邊界與動態函式庫。	局部達標	C 與 C++ 雙向互通、結構、同步回呼、指標、文字、例外轉換以及靜態和動態庫已測。新增由 F++ 管理的同形張量輸出與錯誤狀態檢查。原生程式仍須遵守 unsafe 契約。	examples/interop/README.md
-S07	平台支援	Apple Silicon 為主要公開驗證平台	Linux、Windows、macOS 的 x86-64／ARM64 可用組合；明示支援矩陣。	部分完成	六種 CPU 主機組合能建置程式和自舉。M5 原生，Intel macOS 採 Rosetta，Linux 用 QEMU。兩種 Wine 環境可從來源建置 Windows 前端及十個程式。實體 Windows 和其餘主機的原生效能待驗。	docs/platforms.zh-TW.md
+S07	平台支援	Apple Silicon 為主要公開驗證平台	Linux、Windows、macOS 的 x86-64／ARM64 可用組合；明示支援矩陣。	局部達標	GitHub 託管主機六組通過。Windows、Linux、macOS 各自以 x86-64 與 ARM64 建置和執行。Windows 另查十個程式、PE 架構、UTF-8、i64 和純量自舉。驗證範圍限 CPU 工具與列出的案例。	docs/cloud.zh-TW.md
 S08	部署形式	已有原生執行檔及核心物件檔	CLI、服務、動態／靜態庫；另驗證 WASM、行動及嵌入式目標。	局部達標	命令列、常駐 HTTP 服務、靜態庫、動態庫、WebAssembly、iOS 模擬器和 Cortex-M4 模擬板有執行紀錄。後三者為固定運算核心。	docs/platforms.zh-TW.md
 S09	執行期成本	控制流保守保留中間陣列；延遲與峰值未充分量化	峰值 RAM、配置次數、啟動時間、尾延遲均須可測且可控。	局部達標	有啟動、整體 RSS、緩衝區配置與重用次數、限額、P99 和 P99.9。數字區分受管資料區與整體程序，尚無全域每次 malloc 的總表。	compiler/fxx/results/system/allocation/summary.csv
 S10	可維護性	正式語意、ABI 演進及平台相容政策未充分展示	版本化規格、相容性承諾、穩定錯誤診斷及遷移工具。	局部達標	版本化語意、C ABI v1、診斷代碼和遷移工具。修正自訂共用目錄誤用 1.3 前端，驗證升級和備份還原，十個同時請求只建置一次。	docs/compatibility.md
@@ -23,12 +23,12 @@ A01	張量與精度	已知：不支援批次矩陣乘法；低精度／量化未
 A02	訓練與推論	完整自動微分、優化器、模型匯入未展示	反向傳播、梯度驗證、模型訓練與推論、checkpoint。	局部達標	FP32 反向計算圖、共享支路、交叉熵、SGD、AdamW、檢查點與模型重放。六個配置驗證梯度與續訓。只涵蓋列出的矩陣算子，單程序一張圖。	compiler/fxx/results/ai/autodiff.log
 A03	GPU 覆蓋率	一般 GPU 路徑主要支援特定 FP32 運算	矩陣、歸約、attention、卷積、融合及自訂 kernel。	局部達標	Qwen3 自訂 Metal 核心已涵蓋量化矩陣、歸約、注意力與融合。視覺版再驗 3×3 卷積、偏置和 ReLU 每程序 100,352 個值。僅驗列出的操作。	examples/heterogeneous/kernels.f90
 A04	異質排程	自適應路徑限特定固定矩陣乘法	依賴圖、資料位置、同步、傳輸、記憶體及熱功耗的聯合排程。	局部達標	F++ 用驗證集選最多 17 個候選，考量常駐輸入、完成依賴、暫存與搬移量、CPU 能量估計及溫度。只涵蓋分支和合併圖，沒有任意模型自動切圖。	examples/heterogeneous/README.md
-A05	裝置擴展	Core ML 決定硬體位置；NPU 實際使用待驗證	Metal、CUDA 等後端；公開 profiler 證據，標明 CPU/GPU/NPU 實際分工。	部分完成	M5 寬模型有 672 批在三路重疊區內取樣到執行中的 CPU。88 份 NVIDIA PTX 重複組譯相同。主機核對 77,800,000 個 MNIST FP32 值。另交付免權重 Linux 驗證包，尚無 NVIDIA 實卡成績。	examples/cuda/vision/README.md
+A05	裝置擴展	Core ML 決定硬體位置；NPU 實際使用待驗證	Metal、CUDA 等後端；公開 profiler 證據，標明 CPU/GPU/NPU 實際分工。	局部達標	M5 有 672 批在 GPU、ANE 硬體交集內取樣到 CPU 工作。Tesla T4 實卡十輪合成測試比對 7,780,000 個 FP32 值，逐位元差異 0 個。CUDA 事件和 CUPTI 分別記錄 33 次核心啟動。	docs/cloud.zh-TW.md
 A06	真實效能	公開四組矩陣測試皆落後 Accelerate；非完整模型驗證	LLM prefill/decode、視覺模型訓練及推論，等精度對照 MLX 等。	局部達標	Qwen3 三種規模與 MNIST 各以相同輸入對照 MLX 與 PyTorch，含速率、輸出及高峰記憶體。BF16 相容模式共用 MLX，獨立原生混合精度仍有分歧。	examples/qwen/README.md
 E01	套件與建置	已有 CLI 與基本專案工具；成熟套件生態未展示	套件儲存庫、lockfile、版本解析、離線／可重現建置。	局部達標	鎖定套件、離線還原和來源核對。十個應用各從 20 個獨立目錄重建，100 對執行檔均相同。指定 M5、同版工具鏈與相同外部程式庫。	docs/reproducible.zh-TW.md
 E02	開發工具	成熟 IDE、LSP、除錯及 profiler 整合未展示	補全、跳轉、重構、斷點、堆疊、效能與記憶體分析。	局部達標	語言伺服器 10 次連線及 250 次請求，涵蓋補全、跳轉、重命名和多檔診斷。新增符號連結路徑與相依檔的回歸。斷點、堆疊、逐行時間及記憶體分析已測。	docs/editor.zh-TW.md
 E03	測試與品質	已有驗收測試；大規模語意與跨平台覆蓋待驗證	單元、差分、性質測試、fuzzing、覆蓋率、CI 與回歸門檻。	局部達標	10,000 份語法輸入、1,600 次跨模式執行、差分與本機 CI。編譯器可執行行 92.48%，函式 89.64%，分支 53.24%。新版門檻提高為 90%、85%、50%。	ci/README.md
-E04	供應鏈與生態	外部採用、第三方安全審查與維護能力待驗證	簽章、SBOM、漏洞修補政策、文件、第三方套件及實際使用案例。	部分完成	預覽簽章涵蓋主包、補丁和五份附檔。另有 SPDX 清單、修補政策、第三方移植和離線維護者授權介面。13 項反例均遭拒絕。未使用正式長期金鑰，尚無獨立審核或外部採用證據。	tools/release/README.md
+E04	供應鏈與生態	外部採用、第三方安全審查與維護能力待驗證	簽章、SBOM、漏洞修補政策、文件、第三方套件及實際使用案例。	部分完成	GitHub 以固定工作流程身分簽署 10 個發布檔的驗證聲明和來源 SPDX 清單。保留預覽簽章、修補政策與第三方移植。尚無獨立安全審查、實際外部採用或長期維護的證據。	docs/cloud.zh-TW.md
 B01	語言正確性	核心語意測試 100% 通過；宣稱支援的功能不得有已知錯誤結果；跨後端差分測試。	語意測試套件	局部達標	M5 通過 38 組整合回歸，另有 GNU 和 LLVM 正反例差分。跨工具鏈 9 份轉譯一致，兩邊各驗 2,048 個浮點常數。模擬平台的受測範圍另列。	compiler/fxx/results/v14/acceptance.log
 B02	原生運算	同等精度與最佳化下，代表性核心運算幾何平均速度 ≥ C++／Rust 的 90%；不得隱藏最慢案例。	C++／Rust	局部達標	九項運算逐項對照實測最快的 C++ 或 Rust。最新複測 GNU／LLVM 綜合 1.010／1.019 倍，最慢單項中位數 0.943／0.970 倍。僅限指定核心。	benchmarks/results/language/series12/strongest.csv
 B03	科學運算	矩陣、FFT、稀疏、求解器等整體達最快合格基準 90%；至少兩類工作負載具 ≥ 10% 優勢。	BLAS／Julia／Fortran	局部達標	含手寫三對角參考的五類中位數，GNU 1.045 倍、LLVM 1.019 倍。兩個後端各十輪均同時通過兩項條件。矩陣及 FFT 使用 Accelerate，保留求解器差距。	benchmarks/results/scientific/series12/verification.json
@@ -37,7 +37,7 @@ B05	AI 訓練	同資料、模型與收斂標準，步速與最終品質不得以
 B06	系統服務	固定資源下吞吐 ≥ Go／Rust 的 90%，P99 延遲 ≤ 對照 110%，錯誤率相同或更低。	Go／Rust	局部達標	兩批合計 4,915,200 個本機計時請求，零內容錯誤。GNU 與 LTO 六組配對中位數同時達標。LLVM 每批有三項未過，單輪 P99 仍會波動。	benchmarks/service/README.md
 B07	編譯與規模	10 萬行以上代表性專案可建置；增量單檔變更、全量編譯及產物大小皆公開；設定與基準對照。	Rust／C++	局部達標	203,584 行工程原先 F++／C++ 全量 121.188／12.774 秒，產物 22.91／7.07 MiB。新版 F++ 批次核對，未修改 6.264 → 5.996 秒，單檔修改 9.618 → 9.331 秒。仍慢於先前 C++ 對照。	benchmarks/scale/README.md
 B08	開發效率	同等驗收功能的配對任務，記錄完工時間、缺陷數、程式碼量及依賴量；目標完工時間 ≤ Python／Go 的 110%。	Python／Go	局部達標	同一 AI 兩輪 24 題、72 份程式，1,440 組輸入通過。F++ 與每題較快對照的完工時間比中位數為 1.0954，第一輪 1.1646 未過。合併 13／24 題在門檻內，95% 重抽樣區間上緣 1.1695。	benchmarks/development/README.md
-B09	安全與穩定	各公開支援平台通過 CI；長時間壓力、fuzzing、記憶體及並行檢查不得有未修正的關鍵問題。	安全工具／壓測	局部達標	M5 與五種轉譯或模擬環境跑過列出的測試。3,600 秒舊測及兩個 600 秒高頻長測合計 33,920,128 件。前版五種模式再跑 2,560 個程序，另驗語法、ASan、UBSan 與 TSan。未驗原生 Windows。	ci/README.md
+B09	安全與穩定	各公開支援平台通過 CI；長時間壓力、fuzzing、記憶體及並行檢查不得有未修正的關鍵問題。	安全工具／壓測	局部達標	M5 與五種轉譯或模擬環境跑過列出的測試。3,600 秒舊測及兩個 600 秒高頻長測合計 33,920,128 件。前版五種模式再跑 2,560 個程序，另驗語法、ASan、UBSan 與 TSan。Windows 原生建置另見 S07，尚未在 Windows 重跑上述長測。	ci/README.md
 B10	能效與移植	同品質與吞吐下焦耳／任務 ≤ 對照 110%；異質排程至少一類真實工作負載比單裝置節能或提速 ≥ 10%。	同機最強基準	局部達標	寬模型減少 CPU 分工後達 1.173 倍。十個獨立程序等速整機能量比中位數 0.981，最高 1.052。逾時 112 批，GPU 52 批。較早兩輪仍有超過 1.10 倍的紀錄，僅為控制器估算。	examples/heterogeneous/power.md
 V01	JSON／編譯器前端	巢狀資料、Unicode、錯誤診斷、動態容器；另完成解析器與型別檢查器。		局部達標	純 F++ JSON 解析器、具名純量的運算式解析器和型別檢查器均已執行。後者只檢查語言子集。	compiler/fxx/tests/v14/json_cases.fplus
 V02	HTTP／資料庫服務	TLS、並行、取消、背壓、SQLite／PostgreSQL 驅動、壓力測試。		局部達標	已由 F++ 實作 HTTP 請求解析與路由。測 SQLite、PostgreSQL、TLS、逾時、背壓與結束流程。僅限本機 GET 子集。	examples/server/README.md

@@ -64,7 +64,7 @@ application-arm.exe 10
 - `check` runs the F++ front end. It warns about uninstantiated, untyped templates. The POSIX CLI also runs a separate template audit and Fortran syntax check.
 - `emit` produces standalone CPU Fortran. `build` additionally invokes `gfortran.exe` or `flang.exe`. Package commands, POSIX services, device backends and developer tools use other launchers.
 - The [Wine test](../../tests/platform/wine_host.sh) compares all nine translations to host output after CRLF normalization, checks three rejection paths and runs PE applications. If a native Fortran provider is supplied in `tools/bin` the test also requests an end-to-end build through the Windows launcher.
-- See the [support matrix](../../../../docs/platforms.zh-TW.md) for the test scope. All Windows executions so far used Wine in virtual Linux guests. Actual Windows installations, PATH configuration, performance and integration remain unverified.
+- Both [Windows Server 2025 x86-64 and Windows 11 ARM64](../../../../docs/cloud.md) now pass the CPU suite on hosted Windows. The earlier [local checks](../../../../docs/platforms.zh-TW.md) used Wine. System-wide installation, all Windows APIs and cross-machine performance remain unverified.
 
 
 ## Standalone compiler on the guest
