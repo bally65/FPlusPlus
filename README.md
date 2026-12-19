@@ -39,7 +39,8 @@ This [example](compiler/fxx/samples/quick.fplus) prints the matrix rows `22 28` 
 |---|---|---|
 | Fixed shifts and conditional increments | [GNU 0.518 → 0.141 s, C 0.146 s](benchmarks/results/m1/scalar3/times.json) | Apple M5, 50 million Monte Carlo samples, 15 paired rounds |
 | Checked i32 matrix loops | [2.76–11.72× kernel speed](benchmarks/results/m1/README.md) vs Rattle | Three paired Linux hosts. Complete processes ran 1.00–5.68× as fast and F++ used 1.17–1.97× peak RSS |
-| Native memory | [37 negative programs](conformance/m1/borrow/README.md) rejected statically | Checked Buffer, View and MatrixStorage profile |
+| Small M5 batches | [4.04–4.09× from reusing one F++ process](benchmarks/m1_batch/README.md) | Sixteen 128-square products compared with sixteen launches of the same executable |
+| Native memory | [37 negative programs and 1,546 interval decisions](conformance/m1/borrow/README.md) | Checked Buffer, View and MatrixStorage profile |
 | Synthetic FP32 classification | [63,018,000 matching values](docs/results/m1/t4-energy.json) | NVIDIA T4, including the hidden layers. No model accuracy claim |
 
 [![Three checked integer benchmark rounds with kernel, whole-process and memory ratios](assets/m1-matrix.svg)](benchmarks/results/m1/README.md)

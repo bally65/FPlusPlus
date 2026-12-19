@@ -293,12 +293,48 @@ def quality():
 def performance():
     replay("conformance/m1/matmul/replay.py")
     replay("tools/report/m1_chart.py")
+    reordered=[]
+    for i in range(1,4):
+        table=rows(ROOT/f"benchmarks/results/m1/round{i}/summary.csv")
+        cells={(int(r["n"]),r["language"],r["variant"]):r for r in table}
+        for n in (128,256,512,1024):
+            for lang in ("fpp","rattle"):
+                need(float(cells[n,lang,"reordered"]["kernel_ms"])<float(cells[n,lang,"naive"]["kernel_ms"]),
+                     "faster loop order changed")
+            reordered.append(cells[n,"fpp","reordered"])
+    for field,digits,bounds in (("paired_speedup",2,(3.33,3.94)),("wall_speedup",3,(1.004,2.170))):
+        values=[float(r[field]) for r in reordered]
+        need((round(min(values),digits),round(max(values),digits))==bounds,field)
+    need(min(float(r["slowest_ratio"]) for r in reordered)>2.33,"slowest recorded reordered pair")
+    print("PASS 120 i-k-j kernel pairs with both original loop orders retained")
     for i in range(1,4):
         record=ROOT/f"benchmarks/results/m1/scalar{i}/times.json"
         replay("conformance/m1/feedback/time_cases.py","--json",record)
     replay("conformance/m1/feedback/frontend.py","--replay",ROOT/"benchmarks/results/m1/host-build.json")
     for phase in ("before","after"):
         replay("conformance/m1/feedback/dense.py","--json",ROOT/f"benchmarks/results/m1/dense-{phase}.json")
+    pair=ROOT/"benchmarks/results/m1/dense-pair.json"
+    need(digest(pair)=="c4ad6b9a0537d74b44a19ad83f93d3318151197e2d21387cca62b0c9d40714c3","two-state data")
+    replay("conformance/m1/feedback/dense.py","--pair","--json",pair)
+    print("PASS 60 two-state application builds and ten fresh builds including compiler construction")
+    signatures=("c6766c78d69dc83679230f4babbab76bf8862931147867c1fc3c023d2974c105",
+                "63be8a0d187a0fd16fd44b2b556fc379eba01473fc08aaf3109a32d49feb4ade",
+                "228456daf76f5632c20e06ecd997b8865ee54faf03cbf0403f40df0502aeed7b")
+    wins={32:0,128:0,256:0,512:0}
+    for i,signature in enumerate(signatures,1):
+        report=ROOT/f"benchmarks/results/m1/batch/round{i}.json"
+        need(digest(report)==signature,"M5 reuse observations")
+        replay("benchmarks/m1_batch/measure.py","--json",report)
+        record=read(report)
+        if i==1:
+            reference=record["verified"]
+        need(record["verified"]==reference and sum(x["cells"] for x in reference.values())==1859584,
+             "batch output changed")
+        for row in record["rows"]:
+            wall={r["mode"]:r["wall_ns"] for r in row["measurements"]}
+            wins[row["n"]]+=int(wall["single"]>wall["batch"])
+    need(wins=={32:45,128:45,256:44,512:43},"batch wins and losses")
+    print("PASS 180 M5 launch pairs including three losses and identical cross-run output digests")
     print("PASS matrix, scalar and dense hydrogen measurements reconstructed from trial records")
 
 

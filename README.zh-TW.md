@@ -39,7 +39,8 @@ M1 是語言開發里程碑，原有 1.4 預覽版仍是預設模式。請用[�
 |---|---|---|
 | 固定位移與條件計數 | [GNU 從 0.518 降至 0.141 秒，C 為 0.146 秒](benchmarks/results/m1/scalar3/times.json) | Apple M5，5,000 萬次蒙地卡羅取樣，15 輪配對 |
 | 受檢 i32 矩陣迴圈 | [核心速度為 Rattle 的 2.76～11.72 倍](benchmarks/results/m1/README.md) | 三台 Linux 主機各自在同一核心比較。完整程序為 1.00～5.68 倍，F++ 峰值記憶體為 1.17～1.97 倍 |
-| 原生緩衝區 | [37 個應拒絕程式](conformance/m1/borrow/README.md)在編譯期被擋下 | 僅涵蓋受檢的 Buffer、View 與 MatrixStorage |
+| M5 小矩陣批次 | [同一支 F++ 程式，整批快 4.04～4.09 倍](benchmarks/m1_batch/README.md) | 16 筆 128 階矩陣，與分開啟動 16 個程序比較 |
+| 原生緩衝區 | [37 個拒絕案例和 1,546 次範圍判定](conformance/m1/borrow/README.md) | 僅涵蓋受檢的 Buffer、View 與 MatrixStorage |
 | 合成 FP32 分類器 | [63,018,000 個數值逐位相符](docs/results/m1/t4-energy.json) | NVIDIA T4，包含隱藏層。未衡量模型準確率 |
 
 [![三輪整數矩陣核心、完整程序和記憶體成本](assets/m1-matrix.svg)](docs/rattle.zh-TW.md)

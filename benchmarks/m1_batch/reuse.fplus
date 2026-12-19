@@ -1,0 +1,41 @@
+# Run the same checked kernel for one job or a consecutive set of jobs.
+# Input i32 matrices are generated anew for every job. Only storage is reused.
+n=int_arg(1,128)
+start=int_arg(2,0)
+jobs=int_arg(3,16)
+emit_values=int_arg(4,0)
+assert n>=1 and n<=512
+assert start>=0 and start<=255 and jobs>0 and jobs<=256
+assert emit_values==0 or emit_values==1
+count=n*n
+a=list[i32]()
+b=list[i32]()
+c=list[i32]()
+a.reserve(count)
+b.reserve(count)
+c.reserve(count)
+for p: i64 in range(count):
+    a.append(i32(0))
+    b.append(i32(0))
+    c.append(i32(0))
+
+for job: i64 in range(start,start+jobs):
+    seed=i64(42)+i64(8191)*job
+    for p: i64 in range(count):
+        seed=(seed*i64(1103515245)+12345)%i64(2147483648)
+        a[p]=i32((seed//65536)%1999-999)
+    for p: i64 in range(count):
+        seed=(seed*i64(1103515245)+12345)%i64(2147483648)
+        b[p]=i32((seed//65536)%1999-999)
+        c[p]=i32(0)
+    for i: i64 in range(n):
+        for k: i64 in range(n):
+            x=a[i*n+k]
+            for j: i64 in range(n):
+                c[i*n+j]=c[i*n+j]+x*b[k*n+j]
+    total=i64(0)
+    for p: i64 in range(count):
+        total=total+i64(c[p])
+        if emit_values:
+            print(c[p])
+    print(job,total)
