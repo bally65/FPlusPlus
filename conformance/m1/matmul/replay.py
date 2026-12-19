@@ -13,6 +13,10 @@ import run
 # Each tuple pins the raw scheduled processes, full-output aggregate and
 # host description, in that order. The old control retains its own pins.
 ROUNDS = {
+    "round2": (
+        "5c624ecda991c118a8edad6c1fd294a48c8217711273dc307b56f46ef9cadb2b",
+        "08fa2602ef1ee55f0ec692dc2d450cf3a927fba0de1b29700d040202aa8fda03",
+        "6ac4fbe9fb0385477146439c712920411ab36547bca03440ba71fb68c69e2ffa"),
     "round1": (
         "ced126f6cb2f52a812f4f9cd07b782415471d892611f790e911b0f59ba2656d0",
         "08fa2602ef1ee55f0ec692dc2d450cf3a927fba0de1b29700d040202aa8fda03",
@@ -53,5 +57,6 @@ def replay(name, write=False):
 if __name__=="__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--write", action="store_true")
-    for key in ROUNDS:
-        replay(key,p.parse_args().write)
+    options=p.parse_args()
+    for key in sorted(ROUNDS):
+        replay(key,options.write)
