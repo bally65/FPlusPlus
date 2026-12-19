@@ -1,0 +1,4 @@
+x=input(19,35)
+w=input(35,17)
+b=input(17)
+export(relu(x@w+b))

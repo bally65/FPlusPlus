@@ -1,0 +1,4 @@
+package geometry 1.1.0
+license MIT
+module geometry
+require distances ^1.0.0

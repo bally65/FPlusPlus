@@ -1,0 +1,25 @@
+op=int_arg(1,0)
+data=read_bytes(text_arg(2))
+path=text_arg(3)
+if op==0:
+    x=unpack_f32(data,1)
+    write_bytes(path+".f16",pack_f16(x))
+    write_bytes(path+".bf16",pack_bf16(x))
+    write_bytes(path+".f32",pack_f32(x))
+elif op==1:
+    write_bytes(path,pack_f32(unpack_f16(data,1)))
+elif op==2:
+    write_bytes(path,pack_f32(unpack_bf16(data,1)))
+elif op==3:
+    y=unpack_f32(data,2)
+    g=int_arg(4,64)
+    write_bytes(path+".q4",quantize_i4(y,g))
+    write_bytes(path+".q8",quantize_i8(y,g))
+elif op==4:
+    write_bytes(path,pack_f32(dequantize_i4(data,2)))
+elif op==8:
+    write_bytes(path,pack_f32(dequantize_i8(data,2)))
+elif op==9:
+    write_bytes(path,pack_f32(qlinear_i4(ones(3),data)))
+else:
+    assert 0

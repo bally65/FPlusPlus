@@ -1,0 +1,64 @@
+from typed_helpers import first, identity, scale
+
+struct Counters:
+    low: u8
+    count: u64
+
+x = u64(18446744073709551615)
+top = u64(9223372036854775808)
+assert x-top == u64(9223372036854775807)
+assert bit_not(x) == 0
+assert bit_xor(x,top) == top-1
+assert bit_and(x,top)==top
+assert bit_or(top,u64(15))==top+15
+assert shl(x,1)==x-1
+assert shl(u64(1),i64(63))==top
+assert shr(x,63)==1
+assert ashr(top,63)==1
+assert shr(i8(-1),u64(1))==127
+assert popcount(x)==64
+assert x // top == 1
+assert x % top == top-1
+assert x // 3 == u64(6148914691236517205)
+assert x%3==0
+assert u64(4294967295) * u64(4294967295)==u64(18446744065119617025)
+assert str(x) == "18446744073709551615"
+assert u64(str(x)) == x
+assert u32("4294967295") == u32(4294967295)
+assert u16(i32(65280))==u16(65280)
+assert u64(u8(255))==u64(255)
+assert i64(x-top) == i64(9223372036854775807)
+assert i16(u16(255)) == i16(255)
+assert u64(f64(18446744073709549568.0))==x-2047
+assert f64(top)==f64(9223372036854775808.0)
+assert min(x,top)==top
+assert max(top,x)==x
+assert bit_not(u8(42))==213
+assert shl(u8(199),7)==128
+assert abs(u8(253))==253
+assert u8(12)+u16(65520)==u16(65532)
+assert u32(85)/u32(4)==f64(21.25)
+arr = [u64(0),u64(100),u64(4096)]
+assert sum(arr)==4196
+assert sum(arr+u64(2))==4202
+assert max(arr)==4096 and min(arr)==0
+assert sum([u64(1),x-1])==x
+assert max([x,top])==x and min([x,top])==top
+assert identity(Counters(9,x)).count==x
+assert scale(u64(5),u64(4))==20
+d = dict[str,u64]()
+d["n"] = x
+e = d
+e["n"] = top
+assert d["n"]==x and e["n"]==top
+u = list[u64]()
+u.append(x)
+u.append(top)
+assert first(u)==x
+u.remove(0)
+assert first(u)==top
+s = list[u16]()
+s.append(65535)
+assert s[0]==u16(65535)
+assert "v"+str(u[0])=="v9223372036854775808"
+print("unsigned-pass")

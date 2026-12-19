@@ -1,0 +1,82 @@
+struct Affine:
+    gain: f64
+    offset: f64
+
+struct Operator:
+    name: str
+    operation: fn[f64,f64]
+
+def add1(x: f64) -> f64:
+    return x+1
+
+def twice(x: f64) -> f64:
+    return 2*x
+
+def choose(flag: i64) -> fn[f64,f64]:
+    if flag:
+        return add1
+    return twice
+
+def apply_n(f: fn[f64,f64], n: i64, x: f64) -> f64:
+    value = x
+    for j in range(n):
+        value = f(value)
+    return value
+
+def combine(k: Affine, x: f64) -> f64:
+    return k.gain*x+k.offset
+
+def make(gain: f64, offset: f64) -> closure[Affine,f64,f64]:
+    return bind(combine,Affine(gain,offset))
+
+def running(f: closure[Affine,f64,f64], x: f64) -> f64:
+    return f(f(x))
+
+def prefix(p: str, word: str) -> str:
+    return p+word
+
+def join_words(a: str, b: str) -> str:
+    return a+" "+b
+
+def read_at(x: tensor[f64,1], i: i64) -> f64:
+    return x[i]
+
+def get_item(x: list[i64], i: i64) -> i64:
+    return x[i]
+
+def answer() -> i64:
+    return 42
+
+flag = int_arg(1,1)
+assert apply_n(twice, 3, 2) == 16
+assert apply_n(add1, 3, 2) == 5
+f = choose(flag)
+if flag:
+    assert f(8)==9
+else:
+    assert f(8)==16
+assert choose(0)(8)==16
+op = Operator("double",twice)
+assert op.operation(4)==8
+assert apply(op.operation,10)==20
+assert running(make(2,1),5)==23
+g = make(3,-1)
+assert g(8)==23
+s = "你好"
+greet = bind(prefix,s)
+s = "再見"
+assert greet("！")=="你好！"
+pair = join_words
+assert pair("a","b")=="a b"
+data = f64(arange(int_arg(2,4)))
+extract = bind(read_at,data)
+data[1] = 18
+assert extract(1)==1
+xs = list[i64]()
+xs.append(6)
+first = bind(get_item,xs)
+xs[0] = 7
+assert first(0)==6
+zero = answer
+assert zero()==42
+print("callable-pass")

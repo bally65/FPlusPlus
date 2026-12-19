@@ -1,0 +1,16 @@
+# Exact small dyadic inputs. Repeated shapes share the same generated SME routine.
+def projection(x, w):
+    return x @ w
+
+x = reshape(arange(64 * 32),64,32) * 0.125
+b = ones(32,96) * 0.5
+result = projection(x,b)
+assert result[0,0] == sum(x[0]) * 0.5
+assert result[63,95] == sum(x[63]) * 0.5
+assert projection(x + 1, b) == result + 16
+assert (transpose(reshape(arange(32*64),32,64)) @ b)[4,0] == 15936
+batch = ones(2,32,32)
+assert batch @ b == 16
+# A nonaligned operation in the same host program retains the ordinary path.
+assert ones(3,5) @ ones(5,7) == 5
+print("sme-host-pass")

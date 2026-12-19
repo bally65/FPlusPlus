@@ -1,0 +1,15 @@
+# Parse one scalar expression and print either a typed postfix program or a diagnostic.
+# Variables in this example model two named numeric inputs.
+from expression import check_expression
+from json import json_quote
+
+types = dict[str,str]()
+types["count"] = "i64"
+types["weight"] = "f64"
+source = text_arg(1, "f64(count) * (weight + 2)")
+result = check_expression(source,types)
+if result.ok:
+    print('{"type":' + json_quote(result.kind) + ',"postfix":' + json_quote(result.code) + '}')
+else:
+    print('{"byte":' + str(result.stop) + ',"error":' + json_quote(result.error) + '}')
+    assert result.ok

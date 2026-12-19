@@ -1,0 +1,6 @@
+PASS --debug 10 FP32/64 cases and status propagation
+PASS --cpu 10 FP32/64 cases and status propagation
+PASS --incremental -j 3 10 FP32/64 cases and status propagation
+PASS --lto 10 FP32/64 cases and status propagation
+PASS --llvm 10 FP32/64 cases and status propagation
+PASS 5 rejected external signatures

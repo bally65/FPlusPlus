@@ -1,0 +1,15 @@
+PASS tensor_paths.fplus --debug 56 cases
+PASS tensor_paths.fplus --cpu 56 cases
+PASS tensor_paths.fplus --incremental --jobs 3 56 cases
+PASS tensor_paths.fplus --lto 56 cases
+PASS tensor_paths.fplus --llvm 56 cases
+PASS science.fplus --debug 22 cases
+PASS science.fplus --cpu 22 cases
+PASS science.fplus --incremental --jobs 3 22 cases
+PASS science.fplus --lto 22 cases
+PASS science.fplus --llvm 22 cases
+PASS apple-science.fplus --debug 29 cases
+PASS apple-science.fplus --cpu 29 cases
+PASS apple-science.fplus --incremental --jobs 3 29 cases
+PASS apple-science.fplus --lto 29 cases
+PASS apple-science.fplus --llvm 29 cases

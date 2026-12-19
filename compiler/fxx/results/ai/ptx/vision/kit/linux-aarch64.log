@@ -1,0 +1,8 @@
+TOOLCHAIN_READY
+aarch64
+Python 3.14.11
+15.2.0
+PASS 24 PTX files and three Fortran translation units. No GPU was used.
+/usr/lib/gcc/aarch64-alpine-linux-musl/15.2.0/../../../../aarch64-alpine-linux-musl/bin/ld: cannot find -lcuda: No such file or directory
+PASS device path failed without libcuda and produced no performance result
+SUITE_EXIT=0

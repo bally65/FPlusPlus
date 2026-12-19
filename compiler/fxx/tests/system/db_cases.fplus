@@ -1,0 +1,41 @@
+import database as db
+from system_status import handles, payload_count
+
+def verify(c: db.Connection) -> i32:
+    args=list[str]()
+    args.append("個案 ' 1")
+    args.append("繁體中文🌿")
+    blank=list[str]()
+    assert db.execute(c,"CREATE TEMPORARY TABLE examples(label TEXT PRIMARY KEY, body TEXT NOT NULL)",blank).ok
+    if c.driver==1:
+        insert="INSERT INTO examples VALUES(?1, ?2)"
+        lookup="SELECT body FROM examples WHERE label=?1"
+    else:
+        insert="INSERT INTO examples VALUES($1, $2)"
+        lookup="SELECT body FROM examples WHERE label=$1"
+    assert db.execute(c,insert,args).ok
+    assert not db.execute(c,insert,args).ok
+    assert db.single(c,lookup,args[0]).value==bytes(args[1])
+    assert not db.single(c,lookup,"no such key").ok
+    assert not db.single(c,lookup,"x"+chr(0)).ok
+    assert not db.scalar(c,"SELECT 1; SELECT 2",blank).ok
+    assert not db.scalar(c,"SELECT NULL",blank).ok
+    assert db.execute(c,"BEGIN",blank).ok
+    args[0]="two"
+    args[1]=""
+    assert db.execute(c,insert,args).ok
+    assert db.single(c,lookup,"two").value==bytes("")
+    assert not db.scalar(c,"SELECT body FROM examples",blank).ok
+    assert db.execute(c,"ROLLBACK",blank).ok
+    assert str(db.scalar(c,"SELECT count(*) FROM examples",blank).value)=="1"
+    assert db.close(c).ok
+    assert not db.close(c).ok
+    assert not db.single(c,lookup,"two").ok
+    return 1
+
+assert verify(db.sqlite(":memory:").value)
+if argc()>0:
+    assert verify(db.postgres(text_arg(1),"postgres","fpp_test",i32(int_arg(2))).value)
+    print("postgres-pass")
+assert handles()==0 and payload_count()==0
+print("sqlite-pass")

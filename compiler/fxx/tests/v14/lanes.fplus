@@ -1,0 +1,31 @@
+# All test data here are exact in FP64. A separate oracle checks rounding.
+def shifted(x: tensor[f64,1], b: f64) -> f64:
+    return sum(f64(0.5)*x+b,lanes=8)
+
+n=int_arg(1,257)
+x=f64(arange(n))
+b=f64(7)
+want=f64(n)*f64(n-1)/4+b*f64(n)
+assert shifted(x,b)==want
+assert sum(x*f64(0.5)+b)==want
+assert sum(x*f64(0.5)+b, lanes=1)==want
+assert sum(x*f64(0.5)+b, lanes=8)==want
+assert sum(b-f64(0.5)*x,lanes=16)==2*b*f64(n)-want
+assert mean(b+x*f64(0.5),lanes=32)==want/f64(n)
+assert sum(reshape(x,1,n),lanes=4)==sum(x)
+assert sum(f64([1,2,3,4,5]),lanes=4)==15
+assert mean([1,2,3,4],lanes=8)==2.5
+assert sum(x*f64(2)+x,lanes=2)==sum(x)*3
+assert sum(relu(f64(0)-x),lanes=4)==0
+assert sum(f32(x)*f32(2)+f64(0.25),lanes=8)==2*sum(x)+f64(n)*f64(0.25)
+copy=x*f64(0.5)+b
+x[0]=f64(-201)
+assert sum(copy,lanes=8)==want
+assert max(copy)==f64(n-1)*f64(0.5)+b
+# The accumulator order is explicit. No-argument sum still uses the original order.
+p=dynamic(f64([10000000000000000.0,1,-10000000000000000.0,1]))
+assert sum(p)==1
+assert sum(p,lanes=1)==1
+assert sum(p,lanes=2)==2
+assert mean(p,lanes=2)==0.5
+print("lanes-pass",n)

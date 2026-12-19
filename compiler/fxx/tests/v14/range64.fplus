@@ -1,0 +1,19 @@
+# Capture the bounds once. A final step may go beyond the 64-bit domain.
+a=int_arg(1)
+b=int_arg(2)
+step=int_arg(3)
+limit=int_arg(4)
+i=i64(-19)
+count=i64(0)
+for i: i64 in range(a,b,step):
+    a=i64(0)
+    b=i64(0)
+    step=i64(0)
+    count=count+1
+    print(i)
+    if count>=limit:
+        break
+    if count%2:
+        continue
+print(i)
+print(count)

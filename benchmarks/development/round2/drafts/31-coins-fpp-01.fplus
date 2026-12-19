@@ -1,0 +1,9 @@
+coins=csv64(text_arg(1))[:,0]
+d=ones(i64(61))*99
+d[0]=0
+for c in coins:
+    for j in range(i64(c),61):
+        d[j]=min(d[j],d[j-c]+1)
+if d[60]>60:
+    d[60]=-1
+print(d[60])

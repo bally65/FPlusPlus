@@ -1,0 +1,15 @@
+Apple M5
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+F++ 1.4.0-dev (Fortran compiler, language preview)
+Apple clang version 21.0.0 (clang-2100.5.3.3)
+GNU Fortran (Homebrew GCC 16.2.0) 16.2.0
+Homebrew flang version 23.1.7
+rustc 1.100.1 (20ddd0171 2026-11-25)
+go version go1.27.5 darwin/arm64
+3.54.0
+16.15
+4.1.1
+GOMAXPROCS = 1 for Go server, 4 for load generator
+F++ and Rust single event loop, 24 warm requests per connection, 8192 timed per process

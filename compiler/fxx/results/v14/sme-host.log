@@ -1,0 +1,10 @@
+F++ SME: 4 products, 2 kernels, fused FP32
+fpp: target=cpu files=1 lines=16 nodes=77 live=50 materialized=33 procedures=0 records=0
+fpp: static temporary array bytes (sum, not peak)=193136
+sme-host-pass
+Laurent coefficient triples  343 nonzero constant terms                    18
+power 15 rank upper bound      5132113992248383
+basis pairs           16
+Laurent coefficient triples  343 nonzero constant terms  18
+power 15 rank upper bound  5132113992248383
+basis pairs  16

@@ -1,0 +1,7 @@
+resolved 3 packages, choices 10
+PASS conflict backtracking, immutable versions, 10 input orders
+BINARIES 1 66f1890493d9c4b7c88cb41a537db4d2e602c166a1f566d10d069f9b40c44a24
+PASS 10 identical offline builds, two paths, one incremental build
+PASS exact restore without upgrades, 7 integrity rejections, explicit update
+PASS cycles, missing dependencies, 9 invalid ranges, 4 pre-1.0 rules
+PASS 17 SHA-256 comparisons

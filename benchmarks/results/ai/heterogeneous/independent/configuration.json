@@ -1,0 +1,195 @@
+{
+  "checkpoint_sha256": "d874bcceb17f994b0f7a55262a828185b48896d61a8e2afecaeb3486cc537a84",
+  "plans": {
+    "cpu": [
+      1024,
+      0,
+      0,
+      0,
+      -1
+    ],
+    "metal": [
+      1024,
+      10000,
+      0,
+      0,
+      -1
+    ],
+    "core512": [
+      512,
+      0,
+      10000,
+      0,
+      -1
+    ],
+    "core1024": [
+      1024,
+      0,
+      10000,
+      0,
+      -1
+    ],
+    "core2048": [
+      2048,
+      0,
+      10000,
+      0,
+      -1
+    ],
+    "offload": [
+      2048,
+      7952,
+      2048,
+      0,
+      50
+    ],
+    "three": [
+      2048,
+      6144,
+      2048,
+      0,
+      50
+    ]
+  },
+  "trials": 10,
+  "repeats": 1200,
+  "seed": 39739,
+  "512": {
+    "rows": 512,
+    "h1": 512,
+    "h2": 256,
+    "plan": [
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ]
+    ],
+    "probe_relative_l2": 0.0003376951499376446,
+    "blob_sha256": "5730519903b6c7473d656d0e213a132c3e9c184575435fd16d0d2f43f27b9d92",
+    "checkpoint_sha256": "d874bcceb17f994b0f7a55262a828185b48896d61a8e2afecaeb3486cc537a84"
+  },
+  "1024": {
+    "rows": 1024,
+    "h1": 512,
+    "h2": 256,
+    "plan": [
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ]
+    ],
+    "probe_relative_l2": 0.0003342352283652872,
+    "blob_sha256": "5730519903b6c7473d656d0e213a132c3e9c184575435fd16d0d2f43f27b9d92",
+    "checkpoint_sha256": "d874bcceb17f994b0f7a55262a828185b48896d61a8e2afecaeb3486cc537a84"
+  },
+  "2048": {
+    "rows": 2048,
+    "h1": 512,
+    "h2": 256,
+    "plan": [
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ]
+    ],
+    "probe_relative_l2": 0.0003323574492242187,
+    "blob_sha256": "5730519903b6c7473d656d0e213a132c3e9c184575435fd16d0d2f43f27b9d92",
+    "checkpoint_sha256": "d874bcceb17f994b0f7a55262a828185b48896d61a8e2afecaeb3486cc537a84"
+  }
+}

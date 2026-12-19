@@ -1,0 +1,23 @@
+{
+  "arch": "arm64",
+  "compilers": [
+    "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "Homebrew flang version 23.1.7"
+  ],
+  "jobs": 2,
+  "libraries": {
+    "libfpp_mlx.dylib": "f5ce9fdcc7455ca70788856c233f521be6764380924cc114fc1949a591a86c6e",
+    "libfpp_qwen.dylib": "7073ad8e115a42df9175fbaed41e52c3af327a926615973c22d14ea01e0e9c36",
+    "libtelemetry.dylib": "1245c30189b90e228bb597f2c5a4a3bfeee06d8dca36a39429d57e4abfb53c52",
+    "libvision.dylib": "52f9c272b8fa9240a98cc161bc6d24cfb16babf845ff509cc89bb4ea13bb0dd3"
+  },
+  "pairs": 10,
+  "source": {
+    "compiler/fxx/fpp": "cc81327da8eca78f332f494b3d288ae6553ee8cb0452a5b2f7646d52bb3ad612",
+    "compiler/fxx/src/runtime/tensor.inc": "b263eef70232392e35b5112857ddf8230a2c8f5ca63f9f9998b22a303630f699",
+    "compiler/fxx/src/tool_cache.sh": "9176795876e90c114d37e587d16d1fcb950eb2ffcf8f34ef62bc7a78f9b03835",
+    "compiler/fxx/tests/quality/repro_sweep.py": "c0f659aae67491ef3ac5c3c74918dc66a6f1c46127ce7282ad58b706a3407632",
+    "compiler/fxx/tests/quality/reproducible.py": "b993ab16d80c6511ef2df027ccf64da3e3193aea5fda3743f19907363ff00156"
+  },
+  "system": "27.2.1"
+}

@@ -1,0 +1,25 @@
+# A four-observation example. Keep integer identifiers out of floating-point data.
+from json import json_load, json_children
+
+document=json_load(text_arg(1))
+assert document.ok
+samples=json_children(document,"/measurements").value
+columns=json_children(document,"/channels").value
+values=f64(zeros(len(samples),len(columns)))
+sites=list[str]()
+for row,path in enumerate(samples):
+    sites.append(document.values[path+"/site"])
+    for col: i64 in range(len(columns)):
+        values[row,col]=f64(document.values[path+"/values/"+str(col)])
+
+amount=counts(sites)
+for i,name in enumerate(amount):
+    print(i,name,amount[name])
+average=mean(values,axis=0)
+print("channel means",average)
+assert average[0]==4 and average[1]==8 and average[2]==12
+assert max(abs(sum(values-average,axis=0)))==0
+assert sum(values,lanes=4)==96
+print("last channel in reverse",values[::-1,2])
+for key: i64 in range(i64(9007199254740993),i64(9007199254741002),3):
+    print("exact id",key)

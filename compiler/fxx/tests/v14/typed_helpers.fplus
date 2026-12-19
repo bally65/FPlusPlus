@@ -1,0 +1,28 @@
+interface HasPrice:
+    price: f64
+
+def subtotal[T: HasPrice](x: T, n: i64) -> f64:
+    return x.price * f64(n)
+
+def identity[T](x: T) -> T:
+    return x
+
+def scale[T: Number](x: T, y: T) -> T:
+    return x * y
+
+def compose_prices[T: HasPrice](x: T, n: i64, factor: f64) -> f64:
+    return scale(subtotal(x,n),factor)
+
+def first[T](xs: list[T]) -> T:
+    return xs[0]
+
+def rows[T: Real](table: tensor[T,2]) -> tensor[T,1]:
+    return table[:,0]
+
+def only_second[T,U](x: T, y: U) -> U:
+    return y
+
+def euclid[T: Integer](a: T, b: T) -> T:
+    if b == 0:
+        return a
+    return euclid(b,a%b)

@@ -1,0 +1,12 @@
+platform = macOS-27.2.1-arm64-arm-64bit
+CPU = Apple M5
+machine = arm64
+python = 3.12.15
+NumPy = 2.5.5
+SciPy = 1.18.1
+fpp = F++ 1.4.0-dev (Fortran compiler, language preview)
+gfortran = GNU Fortran (Homebrew GCC 16.2.0) 16.2.0
+Flang = Homebrew flang version 23.1.7
+runs = 10
+F++ repeat = 6
+thread_limits = OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, VECLIB_MAXIMUM_THREADS, MKL_NUM_THREADS = 1

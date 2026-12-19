@@ -1,0 +1,4 @@
+from distances import metres
+
+def diagonal(x_mm: f64, y_mm: f64) -> f64:
+    return hypot(metres(x_mm),metres(y_mm))

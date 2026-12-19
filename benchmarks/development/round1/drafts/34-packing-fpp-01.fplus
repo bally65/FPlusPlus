@@ -1,0 +1,7 @@
+a=csv64(text_arg(1))
+best=f64(zeros(i64(38)))
+for i in range(len(a)):
+    weight=i64(a[i,0])
+    for j in range(37,weight-1,-1):
+        best[j]=max(best[j],best[i64(j)-weight]+a[i,1])
+print(best[37])

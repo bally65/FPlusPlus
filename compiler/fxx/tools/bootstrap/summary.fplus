@@ -1,0 +1,46 @@
+# Summarize signed integer observations from one UTF-8 text file.
+# The input has one value per line, with an optional sign and blank lines.
+def clean(raw: str) -> str:
+    first=i64(0)
+    end=len(raw)
+    while first<end and ord(raw[first])<=32:
+        first=first+1
+    while end>first and ord(raw[end-1])<=32:
+        end=end-1
+    return raw[first:end]
+
+text=read_text(text_arg(1))+chr(10)
+count=i64(0)
+lo=i64(0)
+hi=i64(0)
+total=i64(0)
+average=f64(0)
+squares=f64(0)
+head=i64(0)
+for pos: i64 in range(len(text)):
+    if text[pos]!=chr(10):
+        continue
+    raw=clean(text[head:pos])
+    head=pos+1
+    if len(raw)==0 or raw[0]=="#":
+        continue
+    value=i64(raw)
+    count=count+1
+    if count==1:
+        lo=value
+        hi=value
+    lo=min(lo,value)
+    hi=max(hi,value)
+    total=total+value
+    delta=f64(value)-average
+    average=average+delta/f64(count)
+    squares=squares+delta*(f64(value)-average)
+assert count>0
+print("count="+str(count))
+print("min="+str(lo))
+print("max="+str(hi))
+print("sum="+str(total))
+print("mean")
+print(average)
+print("population standard deviation")
+print(sqrt(squares/f64(count)))

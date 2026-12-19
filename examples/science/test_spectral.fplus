@@ -1,0 +1,38 @@
+from fourier import fft, ifft, power_spectrum
+pi = f64(3.1415926535897932384626433832795)
+n = i64(1)
+while n <= 1024:
+    t = f64(arange(n))
+    x = f64(zeros(n,2))
+    for i in range(n):
+        x[i,0] = cos(2*pi*i/f64(n)) + 0.5*sin(6*pi*i/f64(n))
+        x[i,1] = sin(2*pi*i/f64(n))
+    y = fft(x)
+    z = ifft(y)
+    assert max(abs(z-x)) < f64(1e-12)
+    assert abs(dot(y,y)/f64(n) - dot(x,x)) < f64(1e-10)
+    if n >= 8:
+        assert abs(y[1,0] / f64(n) - 1) < f64(1e-12)
+        assert abs(y[3,1] / f64(n) + 0.25) < f64(1e-12)
+        s = power_spectrum(x[:,0])
+        assert abs(sum(s) - dot(x[:,0],x[:,0])) < f64(1e-10)
+    n = n*2
+print("fft-pass")
+for length in range(3,51):
+    size_n = i64(length)
+    data = f64(zeros(size_n,2))
+    for j in range(size_n):
+        data[j,0] = sin(j*0.125)
+        data[j,1] = cos(j*0.5)
+    got = fft(data)
+    assert max(abs(ifft(got)-data)) < f64(2e-12)
+    for k in range(size_n):
+        re = f64(0)
+        im = f64(0)
+        for j in range(size_n):
+            phase = f64(-2)*pi*f64(k)*f64(j)/f64(size_n)
+            re = re + data[j,0]*cos(phase) - data[j,1]*sin(phase)
+            im = im + data[j,0]*sin(phase) + data[j,1]*cos(phase)
+        assert abs(got[k,0]-re)<f64(3e-11)
+        assert abs(got[k,1]-im)<f64(3e-11)
+print("arbitrary-length-pass")

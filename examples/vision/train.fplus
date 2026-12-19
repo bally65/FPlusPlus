@@ -1,0 +1,83 @@
+# MNIST 784 -> 128 -> 64 -> 10. All training decisions and minibatch
+# boundaries are explicit. read_bytes and unpack_f32 copy into the tape.
+import autodiff as ad
+
+root=text_arg(1)
+trial=root+"/"+text_arg(2)
+epochs=int_arg(3,8)
+batch_size=int_arg(4,250)
+assert epochs>=1 and epochs<=8
+assert batch_size>0 and 5000%batch_size==0
+assert ad.start(128,536870912)==0
+assert ad.dataset(read_bytes(root+"/images"),read_bytes(root+"/labels"),read_bytes(trial+"/order"))==0
+pixels=ad.input_var(batch_size,784)
+classes=ad.input_var(batch_size,1)
+w1=ad.parameter(unpack_f32(read_bytes(trial+"/w1"),2))
+w2=ad.parameter(unpack_f32(read_bytes(trial+"/w2"),2))
+w3=ad.parameter(unpack_f32(read_bytes(trial+"/w3"),2))
+hidden1=int_arg(6,128)
+hidden2=int_arg(7,64)
+b1=ad.parameter(zeros(1,hidden1))
+b2=ad.parameter(zeros(1,hidden2))
+b3=ad.parameter(dynamic(zeros(1,10)))
+h1=ad.relu(ad.linear(pixels,w1,b1))
+h2=ad.relu(ad.linear(h1,w2,b2))
+logits=ad.linear(h2,w3,b3)
+loss=ad.cross_entropy(logits,classes)
+# No update during warmup. Each backward resets on the next forward.
+for warm in range(4):
+    assert ad.batch(pixels,classes,i64(warm)*batch_size)==0
+    initial=ad.forward(loss)
+    assert ad.backward(loss)==0
+print("initial",initial,ad.storage_bytes())
+steps=i64(55000)//batch_size
+first_eval=i64(55000)*8
+elapsed=f64(0)
+for epoch in range(epochs):
+    rate=f32(0.05)
+    if epoch>=6:
+        rate=f32(0.015)
+    started=monotime()
+    for j in range(steps):
+        assert ad.batch(pixels,classes,(i64(epoch)*steps+i64(j))*batch_size)==0
+        cost=ad.forward(loss)
+        assert ad.backward(loss)==0
+        assert ad.sgd(rate,0.9,0.0001)==0
+    seconds=monotime()-started
+    elapsed=elapsed+seconds
+    val=f64(0)
+    right=i64(0)
+    for j in range(5000//batch_size):
+        assert ad.batch(pixels,classes,first_eval+i64(j)*batch_size)==0
+        val=val+f64(ad.forward(loss))
+        right=right+ad.correct(logits,classes)
+    print("epoch",epoch+1,seconds,val/f64(5000//batch_size),right)
+assert ad.steps()==epochs*steps
+print("train",ad.steps(),elapsed)
+if text_arg(5,"")!="":
+    assert ad.save(text_arg(5))==0
+
+if epochs==8:
+    total=i64(0)
+    predictions=""
+    test=f64(0)
+    for j in range(10000//batch_size):
+        assert ad.batch(pixels,classes,first_eval+5000+i64(j)*batch_size)==0
+        test=test+f64(ad.forward(loss))
+        total=total+ad.correct(logits,classes)
+        if text_arg(5,"")!="":
+            block=""
+            for row in range(batch_size):
+                block=block+chr(48+ad.classify(logits,i64(row)))
+            predictions=predictions+block
+    if text_arg(5,"")!="":
+        write_text(text_arg(5)+".classes",predictions)
+    print("test",test/f64(10000//batch_size),total)
+    started=monotime()
+    for rep in range(10):
+        for j in range(10000//batch_size):
+            assert ad.batch(pixels,classes,first_eval+5000+i64(j)*batch_size)==0
+            first=ad.forward(logits)
+    seconds=monotime()-started
+    print("infer",100000,seconds,ad.value(logits,0,0))
+assert ad.close()==0

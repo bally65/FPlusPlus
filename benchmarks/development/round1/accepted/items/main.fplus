@@ -1,0 +1,18 @@
+from json import json_parse
+doc=json_parse(read_text(text_arg(1)))
+assert doc.ok
+items=doc.values
+i=i64(0)
+n=i64(0)
+total=i64(0)
+best=i64(0)
+while has(items,"/items/"+str(i)+"/active"):
+    base="/items/"+str(i)
+    if items[base+"/active"]=="true":
+        value=i64(items[base+"/n"])
+        if n==0 or value>best:
+            best=value
+        n=n+1
+        total=total+value
+    i=i+1
+print(n,total,best)

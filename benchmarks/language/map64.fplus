@@ -1,0 +1,3 @@
+a = input64(32771)
+b = input64(32771)
+export((a + b) * (a - b))

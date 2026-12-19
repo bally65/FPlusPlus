@@ -1,0 +1,9 @@
+rejected 19 invalid contracts and imports
+512 generic calls reused one native specialization
+specialization cap diagnosed
+generic-pass
+debug 68 record types, 136 procedures, 2-level imports and recursion passed
+generic-pass
+cpu 68 record types, 136 procedures, 2-level imports and recursion passed
+generic-pass
+llvm 68 record types, 136 procedures, 2-level imports and recursion passed

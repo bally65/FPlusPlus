@@ -1,0 +1,6 @@
+a=csv64(text_arg(1))
+m=f64(zeros(dim(a,1)))
+for i in range(len(m)):
+    m[i]=mean(a[:,i])
+d=a-m
+print(sum(d**2),max(abs(d)))

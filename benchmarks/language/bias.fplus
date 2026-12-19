@@ -1,0 +1,3 @@
+a = input(512,129)
+b = input(129)
+export(relu(a + b))

@@ -1,0 +1,58 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "chip": "Apple M5",
+  "environment": {
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "versions": {
+    "gfortran": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "clang++": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+    "flang": "Homebrew flang version 23.1.7"
+  },
+  "python": "3.12.15",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "fftw": "002bf20cbc94e2d397962775a05ba26b1aa40c7e6b603dfdcf3bc7ff73a4c051",
+  "engines": [
+    "cpu",
+    "llvm"
+  ],
+  "runs": 10,
+  "repeat": 4,
+  "start": 961501,
+  "comparisons": {
+    "mm": "apple",
+    "fft": "apple",
+    "prime": "apple",
+    "spmv": "band",
+    "cg": "band",
+    "spd": "ldlt",
+    "dense": "rows",
+    "wave": "verlet"
+  },
+  "limits": {
+    "mm": 2e-11,
+    "fft": 1e-10,
+    "prime": 1e-10,
+    "spmv": 1e-13,
+    "cg": 1e-08,
+    "spd": 1e-08,
+    "dense": 1e-11,
+    "wave": 1e-11
+  },
+  "executables": {
+    "native": "d99eda047aad944b14af08e130d423dae43f10b90a2a9585be6fa924b698f469",
+    "cpu": "67f2cf0e838590865912a9e4569559508ccecf17f9a0efa5fa35d80e6e10a35a",
+    "llvm": "247ba09bc20a21de458099c82e37859f17beab607df31bff87d3a87485bb64b7"
+  },
+  "sources": {
+    "driver.fplus": "ee30c6ada4d73383cd63359abdeabca0a7d13fe7eb921a000dc213601d83225e",
+    "reference.f90": "65298b344b31169e3b2215c952b7021334b2cc0574b82d0a37cc184ac9eda3f9",
+    "reference.cpp": "970143a58ee2dd71691cf09c357dd78dc19ef451d767d900650483e5168911b5",
+    "run.py": "b9eb6ebded3e2d1026fe37126e75c14c3e7feac85cad704a426d8cf9b7619f17",
+    "plan.md": "d1c7f1ea94e279873b4a71c0a869cf948d44ec4dcb29bf5a4f97728790a4b431"
+  }
+}

@@ -1,0 +1,7 @@
+PASS debug 152 exact signed 64-bit ranges and four errors 6afc4582a3625a5b71aaf109199d2ffdcf19258d53dfb4703161e513f445f098
+PASS cpu 152 exact signed 64-bit ranges and four errors 6afc4582a3625a5b71aaf109199d2ffdcf19258d53dfb4703161e513f445f098
+PASS llvm 152 exact signed 64-bit ranges and four errors 6afc4582a3625a5b71aaf109199d2ffdcf19258d53dfb4703161e513f445f098
+PASS incremental 152 exact signed 64-bit ranges and four errors 6afc4582a3625a5b71aaf109199d2ffdcf19258d53dfb4703161e513f445f098
+PASS lto 152 exact signed 64-bit ranges and four errors 6afc4582a3625a5b71aaf109199d2ffdcf19258d53dfb4703161e513f445f098
+PASS seven rejected typed range declarations
+PASS self 152 exact signed 64-bit ranges and four errors 6afc4582a3625a5b71aaf109199d2ffdcf19258d53dfb4703161e513f445f098

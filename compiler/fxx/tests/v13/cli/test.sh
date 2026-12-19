@@ -27,7 +27,7 @@ expect_value() {
 }
 
 "$fpp" help | grep 'fpp init' >/dev/null
-"$fpp" --version | grep -F '1.3.0' >/dev/null
+"$fpp" --version | grep -F '1.4.0-dev' >/dev/null
 expect_error "$top/install.sh"
 expect_error "$top/install.sh" --prefix ''
 expect_error "$top/uninstall.sh" --prefix "$tmp/absent"

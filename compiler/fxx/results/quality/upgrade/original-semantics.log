@@ -1,0 +1,4 @@
+original 1.3 output exactly reproduced
+default -0.995 compatibility -0.9950000047683716
+PASS string and comment shielding, idempotence, no overwrite, invalid input, 5 diagnostic codes
+PASS staged upgrade from F++ 1.3.0 (Fortran numerical language) with backup; preservation, installed tools, incremental cache and uninstall

@@ -1,0 +1,57 @@
+from json import json_parse, json_quote, JsonDoc, json_encode, json_object, json_array
+text = '{"資料":[1,-2.30e+5,{"x/y":"\uD83D\uDE42","~":true},null,false,[],{}],"n":9007199254740993}'
+doc = json_parse(text)
+assert doc.ok
+assert doc.kinds[""] == "object"
+assert doc.values[""] == "2"
+assert doc.kinds["/資料"] == "array"
+assert doc.values["/資料"] == "7"
+assert doc.values["/資料/2/x~1y"] == "🙂"
+assert doc.values["/資料/2/~0"] == "true"
+assert doc.kinds["/資料/3"] == "null"
+assert doc.kinds["/資料/4"] == "boolean"
+assert doc.values["/資料/5"] == "0"
+assert doc.kinds["/資料/6"] == "object"
+assert doc.values["/n"] == "9007199254740993"
+assert doc.values["/資料/1"] == "-2.30e+5"
+assert json_parse('{"":""}').values["/"] == ""
+assert not json_parse("[1,]").ok
+assert not json_parse('{"a": 1, "a": 2}').ok
+assert not json_parse('{"a": 1, "\u0061":2}').ok
+assert not json_parse('"\uD800"').ok
+assert not json_parse('"\uDC00"').ok
+assert not json_parse("1e-").ok
+assert not json_parse("01").ok
+assert not json_parse("-").ok
+assert not json_parse("true false").ok
+assert not json_parse("[" * 257 + "]" * 257).ok
+assert json_parse("[" * 64 + "0" + "]" * 64).ok
+s = "台灣🙂" + chr(10) + chr(0) + chr(92) + chr(34)
+assert json_parse(json_quote(s)).values[""] == s
+print("json-pass")
+roundtrip = json_encode(doc)
+assert roundtrip.ok
+assert json_parse(roundtrip.text).values["/資料/1"]=="-2.30e+5"
+assert json_parse(roundtrip.text).values["/資料/2/x~1y"]=="🙂"
+assert json_parse(roundtrip.text).values["/n"]=="9007199254740993"
+assert not json_encode(json_parse("[1,,]")).ok
+wrong = doc.values
+wrong["/n"] = "0,1"
+assert not json_encode(JsonDoc(1,0,"",doc.kinds,wrong)).ok
+wrong = doc.values
+wrong["/資料"]="6"
+assert not json_encode(JsonDoc(1,0,"",doc.kinds,wrong)).ok
+xs = list[str]()
+xs.append("")
+xs.append(s)
+assert json_parse(json_array(xs)).values["/1"]==s
+query = dict[str,str]()
+query["~/"] = s
+query[""] = " "
+assert json_parse(json_object(query)).values["/~0~1"]==s
+assert json_parse(json_object(query)).values["/"]==" "
+deep = "[" * 256 + "{}" + "]" * 256
+assert not json_parse(deep).ok
+okdeep = "[" * 256 + "true" + "]" * 256
+assert json_encode(json_parse(okdeep)).text==okdeep
+print("encode-pass")

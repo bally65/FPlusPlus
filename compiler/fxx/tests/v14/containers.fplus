@@ -1,0 +1,80 @@
+def increment_copy(items: list[i64]) -> list[i64]:
+    items[0] = items[0] + 10
+    items.append(42)
+    return items
+
+def counter(chars: str) -> dict[str, i64]:
+    result = dict[str, i64]()
+    for symbol in chars:
+        if has(result, symbol):
+            result[symbol] = result[symbol] + 1
+        else:
+            result[symbol] = 1
+    return result
+
+letters = list[str]()
+letters.reserve(16)
+assert capacity(letters) >= 16
+letters.append("甲")
+letters.append("乙")
+letters.append("丙")
+snapshot = letters
+letters[-1] = "丁"
+letters.remove(0)
+assert letters[0] == "乙" and letters[-1] == "丁"
+assert len(snapshot) == 3 and snapshot[2] == "丙"
+assert len(letters) == 2
+letters.clear()
+assert len(letters) == 0
+for item in snapshot:
+    letters.append(item + item)
+assert letters[2] == "丙丙"
+
+v = list[i64]()
+for i in range(2048):
+    v.append(i64(i))
+u = increment_copy(v)
+assert u[0] == 10 and u[-1] == 42
+assert len(u) == 2049
+assert v[0] == 0 and len(v) == 2048
+total = i64(0)
+for value in v:
+    total = total + value
+assert total == 2096128
+
+d = counter("台灣🙂台灣台")
+assert len(d) == 3
+assert d["台"] == 3
+assert d["灣"] == 2 and d["🙂"] == 1
+assert key_at(d, 0) == "台"
+d["台 "] = 7
+assert d["台"] == 3 and d["台 "] == 7
+d.remove("灣")
+assert key_at(d,1) == "🙂"
+assert not has(d,"灣")
+names = set[str]()
+for key in d:
+    names.add(key)
+    names.add(key)
+assert len(names) == 3 and has(names,"🙂")
+names.discard("missing")
+names.remove("台 ")
+assert key_at(names, -1) == "🙂"
+words = dict[str, str]()
+for i in range(1024):
+    key = "ａ" + str(i64(i))
+    words[key] = str(i64(i+1))
+for i in range(1024):
+    assert words["ａ" + str(i64(i))] == str(i64(i+1))
+copy_words = words
+words.remove("ａ500")
+assert not has(words, "ａ500")
+assert copy_words["ａ500"] == "501"
+assert words["ａ501"] == "502"
+b = list[bytes]()
+b.append(bytes("測試"))
+assert str(b[0]) == "測試"
+weights = list[f64]()
+weights.append(f64(-0.995))
+assert weights[0] == -f64(0.995)
+print("containers-pass")

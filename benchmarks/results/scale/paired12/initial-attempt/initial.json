@@ -1,0 +1,15 @@
+{
+  "phase": "initial",
+  "trial": 0,
+  "sequence": 0,
+  "batch": 1,
+  "elapsed_ns": 119056564500,
+  "compiled": 114,
+  "reused": 0,
+  "values": 28444,
+  "object_sha": "3a9fa7311bdc2aa343ca49d25535b57f44417f404b6cd0288ca124d857f48ca5",
+  "text_sha": "6b1bc23c32fdfc03018545bedb13e629d24214483552ea44de92d2eb4e0cb630",
+  "source_sha": "f12d8171e0eaa1e6a20cafc59b2ae569f1cfbb75e436e474f74f666d82519837",
+  "keys_sha": "e1ad31ba52b30b81e3c54762747b2e71c71bbdcebb5fbca82a9605623000429c",
+  "underflow": 1
+}

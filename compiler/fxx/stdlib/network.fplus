@@ -1,0 +1,76 @@
+# A single owner drives a nonblocking loopback listener. The transport
+# frames CRLF-CRLF terminated messages with bounded receive and send queues.
+from system_status import NativeBytes, SystemValue, copied, checked, status_message
+
+cstruct BorrowedFrame:
+    code: i32
+    length: i32
+    address: ptr
+
+cstruct NativeEvent:
+    kind: i32
+    live: i32
+    token: i64
+    frame: BorrowedFrame
+
+struct Server:
+    handle: i64
+
+struct Socket:
+    handle: i64
+
+struct Event:
+    kind: i32
+    live: i32
+    token: i64
+    frame: bytes
+
+unsafe extern def raw_start(port: i64, capacity: i64, idle: i64, cert: str, key: str) -> SystemValue = "fpp_server_new"
+unsafe extern def raw_port(id: i64) -> SystemValue = "fpp_server_port"
+unsafe extern def raw_event(id: i64, timeout: i64) -> NativeEvent = "fpp_server_next"
+unsafe extern def raw_reply(id: i64, token: i64, data: bytes, final: i32) -> SystemValue = "fpp_server_reply"
+unsafe extern def raw_stop(id: i64) -> SystemValue = "fpp_server_stop"
+unsafe extern def raw_done(id: i64) -> SystemValue = "fpp_server_drop"
+unsafe extern def raw_metric(id: i64, field: i32) -> SystemValue = "fpp_server_metric"
+unsafe extern def raw_connect(host: str, port: i64, trust: str, timeout: i64) -> SystemValue = "fpp_connect"
+unsafe extern def raw_send(id: i64, data: bytes, timeout: i64) -> SystemValue = "fpp_net_write"
+unsafe extern def raw_receive(id: i64, count: i64, timeout: i64) -> NativeBytes = "fpp_net_read"
+unsafe extern def raw_close(id: i64) -> SystemValue = "fpp_net_close"
+
+def listen(port: i64, capacity: i64, idle_ms: i64, cert: str, key: str) -> Result[Server]:
+    return ok(Server(try(checked(raw_start(port,capacity,idle_ms,cert,key)))))
+
+def port(s: Server) -> Result[i64]:
+    return checked(raw_port(s.handle))
+
+def poll(s: Server, wait_ms: i64) -> Result[Event]:
+    e=raw_event(s.handle,wait_ms)
+    if e.kind<0:
+        return err(status_message(-e.kind))
+    frame=unsafe_bytes(e.frame.address,e.frame.length)
+    return ok(Event(e.kind,e.live,e.token,frame))
+
+def respond(s: Server, token: i64, data: bytes, final: i32) -> Result[i64]:
+    return checked(raw_reply(s.handle,token,data,final))
+
+def stop(s: Server) -> Result[i64]:
+    return checked(raw_stop(s.handle))
+
+def release(s: Server) -> Result[i64]:
+    return checked(raw_done(s.handle))
+
+def metric(s: Server, field: i32) -> Result[i64]:
+    return checked(raw_metric(s.handle,field))
+
+# A nonempty trust source enables TLS verification for both chain and host.
+def connect(host: str, port: i64, trust: str, timeout_ms: i64) -> Result[Socket]:
+    return ok(Socket(try(checked(raw_connect(host,port,trust,timeout_ms)))))
+
+def write(socket: Socket, data: bytes, timeout_ms: i64) -> Result[i64]:
+    return checked(raw_send(socket.handle,data,timeout_ms))
+
+def read(socket: Socket, limit: i64, timeout_ms: i64) -> Result[bytes]:
+    return copied(raw_receive(socket.handle,limit,timeout_ms))
+
+def close(socket: Socket) -> Result[i64]:
+    return checked(raw_close(socket.handle))

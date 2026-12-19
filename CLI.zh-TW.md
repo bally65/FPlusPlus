@@ -1,3 +1,32 @@
+> **1.4 開發預覽版**　以下保留 1.3 操作紀錄。新版請看[語法與相容性](compiler/fxx/LANGUAGE.zh-TW.md)和[實測及驗收結果](docs/FPlusPlus_General_Language_Review.md)。
+
+[1.4 編輯器與建置選項](docs/editor.zh-TW.md) · [套件安裝與鎖定](examples/local_packages/README.md)
+
+## 共用快取及語法檢查
+
+預覽版 12 修正跨版本共用目錄可能執行舊工具的問題。`compiler-path` 顯示已核對的編譯器路徑。`check --cache` 只會重用相同工具、相同產碼且上次無警告的 GNU 語法結果，每次仍要檢查 F++ 來源。詳見[快取與升級](docs/cache.zh-TW.md)。
+
+```sh
+./fpp compiler-path
+./fpp check examples/observations.fplus --cache --deny-unsafe --stats
+./fpp check examples/observations.fplus --cache --deny-unsafe --stats
+```
+
+## 1.4 的獨立編譯器和驗收
+
+```sh
+work=$(mktemp -d)
+./fpp self verify
+./fpp self kit "$work/kit"
+./fpp self check compiler/fxx/tools/bootstrap/summary.fplus
+./fpp self build compiler/fxx/tools/bootstrap/summary.fplus -o "$work/summary"
+printf '1\n2\n3\n4\n5\n' > "$work/values.txt"
+"$work/summary" "$work/values.txt"
+python3 -B tools/report/verify.py
+```
+
+純量版的[獨立工具包](compiler/fxx/tools/bootstrap/KIT.md)只需一般系統指令、zsh 和 GNU Fortran。`./fpp migrate SOURCE -o NEW --self` 使用它建置遷移程式，再交由完整編譯器核對結果。可另加 `--preserve-1.3` 保留原本捨入。一般程式用 `./fpp check SOURCE --deny-unsafe` 拒絕明確的原生介面。離線核對程式只讀取本機來源與已測資料，沒有重跑訓練或連線到裝置。
+
 # F++ 1.3 專案工具
 
 這份教學從解壓後的根目錄開始，預計會在目前的專案目錄建立一個本機安裝與一個示範專案。若只想試用，直接執行 `./fpp doctor` 即可。一般 CPU 程式需要 zsh 和 gfortran。安裝時另需 shasum。

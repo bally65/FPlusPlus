@@ -1,0 +1,126 @@
+import threads as th
+import memory as mem
+from system_status import handles
+
+def square_job(job: th.Work) -> i64:
+    input = th.Channel(job.inbox)
+    output = th.Channel(job.outbox)
+    count = th.Atomic(job.context)
+    seen = i64(0)
+    while 1:
+        got = th.receive(input,5000)
+        if not got.ok:
+            if got.error=="closed":
+                break
+            return -1
+        v = got.value
+        if not th.send(output,v*v,5000).ok:
+            return -2
+        old = th.fetch_add(count,1)
+        if not old.ok:
+            return -3
+        seen = seen+1
+    return seen
+
+def increment(job: th.Work) -> i64:
+    gate = th.Mutex(job.inbox)
+    data = mem.Buffer(job.context,1)
+    v = mem.borrow(data,0,1).value
+    for i in range(job.index):
+        if not th.lock(gate,5000).ok:
+            return -1
+        a = mem.read_byte(v,0).value
+        assert mem.write_byte(v,0,(a+1)%256).ok
+        assert th.unlock(gate).ok
+    return job.index
+
+def blocked(job: th.Work) -> i64:
+    q=th.Channel(job.inbox)
+    wake = th.receive(q,-1)
+    if wake.ok:
+        return wake.value
+    if wake.error=="cancelled" and th.cancelled():
+        return 61
+    if wake.error=="closed" or wake.error=="invalid or expired handle":
+        return 62
+    return -1
+
+def release_other(job: th.Work) -> i64:
+    wrong=th.unlock(th.Mutex(job.inbox))
+    if not wrong.ok and wrong.error=="wrong owner":
+        return 63
+    return -1
+
+workers = int_arg(1,4)
+items = int_arg(2,1000)
+assert workers>=1 and workers<=32 and items>=1 and items<=1000000
+assert handles()==0
+a = th.atomic(i64(9223372036854775807)).value
+assert th.fetch_add(a,1).error=="integer overflow"
+assert th.compare_exchange(a,0,1).value==0
+assert th.compare_exchange(a,i64(9223372036854775807),0).value==1
+assert th.current(a).value==0
+assert not th.channel(0).ok
+queue = th.channel(7).value
+output = th.channel(items).value
+threads = list[i64]()
+for j in range(workers):
+    t = th.spawn(square_job,th.Work(queue.handle,output.handle,a.handle,i64(j))).value
+    threads.append(t.handle)
+for i in range(items):
+    assert th.send(queue,i64(i),5000).ok
+assert th.close(queue).ok
+assert th.send(queue,1,0).error=="closed"
+seen = i64(0)
+for handle in threads:
+    n = th.join(th.Task(handle),5000).value
+    assert n>=0
+    seen = seen+n
+    assert not th.join(th.Task(handle),0).ok
+assert seen==items and th.current(a).value==items
+assert th.pending(output).value==items
+assert th.close(output).ok
+total = i64(0)
+for j in range(items):
+    total = total+th.receive(output,0).value
+assert total == (items-1)*items*(2*items-1)//6
+assert th.receive(output,0).error=="closed"
+assert th.drop_channel(output).ok
+assert th.drop_channel(queue).ok
+assert th.drop_atomic(a).ok
+assert not th.current(a).ok
+
+gate = th.mutex().value
+assert th.lock(gate,0).ok
+assert th.lock(gate,0).error=="busy"
+assert not th.drop_mutex(gate).ok
+wrong_owner = th.spawn(release_other,th.Work(gate.handle,0,0,0)).value
+assert th.join(wrong_owner,1000).value==63
+assert th.unlock(gate).ok
+buf = mem.allocate_buffer(1,8,0).value
+all = mem.borrow(buf,0,1).value
+threads.clear()
+trips = i64(137)
+for j in range(workers):
+    task = th.spawn(increment,th.Work(gate.handle,0,buf.handle,trips)).value
+    threads.append(task.handle)
+for thread in threads:
+    assert th.join(th.Task(thread),5000).value==trips
+assert mem.read_byte(all,0).value==(workers*trips)%256
+assert mem.release_buffer(buf).ok
+assert th.drop_mutex(gate).ok
+
+c = th.channel(1).value
+assert th.send(c,4,0).ok
+assert th.send(c,5,2).error=="timeout"
+assert th.receive(c,0).value==4
+assert th.receive(c,0).error=="timeout"
+stop = th.spawn(blocked,th.Work(c.handle,0,0,0)).value
+assert th.join(stop,1).error=="timeout"
+assert th.cancel(stop).ok
+assert th.join(stop,1000).value==61
+next_job = th.spawn(blocked,th.Work(c.handle,0,0,0)).value
+assert th.drop_channel(c).ok
+assert th.join(next_job,1000).value==62
+assert handles()==0
+print("threads-pass")

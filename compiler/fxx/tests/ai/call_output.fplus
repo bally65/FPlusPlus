@@ -1,0 +1,15 @@
+def pair(n: i32) -> i32:
+    print("enter",n)
+    return n+1
+
+def nested(n: i32) -> i32:
+    print("inner",pair(n),pair(n+1))
+    return n*2
+
+def old(n):
+    print("old",n)
+    return n*2
+
+print("begin",nested(3),"end")
+print("legacy",old(2))
+print("many",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17)

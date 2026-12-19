@@ -1,0 +1,68 @@
+# More iterations than the static expansion limit. Bounds captured once.
+def first_above(xs, threshold):
+    for i in range(len(xs)):
+        if xs[i] > threshold:
+            return i
+    return -1
+
+def early(x):
+    while x < 100:
+        if x > 5:
+            return [x, -x]
+        x = x + 1
+    return [-1, -2]
+
+n = arg(1, 10000)
+total = 0
+for i in range(n):
+    if i == 2:
+        continue
+    total = total + i
+    if i == 8:
+        break
+assert total == 34
+assert first_above([1, 2, 9, 5], 3) == 2
+assert first_above([1, 2, 9, 5], 10) == -1
+assert early(1) == [6, -6]
+assert early(123) == [-1, -2]
+for_sum = 0
+for k in range(10000):
+    for_sum = for_sum + k
+assert for_sum == 49995000
+assert k == 9999
+base = 3
+hits = 0
+for j in range(arg(2, 11), 0, -2):
+    for t in range(base):
+        if t == 0:
+            continue
+        if t == 2:
+            break
+        hits = hits + j
+assert hits == 36
+i = 0
+x = 1
+y = 2
+while i < 20:
+    i = i + 1
+    old_x = x
+    x = y
+    y = old_x
+    if i == 3:
+        continue
+    if i >= 5:
+        break
+assert i == 5
+assert x == 2 and y == 1
+end = arg(3, 8)
+idx = -1
+count = 0
+for idx in range(end):
+    count = count + 1
+    end = 0
+assert count == 8
+assert idx == 7
+for idx in range(end):
+    count = 999
+assert count == 8 and idx == 7
+print("control-pass")

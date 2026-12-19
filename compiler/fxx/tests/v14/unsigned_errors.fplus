@@ -1,0 +1,36 @@
+which=int_arg(1)
+x = u64(text_arg(2,"18446744073709551615"))
+if which==1:
+    print(x+1)
+elif which==2:
+    print(x*2)
+elif which==3:
+    print(u64(0)-x)
+elif which==4:
+    print(i64(x))
+elif which==5:
+    print(u32(x))
+elif which==6:
+    print(u64(arg(3,0.5)))
+elif which==7:
+    print(x // u64(0))
+elif which==8:
+    print(shl(x,64))
+elif which==9:
+    print(shr(i32(1),x))
+elif which==10:
+    print(sum([x,u64(1)]))
+elif which==11:
+    print(u64(int_arg(3,-1)))
+elif which==12:
+    print(arange(i64(4))[x])
+elif which==13:
+    print(u64(arg(3,-1)))
+elif which==14:
+    print(u8(255)+u8(1))
+elif which==15:
+    print(u16(65535)*u16(2))
+elif which==16:
+    print(u32(0)-u32(1))
+else:
+    print(x)

@@ -1,0 +1,3 @@
+PASS gnu 2048 finite literal bit patterns including signed zeros and subnormals
+PASS llvm 2048 finite literal bit patterns including signed zeros and subnormals
+PASS 9 identical GNU and LLVM host translations

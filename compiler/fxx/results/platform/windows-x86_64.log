@@ -1,0 +1,36 @@
+TOOLCHAIN_READY
+Guest x86_64
+wine-11.21
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+F++ 1.4.0-dev (Windows CPU preview)
+BEGIN windows native translation
+OK (front end)
+PASS PE compiler main byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler control byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler integers byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler recursive byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler tensor_paths byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler fields byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler axis byte comparison after CRLF normalization
+PASS existing output, undefined name and unsafe declaration rejected
+control-pass
+PASS PE application control
+integers-pass
+PASS PE application integers
+recursion-pass
+PASS PE application recursive
+fields-pass
+enumerate-pass
+default-pass
+PASS PE application fields
+PASS 10 JSON, recursion, UTF8 and matrix trials and 10 tensor paths and reductions
+PASS Windows compiler, Fortran provider, link and execution inside guest
+SUITE_EXIT=0

@@ -1,0 +1,21 @@
+# Packed blocks, each with n columns of A and remaining columns of B.
+data = csv64(1)
+n = int_arg(2)
+d = dim(data,1) - n
+count = len(data)//n
+answer = f64(zeros(len(data),d+1))
+for k in range(count):
+    start = i64(k)*n
+    stop = start+n
+    a = data[start:stop,:n]
+    b = data[start:stop,n:]
+    exact = xor_exact_ok64(a,b)
+    got = xor_or_ordered64(a,b)
+    standard = a@b
+    assert got == standard
+    assert signbit(got) == signbit(standard)
+    for i in range(n):
+        answer[start+i64(i),0] = exact
+        for j in range(d):
+            answer[start+i64(i),j+1] = got[i,j]
+save_csv(3,answer)

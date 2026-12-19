@@ -1,0 +1,181 @@
+# A bounded worker pool for directory-wide byte, newline and record counts.
+# Regular files only, UTF-8 paths. Data may contain arbitrary bytes.
+import threads as th
+import streams as fs
+import process as proc
+from system_status import handles, payload_count
+from json import json_quote
+
+# Stable bottom-up merge sort makes output independent of worker completion.
+def sorted_names(items: list[str]) -> list[str]:
+    src = items
+    width = i64(1)
+    n = len(src)
+    dst = list[str]()
+    dst.reserve(n)
+    while width<n:
+        dst.clear()
+        pos=i64(0)
+        while pos<n:
+            i=pos
+            mid=min(n,pos+width)
+            end=min(n,mid+width)
+            j=mid
+            while i<mid or j<end:
+                if i<mid and (j>=end or src[i]<=src[j]):
+                    dst.append(src[i])
+                    i=i+1
+                else:
+                    dst.append(src[j])
+                    j=j+1
+            pos=end
+        src=dst
+        width=width*2
+    return src
+
+def inspect(path: str) -> Result[str]:
+    input = try(fs.open_read(path))
+    defer fs.close(input)
+    total = i64(0)
+    lines = i64(0)
+    last = i64(10)
+    zero = i64(0)
+    while 1:
+        chunk = fs.read(input,65536)
+        if not chunk.ok:
+            if chunk.error=="end of stream":
+                break
+            return err(chunk.error)
+        block = chunk.value
+        total = total+byte_len(block)
+        for i in range(byte_len(block)):
+            ch = block[i]
+            if ch==10:
+                lines=lines+1
+            if ch==0:
+                zero=zero+1
+            last=ch
+    rows = lines
+    if last!=10:
+        rows=rows+1
+    text = '"bytes":'+str(total)+',"newlines":'+str(lines)+',"records":'+str(rows)+',"zero_bytes":'+str(zero)
+    return ok(text)
+
+def push(q: th.Channel, text: str) -> i32:
+    packet=proc.message(bytes(text))
+    if not packet.ok:
+        return 0
+    sent=th.send(q,packet.value.handle,30000)
+    if not sent.ok:
+        discarded=proc.drop_message(packet.value)
+        return 0
+    return 1
+
+def worker(w: th.Work) -> i64:
+    jobs=th.Channel(w.inbox)
+    done=th.Channel(w.outbox)
+    root=str(proc.copy_message(proc.Message(w.context)).value)
+    count=i64(0)
+    while not th.cancelled():
+        task=th.receive(jobs,30000)
+        if not task.ok:
+            if task.error=="closed":
+                break
+            return -1
+        name=str(proc.consume(proc.Message(task.value)).value)
+        result=inspect(root+"/"+name)
+        if result.ok:
+            row='{"file":'+json_quote(name)+','+result.value+'}'
+        else:
+            row='{"file":'+json_quote(name)+',"error":'+json_quote(result.error)+'}'
+        if not push(done,name+chr(0)+row):
+            return -2
+        count=count+1
+    return count
+
+def report(root: str, count: i64) -> Result[i64]:
+    listing = try(fs.entries(root))
+    names=list[str]()
+    for raw in listing:
+        name=str(raw)
+        kind=fs.kind(root+"/"+name)
+        if kind.ok and kind.value==1:
+            names.append(name)
+    n=len(names)
+    if n==0:
+        return ok(i64(0))
+    sorted=sorted_names(names)
+    live=min(count,n)
+    capacity=2*live
+    input=try(th.channel(capacity))
+    defer th.drop_channel(input)
+    done=try(th.channel(capacity))
+    defer th.drop_channel(done)
+    prefix=try(proc.message(bytes(root)))
+    defer proc.drop_message(prefix)
+    ids=list[i64]()
+    for j in range(live):
+        created=th.spawn(worker,th.Work(input.handle,done.handle,prefix.handle,i64(j)))
+        if not created.ok:
+            break
+        ids.append(created.value.handle)
+    if not ids:
+        return err("no worker available")
+    sent=i64(0)
+    received=i64(0)
+    pending=dict[str,str]()
+    issue=""
+    while received<n:
+        while sent<n and sent-received<capacity:
+            if not push(input,sorted[sent]):
+                issue="failed to queue job"
+                break
+            sent=sent+1
+        if issue:
+            break
+        reply=th.receive(done,30000)
+        if not reply.ok:
+            issue=reply.error
+            break
+        value=str(proc.consume(proc.Message(reply.value)).value)
+        div=find(value,chr(0))
+        assert div>=0
+        pending[value[:div]]=value[div+1:]
+        received=received+1
+    sealed=th.close(input)
+    if issue:
+        for id in ids:
+            cancelled=th.cancel(th.Task(id))
+    completed=i64(0)
+    for id in ids:
+        result=th.join(th.Task(id),-1)
+        if not result.ok or result.value<0:
+            issue="worker error"
+        else:
+            completed=completed+result.value
+    if issue or completed!=n or len(pending)!=n:
+        for q in range(2):
+            queue=input
+            if q==1:
+                queue=done
+            while th.pending(queue).value>0:
+                lost=th.receive(queue,0).value
+                freed=proc.drop_message(proc.Message(lost))
+        return err("incomplete directory scan")
+    lines=""
+    for key in sorted:
+        lines=lines+pending[key]+chr(10)
+    write_text(text_arg(3),lines)
+    return ok(completed)
+
+root=text_arg(1)
+parallelism=int_arg(2,4)
+assert parallelism>=1 and parallelism<=32
+work=report(root,parallelism)
+if not work.ok:
+    print(work.error)
+    assert work.ok
+if work.value==0:
+    write_text(text_arg(3),"")
+assert handles()==0 and payload_count()==0
+print("files",work.value)

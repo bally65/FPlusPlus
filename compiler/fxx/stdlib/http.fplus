@@ -1,0 +1,135 @@
+# HTTP/1.1 origin-form GET subset. A request body is unsupported. Reject
+# ambiguous framing, non-ASCII fields, folded lines, and duplicate Host.
+struct Request:
+    status: i32
+    path: str
+    close: i32
+
+def digit_or_letter(c: i64) -> i32:
+    if (c>=48 and c<=57) or (c>=65 and c<=90) or (c>=97 and c<=122):
+        return 1
+    return 0
+
+def token_byte(c: i64) -> i32:
+    if digit_or_letter(c):
+        return 1
+    if c==33 or c==35 or c==36 or c==37 or c==38 or c==39 or c==42 or c==43 or c==45 or c==46:
+        return 1
+    if c==94 or c==95 or c==96 or c==124 or c==126:
+        return 1
+    return 0
+
+def ascii_equal(frame: bytes, first: i64, end: i64, lower: bytes) -> i32:
+    if end-first!=len(lower):
+        return 0
+    j=first
+    while j<end:
+        c=frame[j]
+        if c>=65 and c<=90:
+            c=c+32
+        if c!=lower[j-first]:
+            return 0
+        j=j+1
+    return 1
+
+def has_close(frame: bytes, first: i64, end: i64) -> i32:
+    i=first
+    while i<end:
+        while i<end and (frame[i]==32 or frame[i]==9 or frame[i]==44):
+            i=i+1
+        k=i
+        while i<end and frame[i]!=44 and frame[i]!=9 and frame[i]!=32:
+            i=i+1
+        if ascii_equal(frame,k,i,bytes("close")):
+            return 1
+    return 0
+
+def request(frame: bytes) -> Request:
+    n=len(frame)
+    bad=Request(400,"",1)
+    if n<18 or n>8192:
+        return bad
+    i=i64(0)
+    while i<n and token_byte(frame[i]):
+        i=i+1
+    if i==0 or i+2>=n or frame[i]!=32 or frame[i+1]!=47:
+        return bad
+    method=frame[:i]
+    begin=i+1
+    i=begin
+    while i<n and frame[i]>32 and frame[i]<127:
+        if frame[i]==35:
+            return bad
+        i=i+1
+    end=i
+    if i+11>n or frame[i:i+9]!=bytes(" HTTP/1.1") or frame[i+9]!=13 or frame[i+10]!=10:
+        return bad
+    i=i+11
+    host=i32(0)
+    length=i32(0)
+    close=i32(0)
+    while i<n:
+        if frame[i]==13:
+            if i+2!=n or frame[i+1]!=10 or host!=1:
+                return bad
+            if method!=bytes("GET"):
+                return Request(405,"",1)
+            return Request(200,str(frame[begin:end]),close)
+        field=i
+        while i<n and token_byte(frame[i]):
+            i=i+1
+        stop=i
+        if field==i or i>=n or frame[i]!=58:
+            return bad
+        i=i+1
+        while i<n and (frame[i]==32 or frame[i]==9):
+            i=i+1
+        value=i
+        while i<n and frame[i]!=13:
+            if (frame[i]<32 and frame[i]!=9) or frame[i]>=127:
+                return bad
+            i=i+1
+        if i+1>=n or frame[i+1]!=10:
+            return bad
+        last=i
+        while last>value and (frame[last-1]==32 or frame[last-1]==9):
+            last=last-1
+        if ascii_equal(frame,field,stop,bytes("host")):
+            if host or value==last:
+                return bad
+            for j in range(value,last):
+                if frame[j]<=32 or frame[j]==44 or frame[j]==47 or frame[j]==64:
+                    return bad
+            host=i32(1)
+        elif ascii_equal(frame,field,stop,bytes("content-length")):
+            if length or last-value!=1 or frame[value]!=48:
+                return bad
+            length=i32(1)
+        elif ascii_equal(frame,field,stop,bytes("transfer-encoding")):
+            return bad
+        elif ascii_equal(frame,field,stop,bytes("connection")):
+            if has_close(frame,value,last):
+                close=i32(1)
+        i=i+2
+    return bad
+
+def response(status: i32, body: str, close: i32) -> bytes:
+    newline=chr(13)+chr(10)
+    if status==200:
+        common="HTTP/1.1 200 OK"+newline+"Content-Type: application/json"+newline+"Content-Length: "
+        if close:
+            return bytes(common+str(byte_len(body))+newline+"Connection: close"+newline+newline+body)
+        return bytes(common+str(byte_len(body))+newline+newline+body)
+    reason="500 Internal Server Error"
+    if status==400:
+        reason="400 Bad Request"
+    elif status==404:
+        reason="404 Not Found"
+    elif status==405:
+        reason="405 Method Not Allowed"+newline+"Allow: GET"
+    elif status==503:
+        reason="503 Service Unavailable"
+    prefix="HTTP/1.1 "+reason+newline+"Content-Type: application/json"+newline+"Content-Length: "+str(byte_len(body))+newline
+    if close:
+        return bytes(prefix+"Connection: close"+newline+newline+body)
+    return bytes(prefix+newline+body)

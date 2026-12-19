@@ -1,0 +1,68 @@
+# Explicit separators are not whitespace tokenization.
+text="a::台灣::::c::"
+parts=text.split("::")
+assert len(parts)==5 and parts[1]=="台灣" and parts[2]=="" and parts[-1]==""
+assert join(parts,"::")==text
+assert "::".join(split(text,"::"))==text
+assert len("".split(","))==1 and len("".split())==0
+assert len("".splitlines())==0 and len("  "+chr(9))==3
+lines=("台北"+chr(13)+chr(10)+chr(10)+"Z"+chr(13)).splitlines()
+assert len(lines)==3 and lines[0]=="台北" and lines[1]=="" and lines[2]=="Z"
+assert splitlines("x"+chr(8232)+"y")[1]=="y"
+assert (" "+chr(8194)+"🧪  ").strip()=="🧪"
+assert strip(chr(9)+chr(12288)+"  ")==""
+assert len(words("ab"+chr(160)+"cd"+chr(32)+chr(9)+"ef"))==3
+w="  c  a a 台 台  c ".split()
+freq=counts(w)
+assert len(freq)==3 and freq["c"]==2 and freq["a"]==2 and freq["台"]==2
+assert key_at(freq,0)=="c" and key_at(freq,1)=="a"
+empty=list[str]()
+assert join(empty,"_")=="" and len(counts(empty))==0
+t=split("ababa","aba")
+assert len(t)==2 and t[0]=="" and t[1]=="ba"
+assert len(split("é","e"+chr(769)))==1
+assert len("a〰️b〰️".split("〰️"))==3
+v=split("hi"+chr(0)+"there",chr(0))
+assert v[0]=="hi" and v[1]=="there"
+print("fields-pass")
+
+i=i64(-1)
+key="old"
+for i,key in enumerate(empty):
+    assert 0
+assert i==-1 and key=="old"
+seen=i64(0)
+for i,key in enumerate(freq):
+    assert key_at(freq,i)==key
+    seen=seen+freq[key]
+assert seen==6 and key=="台" and i==2
+for j,vv in enumerate(w):
+    assert w[j]==vv
+    w.append(vv)
+assert len(w)==12
+flat=f64(arange(i64(5)))
+weighted=f64(0)
+for index,value in enumerate(flat):
+    flat[index]=33
+    weighted=weighted+f64(index)*value
+assert weighted==30 and min(flat)==33
+total=f64(0)
+for scalar in f64([1,2,3]):
+    total=total+scalar
+assert total==6
+for col,cp in enumerate("甲乙🍒"):
+    assert "甲乙🍒"[col]==cp
+print("enumerate-pass")
+
+assert text.startswith("a::台") and text.endswith("c::")
+assert text.startswith("") and text.endswith("")
+assert not "".startswith("x") and not "x".endswith("x ")
+assert freq.get("a",9)==2 and freq.get("missing",7)==7
+assert not has(freq,"missing")
+tags=dict[str,str]()
+tags["b"]="na"
+assert tags.get("a","🍎")=="🍎"
+assert tags.get("b","🍎")=="na"
+dictionary=dict[str,u64]()
+assert dictionary.get("x",u64(18446744073709551615))==u64(18446744073709551615)
+print("default-pass")

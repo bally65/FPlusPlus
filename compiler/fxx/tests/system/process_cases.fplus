@@ -1,0 +1,30 @@
+import process as p
+from system_status import payload_count, handles
+
+data = bytes("臺灣"+chr(0)+"資料") * 28000
+box = p.message(data).value
+assert p.copy_message(box).value==data
+assert p.consume(box).value==data
+assert not p.copy_message(box).ok
+args = list[str]()
+out = p.execute("/bin/cat",args,data,1000000,4000)
+assert out.ok and out.value.exit_code==0 and out.value.output==data
+bad = p.execute("/bin/cat",args,data,113,2000)
+assert not bad.ok and bad.error=="resource limit"
+assert not p.execute("cat",args,bytes(""),1024,10).ok
+assert not p.execute("/no-such-fpp-test-program",args,bytes(""),1024,1000).ok
+args.append("2")
+wait = p.execute("/bin/sleep",args,bytes(""),1024,20)
+assert wait.error=="timeout"
+args.clear()
+args.append("%s|%s|%s")
+args.append("hello world")
+args.append("$HOME")
+args.append("")
+literal=p.execute("/usr/bin/printf",args,bytes(""),1024,2000)
+assert literal.ok
+assert literal.value.exit_code==0 and literal.value.output==bytes("hello world|$HOME|")
+args.append("not"+chr(0)+"valid")
+assert p.execute("/usr/bin/printf",args,bytes(""),1024,2000).error=="invalid argument"
+assert payload_count()==0 and handles()==0
+print("process-pass")

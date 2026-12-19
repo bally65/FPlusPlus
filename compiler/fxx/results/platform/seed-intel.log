@@ -1,0 +1,59 @@
+GNU Fortran (conda-forge gcc 16.2.0-8) 16.2.0
+macOS 27.2.1, host arm64, target x86_64-apple-darwin13.4.0
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+OK
+PASS x86-64 compiler
+PASS rejected native boundary
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 control x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 fields x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 integers x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 generic x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 recursive x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 unsigned x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 tensors x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 containers x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 axis x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 lanes x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 tensor_paths x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS x86-64 science x10
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+distances-1.0.1.fpk
+geometry-1.1.0.fpk
+resolved 2 packages, choices 2
+distances 1.0.1 MIT dbecd12ba2892647549bfcc7a16ad23141c69a669cd0d1c3d103c60a2f08ad67
+geometry 1.1.0 MIT 8943c0a90343da6338cfb3e844da9f995d288e8e9478dc55473557686a0f5ec9
+resolved 2 packages, choices 2
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+diagonal (m)    5.0000000000000000
+PASS x86-64 offline packages, parallel build, identical cache hit
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+201f6b70990cc2529dd5fca5c34f835b30f4c66e1448e101f8d910ac8fb26400  seed.fplus
+7a6573e12d5cd9ef9b8d539e6c437d6bfa5e03400db53a55224377b20e110d6d  scanner.fplus
+00926c8fde4282c5bc3c763c37ee28fee7dad442c7aeac8568455395c87dbfba  first.f90
+00926c8fde4282c5bc3c763c37ee28fee7dad442c7aeac8568455395c87dbfba  second.f90
+00926c8fde4282c5bc3c763c37ee28fee7dad442c7aeac8568455395c87dbfba  third.f90
+PASS F++ bootstrap subset, identical source from three generations
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS signed i64 range
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS standalone seed, two regenerated translations match the supplied stage 0
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+ld: warning: duplicate -rpath '<INTEL_PREFIX>/lib' ignored
+PASS standalone compiler built x86-64 statistics application
+PASS macOS Intel CPU host and three x86-64 bootstrap stages

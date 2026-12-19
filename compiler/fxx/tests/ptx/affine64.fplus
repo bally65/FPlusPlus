@@ -1,0 +1,4 @@
+x=input64(29,7)
+w=input64(7,13)
+b=input64(1,13)
+export(x@w+b)

@@ -1,0 +1,3 @@
+PASS 100 datasets, three programs and independent statistics, 13 invalid inputs 67879a22552da785f510e97d633cd9931735b3211ded70b3ca53201e21095cd2
+PASS 200 rewrites compared across both compilers and the original migration program c34ddc74d74f19ce21143a7dd1b841d5865d1483a171c49fb3c822ff3e5ba900
+PASS source-only rebuild, emit, run, native build, migration, refused overwrite, invalid source and mismatched starter

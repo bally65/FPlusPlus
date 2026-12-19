@@ -1,0 +1,42 @@
+# Unit string, unit wave speed and fixed endpoints. All state is FP64.
+from linalg import poisson1d, multiply_csr, valid_csr
+from fourier import power_spectrum
+
+struct Vibration:
+    samples: tensor[f64,2]
+    omega: f64
+    energy_error: f64
+    max_error: f64
+    measured_hz: f64
+
+def vibrate(n: i64, dt: f64, steps: i64) -> Vibration:
+    assert n>=3 and steps>=8
+    dx = 1 / f64(n+1)
+    assert dt>0 and dt<dx
+    pi = f64(3.1415926535897932384626433832795)
+    laplace = poisson1d(n)
+    assert valid_csr(laplace)
+    start = sin(pi*dx*(1+f64(arange(n))))
+    u = start
+    velocity = f64(zeros(n))
+    acceleration = -multiply_csr(laplace,u) / (dx*dx)
+    energy0 = -0.5*dx*dot(u,acceleration)
+    omega = 2*sin(pi*dx/2)/dx
+    middle = n//2
+    result = f64(zeros(steps,4))
+    half = dt/2
+    for j in range(steps):
+        clock = j*dt
+        energy = 0.5*dx*(dot(velocity,velocity)-dot(u,acceleration))
+        result[j,0] = clock
+        result[j,1] = u[middle]
+        result[j,2] = start[middle]*cos(omega*clock)
+        result[j,3] = energy/energy0-1
+        # Velocity Verlet, retaining only the current and next force vectors.
+        velocity = velocity + half*acceleration
+        u = u + dt*velocity
+        acceleration = -multiply_csr(laplace,u)/(dx*dx)
+        velocity = velocity + half*acceleration
+    spectrum = power_spectrum(result[:,1])
+    peak = argmax(spectrum[:steps//2+1]) / (dt*f64(steps))
+    return Vibration(result,omega,max(abs(result[:,3])),max(abs(result[:,1]-result[:,2])),peak)

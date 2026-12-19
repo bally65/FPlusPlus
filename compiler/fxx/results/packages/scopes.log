@@ -1,0 +1,3 @@
+PASS modules with deliberate name collisions
+PASS scopes with deliberate name collisions
+PASS 5 scope and alias rejections

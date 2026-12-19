@@ -1,0 +1,39 @@
+import fourier as ft
+import accelerate as apple
+import banded as band
+import linalg as la
+
+n=int_arg(1,257)
+assert n>=1
+z=f64(zeros(n,2))
+for i in range(n):
+    z[i,0]=sin(f64(i)/3)
+    z[i,1]=cos(f64(i)/7)
+forward=ft.fourier_plan(n,0)
+back=ft.fourier_plan(n,1)
+spectrum=apple.transform(forward,z)
+assert max(abs(spectrum-ft.fourier(forward,z)))<1e-10
+assert max(abs(apple.transform(back,spectrum)-z))<1e-11
+used=apple.release_fft()
+assert used>=0 and apple.release_fft()==0
+assert max(abs(apple.transform(forward,z)-spectrum))==0
+assert apple.release_fft()==used
+
+k=n%17+1
+a=f64(reshape(arange(5*k),5,k))/f64(32)
+w=f64(reshape(arange(k*k),k,k))/f64(128)
+assert max(abs(apple.matmul(a,w)-a@w))==0
+nonsquare=f64(ones(k,3))
+assert max(abs(apple.matmul(a,nonsquare)-a@nonsquare))==0
+op=la.poisson1d(k)
+plan=band.prepare(op)
+assert plan.ok
+v=f64(arange(k))+1
+answer=apple.solve_spd(plan.value.coefficients,v)
+assert norm(band.multiply(plan.value,answer)-v)<=1e-10*norm(v)
+dense=f64(zeros(k,k))
+for row in range(k):
+    dense[row,(i64(row)+1)%k]=3
+x=apple.dense(dense,v)
+assert norm(dense@x-v)<1e-12
+print("apple-ok",n)

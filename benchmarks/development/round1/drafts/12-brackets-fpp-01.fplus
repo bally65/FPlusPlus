@@ -1,0 +1,23 @@
+quoted=0
+escaped=0
+depth=0
+highest=0
+valid=1
+for c in read_text(text_arg(1)):
+    if escaped:
+        escaped=0
+    elif c==chr(34):
+        quoted=1-quoted
+    elif quoted:
+        if c==chr(92):
+            escaped=1
+    elif c=="(":
+        depth=depth+1
+        highest=max(highest,depth)
+    elif c==")":
+        depth=depth-1
+        if depth<0:
+            valid=0
+if depth!=0:
+    valid=0
+print(valid,highest,depth)

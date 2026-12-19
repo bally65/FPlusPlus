@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>F++ · M5 裝置時間軸</title>
+<style>
+:root{--ink:#122638;--bg:#f2f4f2;--paper:#fff;--muted:#526672;--line:#dbe3e4;--cpu:#3460c9;--gpu:#008676;--ane:#bc580b;--over:#344fbc;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.62 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3.6vw,44px);font-weight:680;letter-spacing:-.04em;line-height:1.25}
+h2{font-size:20px;line-height:1.3}h3{font-size:16px}small,.hint{font-size:13px;color:var(--muted)}
+button,input,select{font:inherit;color:inherit}button,select,input[type=number]{background:#fff;border:1px solid #cad5db;border-radius:8px;padding:7px 13px;cursor:pointer;min-height:39px}
+button:hover:not(:disabled){background:#edf3f5}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #3276d4;outline-offset:3px}
+button:disabled{cursor:default;color:#92a0aa;background:#f3f4f4}button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--ink);border-color:var(--ink);color:white}
+.wrap{width:min(1110px,93%);margin:auto}
+header{color:#fff;background:#102639;position:relative;overflow:hidden;padding:24px 0 36px}
+header .top,.row,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header .top{font:13px var(--mono);letter-spacing:.06em;color:#bed3de;margin-bottom:28px}
+.brand{display:inline-flex;gap:10px;align-items:center;font-weight:600;color:#f5fffe}
+.logo{display:inline-grid;width:44px;height:30px;place-items:center;border-radius:6px;background:#a2f1cd;color:#102639;letter-spacing:-1px;font:800 19px var(--mono)}
+header p{color:#c7d8e1;margin-top:14px;max-width:52em;line-height:1.8}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;border-top:1px solid #3b5264;padding-top:20px;margin-top:23px}
+.numbers span{color:#bed2dd;font-size:14px}.numbers strong{display:block;font:650 clamp(24px,3.6vw,40px)/1.2 var(--mono);margin-top:7px;color:#fff}
+.numbers .best{color:#a2f1cd}.numbers small{color:#bed2dd;font:500 13px var(--mono);margin-left:7px}
+main{padding:25px 0 32px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:18px;margin-bottom:20px;padding:clamp(15px,3vw,29px);box-shadow:0 6px 25px #12263805}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.choice{display:flex;gap:5px;padding:4px;background:#edf1f2;border-radius:11px}
+.choice button{border-color:transparent;background:transparent;border-radius:8px;min-height:33px;padding:4px 17px}
+.choice button[aria-pressed=true]{background:var(--ink)}
+#frame{width:75px;padding:6px 7px;font:15px var(--mono)}
+#strip{display:grid;grid-template-columns:repeat(90,1fr);gap:2px;margin:21px 0 10px}
+#strip i{display:block;height:12px;border-radius:2px;cursor:pointer;background:#dae2e6}
+#strip .pair{background:#64bdae}#strip .three{background:#264884}#strip .gap{background:repeating-linear-gradient(-45deg,#d5d8da 0 2px,#fff 2px 4px)}
+#strip .sampled{background:#943b7b}
+#strip i.sel{outline:2px solid #111c27;outline-offset:1px;position:relative}
+#slide{width:100%;margin:0;accent-color:#142f50;cursor:pointer}#nav{margin-top:12px}
+.legend{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:13px;color:#415560}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;vertical-align:middle;margin:0 6px 2px 0;border-radius:2px;background:var(--key)}
+#traceTitle{font-variant-numeric:tabular-nums}#zoom{min-width:108px}
+.tracks{margin:20px 0 11px;display:grid;grid-template-columns:120px 1fr 116px;align-items:center;gap:0 12px}
+.track{height:48px;position:relative;border-left:1px solid #becdd2;border-right:1px solid #becdd2;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#e2e8eb calc(25% - 1px) 25%);border-bottom:1px solid #e9edef;overflow:hidden}
+.track span{display:block;position:absolute;height:22px;top:13px;background:var(--tone);border-radius:4px}
+.track span.flag{width:2px!important;border-radius:0;top:6px;height:36px}
+.track.core span{background:repeating-linear-gradient(125deg,#f4dfc8 0 5px,#ffefe0 5px 10px);border:1px solid #edcdac}
+.track i{position:absolute;top:23px;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:100%;background:#1b3048;box-shadow:0 0 0 1.5px white;z-index:2}
+.track i.detected{top:5px;height:38px;width:2px;transform:translateX(-50%);border-radius:0;background:#98387d;box-shadow:0 0 0 1px #fff}
+.track.cpu i.detected:before{content:"";position:absolute;background:#98387d;width:10px;height:10px;top:13px;left:-4px;border-radius:10px;box-shadow:0 0 0 2px white}
+#sampling{font-size:14px;color:#643461;padding-top:8px;font-variant-numeric:tabular-nums}
+.name{font-weight:650}.val{font:14px var(--mono);text-align:right;white-space:nowrap}
+.axis{position:relative;height:28px;font:12px var(--mono);color:var(--muted)}
+.axis b{position:absolute;transform:translateX(-50%);font-weight:400}.axis b:first-child{transform:none}.axis b:last-child{transform:translateX(-100%)}
+.readout{margin-top:16px;background:#ecf6f4;padding:14px 17px;border-radius:9px;color:#0a504b;line-height:1.75}
+#info[data-kind=none]{color:#435666;background:#eef2f4}
+.notes{border-top:1px solid var(--line);margin-top:17px;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.notes p{margin-top:6px;font-size:14px;color:#4c626e}
+summary{cursor:pointer;font-size:16px;font-weight:650}details p{margin-top:12px;color:#415560}
+footer{font:12px var(--mono);color:var(--muted)}
+@media(max-width:690px){
+ h1 span{display:block}.numbers span{text-wrap:balance}
+ .wrap{width:94%}header{padding:20px 0 24px}header .top{font-size:11px;margin:0 0 21px}
+ .numbers{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}.numbers strong{font-size:24px}.numbers small{display:block;font-size:11px;margin:4px 0 0}.numbers span{font-size:12px}
+ .numbers>div{display:flex;flex-direction:column;justify-content:space-between}
+ #strip{grid-template-columns:repeat(45,1fr)}#strip i{height:10px}
+ .controls{gap:7px}.tracks{grid-template-columns:64px 1fr 70px;column-gap:6px}.val{font-size:11px}.name{font-size:13px}.axis{font-size:10px}.axis b:nth-child(2n){display:none}
+ .notes{grid-template-columns:1fr}button,select{font-size:14px;padding:7px 10px}.choice button{padding:5px 10px}
+ .box{border-radius:13px}.readout{font-size:14px;padding:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><span class="brand"><span class="logo">F++</span> M5 / INSTRUMENTS</span><span>10 組配對　7,200 批</span></div>
+<h1>CPU、GPU 和 ANE <span>何時一起工作？</span></h1>
+<p>每批用同一個手寫數字模型分類 10,000 張影像。CPU 負責 2,832 張，GPU 6,144 張，Core ML 1,024 張。對照組使用相同分工，依序執行。</p>
+<div class="numbers">
+<div><span>並行時 GPU 與 ANE 重疊</span><strong class="best" id="headline"></strong></div>
+<div><span>循序時 GPU 與 ANE 重疊</span><strong id="control"></strong></div>
+<div><span>扣除時間誤差後的三路估計</span><strong id="adjusted"></strong></div>
+<div><span>三路同時取樣，留 5 µs 餘量</span><strong id="observed"></strong></div>
+</div></div></header>
+<main class="wrap">
+<section class="box">
+<div class="row"><h2>逐批查看</h2><div class="controls">
+<div class="choice"><button id="parallel" aria-pressed="true">並行</button><button id="serial" aria-pressed="false">循序</button></div>
+<select id="run" aria-label="測量輪次"></select></div></div>
+<div id="strip" aria-hidden="true"></div>
+<input type="range" min="1" max="360" step="1" value="1" id="slide" aria-label="選取批次">
+<div class="legend"><span style="--key:#943b7b">三路取樣點</span><span style="--key:#264884">三路估計</span><span style="--key:#64bdae">GPU 與 ANE 重疊</span><span style="--key:#dae2e6">未重疊</span><span style="--key:repeating-linear-gradient(-45deg,#c6cdd0 0 2px,#fff 2px 4px)">缺 ANE 事件</span></div>
+<div class="row" id="nav"><div class="controls"><button id="prev" aria-label="上一批">←</button><input type="number" value="1" id="frame" min="1" max="360" aria-label="批次編號"><span class="hint">／360</span><button id="next" aria-label="下一批">→</button></div>
+<div class="controls"><button id="seekPoint">下一個三路取樣</button><button id="jump">下一個三路估計</button><button id="missing">找缺少的紀錄</button></div></div>
+</section>
+<section class="box">
+<div class="row"><h2 id="traceTitle"></h2><button id="zoom">放大 ANE 區間</button></div>
+<div class="tracks" id="chart" role="img" aria-label="裝置時間軸"></div>
+<p class="hint" id="caption"></p><p id="sampling" aria-live="polite"></p>
+<p class="readout" id="info" aria-live="polite"></p>
+<div class="notes">
+<div><h3>這一輪的覆蓋率</h3><p id="coverage"></p></div>
+<div><h3>怎麼看這張圖</h3><p>藍色是主機計算區間，綠色是 Metal 硬體活動。淺橙斜紋包括呼叫與等待，深橙是 Instruments 記到的神經引擎事件。深色圓點是 CPU 執行取樣。紫線表示同一瞬間兩個裝置也在工作。數字欄顯示整批時間。</p></div>
+</div>
+</section>
+<details class="box"><summary>資料來源與判讀限制</summary>
+<p>取自 Apple M5 上的 Instruments Core ML 模板。只保留這個分類器的 Metal 計算工作，以及落在本次 Core ML 呼叫內、名稱符合指定模型的 ANE Prediction 活動。每輪暖身和載入都已排除。</p>
+<p>利用 Metal 回傳的起訖時刻對齊主機時鐘。三路估計是 GPU、ANE 和 CPU 計算區間的交集，再扣除執行緒未運行時間與時鐘誤差。對時差超過 2 微秒時，這一批的修正值直接記零。沒有逐週期的 CPU 追蹤，持續時間仍為估計。</p>
+<p>另取自同一份 Instruments 的 Time Profiler。只計 Running 狀態、同一分類器的主執行緒，且呼叫堆疊要同時有 fpp_v_cpu 與 cpu_predict。在 CPU、GPU、ANE 三個區間的各個邊界向內保留 5 微秒。紫線代表取樣瞬間，無法把取樣權重換算成重疊時間。沒有取樣點的批次仍可能曾經並行。</p>
+<p>儀器有時只記到很短的 ANE 活動，缺少事件也可能是收集不完整。重疊批數無法代表硬體利用率、節能率或速度提升。全部資料都在此檔內，切換時不需連網。</p>
+</details>
+<footer class="foot"><span>F++ · 1.4.0-dev</span><span>MNIST / 784 → 128 → 64 → 10</span></footer>
+</main>
+<script>
+const data=__FPP_DATA__;
+const hasCPU=__CPU_LOG__
+const witnessed=r=>r[13].some(sample=>sample[4])
+
+const ui=id=>document.getElementById(id)
+let mode=0,run=0,pos=data[0][0].findIndex(witnessed),zoom=false
+const fmt=v=>v.toLocaleString('zh-TW')
+const dur=x=>x<1000?fmt(x)+' ns':x<1000000?(x/1000).toFixed(2)+' µs':(x/1000000).toFixed(3)+' ms'
+for (const [id,m,k] of [['headline',0,7],['control',1,7],['adjusted',0,9]]){
+ const rows=data[m].flat()
+ ui(id).textContent=fmt(rows.filter(f=>f[k]>0).length)
+ const label=document.createElement('small')
+ label.textContent='／'+fmt(rows.length)+' 批'
+ ui(id).append(label)
+}
+for(let i=1;i<=10;i++)ui('run').add(new Option('第 '+i+' 輪',i))
+if(pos<0)pos=Math.max(0,data[0][0].findIndex(r=>r[9]>0))
+ui("observed").textContent=hasCPU?fmt(data[0].flat().filter(witnessed).length):'未提供'
+if(hasCPU){
+ const meta=document.createElement('small')
+ meta.textContent='／3,600 批'
+ ui("observed").append(meta)
+}
+function choose(i){pos=Math.max(0,Math.min(359,Math.round(i)));redraw()}
+function findNext(test){
+ for(let j=1;j<=360;j++){const k=(pos+j)%360;if(test(data[mode][run][k])){choose(k);break}}
+}
+function redraw(){
+ const rows=data[mode][run],x=rows[pos],has=x[12].length>0
+ if(!has)zoom=false
+ ui('frame').value=ui('slide').value=pos+1
+ ui('prev').disabled=pos===0
+ ui('next').disabled=pos===359
+ ui('parallel').setAttribute('aria-pressed',String(!mode))
+ ui('serial').setAttribute('aria-pressed',String(!!mode))
+ ui('zoom').disabled=!has
+ ui('zoom').textContent=zoom?'回到整批':'放大 ANE 區間'
+ ui('seekPoint').disabled=!rows.some(witnessed)
+ ui('jump').disabled=!rows.some(r=>r[9]>0)
+ ui('missing').disabled=!rows.some(r=>!r[5])
+ const frag=document.createDocumentFragment()
+ rows.forEach((r,j)=>{
+   const tick=document.createElement('i')
+   tick.className=(witnessed(r)?'sampled':r[9]?'three':r[7]?'pair':r[5]?'':'gap')+(j===pos?' sel':'')
+   tick.title='第 '+(j+1)+' 批 · '+(r[5]?'GPU 與 ANE 重疊 '+dur(r[7]):'缺 ANE 紀錄')
+   tick.onclick=()=>choose(j)
+   frag.append(tick)
+ })
+ ui('strip').replaceChildren(frag)
+ const label=(mode?'循序':'並行')+' · 第 '+(run+1)+' 輪 · 第 '+(pos+1)+' 批'
+ ui('traceTitle').textContent=label
+ let start=Math.min(x[0],x[3],x[11][0][0])
+ let end=Math.max(x[1],x[4],x[11].at(-1)[1])
+ const origin=start
+ if(zoom){
+    const pad=Math.max(5000,Math.round(1.5*x[5]))
+    start=x[12][0][0]-pad;end=x[12].at(-1)[1]+pad
+ }
+ const w=end-start
+ const chart=ui('chart')
+ chart.replaceChildren()
+ const pct=v=>(100*(v-start)/w)+'%'
+ const element=(cls,text='')=>{const el=document.createElement('div');el.className=cls;el.textContent=text;chart.append(el);return el}
+ element('name','µs')
+ const axis=element('axis')
+ for(let i=0;i<=4;i++){
+  const tick=document.createElement('b')
+  tick.style.left=(i*25)+'%'
+  tick.textContent=((start-origin+w*i/4)/1000).toFixed(zoom?2:0)
+  axis.append(tick)
+ }
+ element('val','整批耗時')
+ for(const [name,color,segments,length]of [['CPU','cpu',[[x[0],x[1]]],x[1]-x[0]],['GPU','gpu',x[11],x[6]],['Core ML','core',[[x[3],x[4]]],x[4]-x[3]],['ANE','ane',x[12],x[5]]]){
+   const title=element('name',name)
+   const track=element('track '+color)
+   if(color!=='core')title.style.color='var(--'+color+')'
+   for(const [a,b] of segments){
+     const from=Math.max(start,a),to=Math.min(end,b)
+     if(to<=from)continue
+     const mark=document.createElement('span')
+     mark.style.setProperty('--tone','var(--'+color+')')
+     mark.style.left=pct(from)
+     mark.style.width=(100*(to-from)/w)+'%'
+     if((to-from)*track.offsetWidth<w*2)mark.className='flag'
+     mark.title=name+' · '+dur(b-a)
+     track.append(mark)
+   }
+   for(const [ns,core,blas,both,safe] of x[13]){
+     if(ns<start||ns>=end||(!safe&&color!=='cpu'))continue
+     const point=document.createElement('i')
+     if(safe)point.className='detected'
+     point.style.left=pct(ns)
+     point.title='CPU '+core+' · '+dur(ns-origin)+(blas?' · SGEMM':'')+(safe?' · GPU 和 ANE 同時活躍':'')
+     track.append(point)
+   }
+   element('val',length?dur(length):'缺紀錄')
+ }
+ chart.setAttribute('aria-label',label+'。CPU '+dur(x[1]-x[0])+'，GPU '+dur(x[6])+'，Core ML '+dur(x[4]-x[3])+'，ANE '+(has?dur(x[5]):'缺紀錄'))
+ const matched=x[13].find(p=>p[4])
+ let sampling=hasCPU?'本批沒有取樣到 CPU 分類程式。':'這一份資料沒有附上 CPU 取樣。'
+ if(x[13].length) sampling='CPU 分類程式取樣 '+x[13].length+' 次，沒有同時符合三路與邊界條件的點。'
+ if(matched) sampling='本批開始後 '+dur(matched[0]-origin)+'，CPU '+matched[1]+' 正執行'+(matched[2]?'矩陣乘法':'分類程式')+'，同時記到 GPU 與 ANE 活動。'
+ ui('sampling').textContent=sampling
+ ui('caption').textContent='橫軸從本批第一個計算區間起算，短於兩像素的活動以細線定位。'+(zoom?'目前已放大 ANE 附近。':'')
+ ui('info').dataset.kind=x[7]>0?'yes':'none'
+ ui('info').textContent=has?'GPU 與 ANE 重疊 '+dur(x[7])+'。同時落在 CPU 計算區間的時間為 '+dur(x[8])+'，修正估計為 '+dur(x[9])+'。':'本批沒有符合條件的 ANE 事件。無法判斷這一批是否重疊。'
+ ui('coverage').textContent='360 批中有 '+rows.filter(r=>r[7]).length+' 批觀察到 GPU 與 ANE 重疊，'+rows.filter(r=>r[9]).length+' 批有修正後的三路估計，'+(hasCPU?rows.filter(witnessed).length+' 批有三路取樣點，':'')+rows.filter(r=>!r[5]).length+' 批缺少對應的 ANE 紀錄。'
+}
+ui('next').onclick=()=>choose(pos+1)
+ui('prev').onclick=()=>choose(pos-1)
+ui('serial').onclick=()=>{mode=1;zoom=false;redraw()}
+ui('parallel').onclick=()=>{mode=0;zoom=false;redraw()}
+ui('seekPoint').onclick=()=>findNext(witnessed)
+ui('jump').onclick=()=>findNext(r=>r[9]>0)
+ui('missing').onclick=()=>findNext(r=>!r[5])
+ui('zoom').onclick=()=>{zoom=!zoom;redraw()}
+ui('slide').oninput=e=>choose(+e.target.value-1)
+ui('frame').onchange=e=>choose((+e.target.value||1)-1)
+ui('run').onchange=e=>{run=+e.target.value-1;redraw()}
+window.addEventListener('resize',redraw)
+redraw()
+</script>
+</body></html>

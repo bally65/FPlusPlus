@@ -1,0 +1,6 @@
+debug PASS 226314 FP32 patterns per format, 2 x 65536 decode, 86760 quantized values, 45 invalid packets and groups, 7412e1d16f29e1c9c500c6e4fe0de7728599e5a3052f75fe2d1c8ed05a2b69e8
+cpu PASS 226314 FP32 patterns per format, 2 x 65536 decode, 86760 quantized values, 45 invalid packets and groups, 7412e1d16f29e1c9c500c6e4fe0de7728599e5a3052f75fe2d1c8ed05a2b69e8
+llvm PASS 226314 FP32 patterns per format, 2 x 65536 decode, 86760 quantized values, 45 invalid packets and groups, 7412e1d16f29e1c9c500c6e4fe0de7728599e5a3052f75fe2d1c8ed05a2b69e8
+incremental PASS 226314 FP32 patterns per format, 2 x 65536 decode, 86760 quantized values, 45 invalid packets and groups, 7412e1d16f29e1c9c500c6e4fe0de7728599e5a3052f75fe2d1c8ed05a2b69e8
+lto PASS 226314 FP32 patterns per format, 2 x 65536 decode, 86760 quantized values, 45 invalid packets and groups, 7412e1d16f29e1c9c500c6e4fe0de7728599e5a3052f75fe2d1c8ed05a2b69e8
+PASS 6 rejected calls

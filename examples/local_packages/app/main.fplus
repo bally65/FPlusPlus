@@ -1,0 +1,4 @@
+import geometry as geo
+value=geo.diagonal(3000,4000)
+assert value==5
+print("diagonal (m)",value)

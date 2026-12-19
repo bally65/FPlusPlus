@@ -1,0 +1,24 @@
+TOOLCHAIN_READY
+Guest aarch64
+wine-11.21
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: failed to start L"\\??\\C:\\windows\\sysarm32\\rundll32.exe": c0000135
+F++ 1.4.0-dev (Windows CPU preview)
+BEGIN windows native translation
+OK (front end)
+PASS PE compiler main byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler control byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler integers byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler recursive byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler tensor_paths byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler fields byte comparison after CRLF normalization
+OK (front end)
+reference/axis.f90 axis.lf differ: byte 4983, line 200
+SUITE_EXIT=1

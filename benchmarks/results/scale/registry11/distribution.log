@@ -1,0 +1,13 @@
+PASS exported a source-only registry and application
+     133 MANIFEST.sha256
+resolved 2 packages, choices 2
+libxc_helpers 7.2.1 MPL-2.0 87432682f6d18fa11bace150db3426241b71dcfa1f1985562356ca98a5bfdf75
+xc_primitives 1.0.0 MPL-2.0 8f57a9377212e5a59aed1ae4dd4d180102f1c8faeaca0435d1771ed842a3e7c1
+resolved 2 packages, choices 2
+main.f90.part38.f90:3185:8:
+
+ 3185 | z936=(((2.22507385850720138E-308_8)*(2.22507385850720138E-308_8))*z422)
+      |        1
+Warning: Arithmetic underflow at (1) [-Wunderflow]
+PASS registry install, two package locks, 2,115 helpers and 28,444 exact FP64 outputs
+528bd10d89352bdf4a830ab202cae606d16ecd37f2443a15cfb1cfe8a1928765  FPlusPlus-Libxc-Registry-7.2.1.zip

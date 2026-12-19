@@ -1,0 +1,16 @@
+# Use the same source for strict checks and for the explicit SME backend.
+# Inputs are dyadic fractions and small enough to keep the sums exact.
+left = reshape(arange(128 * 128), 128, 128) / 16384.0
+right = ones(128, 128) / 128.0
+c = left @ right
+p = strassen(left,right)
+q = winograd(left,right)
+s = scaled_winograd(left,right)
+assert c == p
+assert c == q
+assert c == s
+assert abs(c[0,0] - 63.5 / 16384.0) < 1.e-7
+print("matrix elements",size(c))
+print("first",c[0,0],"last",c[127,127])
+print("double sum",sum(f64(c)))
+print("All four paths agree on this input.")

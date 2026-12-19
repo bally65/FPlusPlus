@@ -1,0 +1,29 @@
+mode = int_arg(1)
+n = int_arg(2,3)
+x = arange(n,3)
+if mode == 1:
+    print(x[n,0])
+elif mode == 2:
+    x[0,-1] = 7
+elif mode == 3:
+    print(x[::int_arg(3,0),:])
+elif mode == 4:
+    print(x[:,2:1])
+elif mode == 5:
+    print(x + ones(n,2))
+elif mode == 6:
+    print(x @ ones(n+1,2))
+elif mode == 7:
+    print(reshape(x,n,8))
+elif mode == 8:
+    print(ones(n, arg(3,2.5)))
+elif mode == 9:
+    print(zeros(n,1000000000))
+elif mode == 10:
+    print(dim(x,n))
+elif mode == 11:
+    print(x[-1,:])
+elif mode == 12:
+    print(dot(x,ones(n,4)))
+else:
+    print(size(x))

@@ -1,0 +1,16 @@
+text=read_text(text_arg(1))
+cut=find(text,chr(10))
+x=text[:cut]
+y=text[cut+1:-1]
+d=arange(len(y)+1)
+for i in range(len(x)):
+    corner=d[0]
+    d[0]=i+1
+    for j in range(len(y)):
+        old=d[j+1]
+        cost=1
+        if x[i]==y[j]:
+            cost=0
+        d[j+1]=min(corner+cost,1+min(d[j],old))
+        corner=old
+print(d[len(y)])

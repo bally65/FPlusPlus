@@ -1,0 +1,65 @@
+{
+  "methods": [
+    "cpu",
+    "llvm",
+    "pt1",
+    "pt4",
+    "pt-packed",
+    "pt-fused",
+    "pt-compile",
+    "pt-mps"
+  ],
+  "seed": 84651,
+  "trials": 10,
+  "python": "3.12.15",
+  "torch": "2.16.0",
+  "numpy": "2.5.5",
+  "torch_flags": {
+    "pt1": [
+      "--threads",
+      "1",
+      "--foreach"
+    ],
+    "pt4": [
+      "--threads",
+      "4",
+      "--foreach"
+    ],
+    "pt-packed": [
+      "--threads",
+      "1",
+      "--packed",
+      "--foreach"
+    ],
+    "pt-fused": [
+      "--threads",
+      "1",
+      "--fused",
+      "--packed"
+    ],
+    "pt-compile": [
+      "--threads",
+      "1",
+      "--compiled",
+      "--foreach"
+    ],
+    "pt-mps": [
+      "--threads",
+      "4",
+      "--device",
+      "mps"
+    ]
+  },
+  "shapes": [
+    784,
+    128,
+    64,
+    10
+  ],
+  "epochs": 8,
+  "batch": 250,
+  "train": 55000,
+  "validation": 5000,
+  "test": 10000,
+  "repeats": 10
+}

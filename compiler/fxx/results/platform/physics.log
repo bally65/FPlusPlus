@@ -1,0 +1,3 @@
+PASS SIMD 36 scenarios; max energy drift 1.5796253194366727e-12 max stepwise increase 2.320366121466577e-13
+PASS scalar 36 scenarios; max energy drift 1.5796253194366727e-12 max stepwise increase 2.320366121466577e-13
+PASS 4608 matching samples

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>弦振動實驗室 · F++</title>
+<style>
+:root{--ink:#142932;--green:#086957;--line:#d6dcd6;--paper:#f4f5ef;--white:#fff;--orange:#ff9d59;--aqua:#73ead1;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1180px,92%);margin:auto}
+header,.row,.tools,.presets,.legend,.strip,.toolbar{display:flex;align-items:center;gap:14px}
+header{height:76px;border-bottom:1px solid #cdd7cf;justify-content:space-between}
+.brand{font:800 25px/1.2 -apple-system,sans-serif;letter-spacing:-1.8px}
+.brand b{color:#0c7c65}.lab{font:600 12px var(--mono);letter-spacing:1.8px;border-left:1px solid #abc0b4;padding-left:14px}
+#engine{font:600 12px var(--mono);color:var(--green)}
+#engine:before{content:"";display:inline-block;width:7px;height:7px;border-radius:100%;background:currentColor;margin-right:7px;vertical-align:1px}
+.title{margin:36px 0 25px;justify-content:space-between;align-items:end}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3.7vw,48px);line-height:1.25;letter-spacing:1px;font-weight:720}
+h2{font-size:17px;letter-spacing:.3px}p{color:#506166}.lead{margin-top:9px;font-size:15px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:22px}
+.panel,.stage{border:1px solid var(--line);border-radius:16px;background:var(--white);min-width:0}
+.stage{overflow:hidden;display:flex;flex-direction:column}
+.display{background:#102932;color:#ecfaf6;padding:23px 26px 18px;flex:1;display:flex;flex-direction:column;min-height:350px}
+.between{justify-content:space-between}.time{font:500 18px var(--mono);letter-spacing:.6px}.legend{gap:18px;flex-wrap:wrap;color:#c4dbd9;font-size:12px}
+.legend i,.signal i{display:inline-block;vertical-align:4px;width:18px;height:2px;background:var(--aqua);margin-right:7px}.legend .dotted{height:0;background:none;border-bottom:2px dashed #91a9af}.signal i,.legend .pin{width:7px;height:7px;vertical-align:1px;background:var(--orange);border-radius:50%}
+.field{flex:1;min-height:252px;position:relative;margin:15px 0 5px}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}#wave{cursor:crosshair;touch-action:pan-y}
+.note{font-size:12px;color:#b2cacc;display:flex;gap:10px;justify-content:space-between}.tools{padding:18px 24px;justify-content:space-between;flex-wrap:wrap}
+button,input{font:inherit}
+button{color:var(--ink);border-radius:9px;border:1px solid #cad5ce;background:transparent;padding:9px 15px;font-weight:600;line-height:1.35;cursor:pointer;transition:background .15s,color .15s}
+button:hover{background:#eaf3ef}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e49e49;outline-offset:4px}
+button.active,button.primary{color:white;background:var(--green);border-color:var(--green)}
+button.primary{padding-inline:20px;width:104px}button.primary:hover{background:#074b42}
+button svg{vertical-align:-3px;margin-right:6px}
+.toolbar{gap:8px}.speeds{background:#f1f4ef;border-radius:9px;display:flex;padding:3px;gap:2px}
+.speeds button{border:0;font:600 12px var(--mono);padding:8px 10px;color:#536560}
+.speeds button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #15332224;color:var(--green)}
+.side{padding:23px 24px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.presets button{font-size:13px;padding:9px 2px;border-color:var(--line);font-weight:500}.presets svg{display:block;margin:0 auto 6px;}
+.presets [aria-pressed=true]{border-color:var(--green);background:#e7f5ed;color:var(--green);font-weight:700}
+.settings{border-top:1px solid var(--line);padding-top:15px;display:grid;gap:18px}
+label{font-weight:560;font-size:14px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+output{font:600 14px var(--mono);color:var(--green)}
+input[type=range]{display:block;width:100%;height:16px;margin:9px 0 0;accent-color:#0c7864;cursor:pointer}
+small,.soft{font-size:12px;color:#657778}
+.subtle{font-weight:500;font-size:13px}
+.metrics{margin:21px 0;display:grid;grid-template-columns:repeat(3,1fr);padding:20px 0}
+.metric{padding:0 28px}.metric+.metric{border-left:1px solid var(--line)}
+.caption{font-size:13px;color:#5d7172;font-weight:550}.value{font:500 clamp(22px,2.8vw,32px)/1.3 var(--mono);letter-spacing:-1px;margin:5px 0}
+.unit{font-size:14px;color:#607679;margin-left:6px;letter-spacing:0}
+.history{padding:22px 27px}.signal{font-size:13px;color:#6a7677}.chart{height:148px;position:relative;margin:12px 0 0}
+details{margin:20px 0 40px;border-top:1px solid var(--line);padding:15px 4px 0}
+summary{cursor:pointer;font-weight:600;color:#39545a}details p{margin:13px 0;max-width:910px}
+pre{white-space:pre-wrap;word-break:break-word;line-height:1.6;color:#16443b;font:13px/1.7 var(--mono);padding:18px;background:#e7eee7;border-radius:10px}
+#disabled{color:#8c3200;font-weight:600;margin-bottom:14px}
+@media(max-width:940px){.workspace{grid-template-columns:minmax(0,1fr) 274px;gap:12px}.side{padding:20px 16px}.display{padding:19px}.tools{padding:14px}.note{flex-wrap:wrap}.title{margin-top:25px}.metric{padding:0 18px}}
+@media(max-width:790px){.workspace{grid-template-columns:1fr}.display{min-height:auto}.field{min-height:232px}.side{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}.settings{border:0;padding:0}.side>small{grid-column:1/-1}.metrics{margin:12px 0}.legend{gap:11px}.title{align-items:start}.lab{font-size:11px}.metric{padding:0 14px}.time{font-size:15px}.metric .soft{display:none}.history{padding:18px 20px}}
+@media(max-width:560px){header{height:59px}.brand{font-size:21px}.lab{letter-spacing:.6px;padding-left:10px}.row{gap:8px}#engine{font-size:10px}.title{margin:23px 0 18px;display:block}.lead{font-size:13px}.title button{margin-top:12px;padding:7px 10px}.side{display:flex;gap:16px}.display{padding:15px 13px 13px}.field{min-height:199px;margin-top:7px}.legend{gap:10px;font-size:11px}.time{font-size:13px;letter-spacing:0}.note{font-size:11px;gap:4px}.note span:last-child{display:none}.tools{gap:9px;padding:12px}.toolbar{width:100%}.toolbar button{flex:1;padding:9px 3px;font-size:14px}.speeds{width:100%}.speeds button{flex:1;padding:7px}.metric{padding:0 7px;text-align:center}.metrics{padding:14px 0}.caption{font-size:11px}.value{font-size:17px;letter-spacing:-.8px}.unit{margin-left:2px;font-size:10px}h2{font-size:16px}.signal{font-size:11px}.history{padding:15px}.presets{margin-top:9px}.settings{gap:13px}.side small{line-height:1.5}}
+</style>
+</head>
+<body>
+<header><div class="row"><span class="brand">F<b>++</b></span><span class="lab">WAVE LAB</span></div><span id="engine" role="status">載入計算核心</span></header>
+<main>
+<div class="title row"><div><h1>弦振動實驗室</h1><p class="lead">撥動一根兩端固定的弦，觀察波形和能量如何變化。</p></div>
+<button class="subtle" id="export" disabled><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3"/></svg>匯出位置與位移</button></div>
+<div id="disabled" hidden></div>
+<div class="workspace">
+<section class="stage">
+<div class="display">
+<div class="row between"><div class="legend"><span><i></i>目前弦形</span><span><i class="dotted"></i>起始弦形</span><span><i class="pin"></i>測點</span></div><span class="time" id="clock">0.000 s</span></div>
+<div class="field"><canvas id="wave" role="img" aria-label="弦的位移曲線，水平位置從零到一公尺"></canvas></div>
+<div class="note"><span>點選弦上的位置以移動測點</span><span>縱軸為放大的位移，單位 mm</span></div>
+</div>
+<div class="tools">
+<div class="toolbar"><button id="toggle" class="primary" disabled>播放</button><button id="step" disabled>前進 1/64 秒</button><button id="reset">重設</button></div>
+<div class="speeds" role="group" aria-label="播放速度"><button data-speed=".25" aria-pressed="false">¼×</button><button data-speed=".5" aria-pressed="true">½×</button><button data-speed="1" aria-pressed="false">1×</button></div>
+</div>
+</section>
+<aside class="panel side"><div>
+<h2>起始形狀</h2>
+<div class="presets" role="group" aria-label="起始形狀">
+<button data-kind="pluck" aria-pressed="true"><svg width="41" height="23" viewBox="0 0 41 23" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 20 15 3 40 20"/></svg>撥弦</button>
+<button data-kind="single" aria-pressed="false"><svg width="41" height="23" viewBox="0 0 41 23" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 20Q20-13 40 20"/></svg>基頻</button>
+<button data-kind="double" aria-pressed="false"><svg width="41" height="23" viewBox="0 0 41 23" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 11Q10-8 20 11T40 11"/></svg>二次諧波</button>
+</div></div>
+<div class="settings">
+<div><label for="freq">基頻 <output id="freqOut"></output></label><input id="freq" type="range" min=".5" max="12" value="2" step=".25"></div>
+<div><label for="decay">阻尼係數 γ <output id="decayOut"></output></label><input id="decay" type="range" min="0" max="2" value=".15" step=".05"></div>
+<div><label for="point">測點位置 <output id="pointOut"></output></label><input id="point" type="range" min="1" max="255" value="96" step="1"></div>
+</div>
+<small>調整基頻、阻尼或起始形狀會重新起算。移動測點只會清除下方的位移紀錄。</small>
+</aside>
+</div>
+<div class="metrics panel">
+<div class="metric"><div class="caption">測點位移</div><div class="value"><span id="disp">—</span><span class="unit">mm</span></div><div class="soft" id="pointInfo">弦長 1 m</div></div>
+<div class="metric"><div class="caption">剩餘能量</div><div class="value"><span id="energy">—</span><span class="unit">%</span></div><div class="soft">相對於起始能量</div></div>
+<div class="metric"><div class="caption">波速</div><div class="value"><span id="speed">—</span><span class="unit">m/s</span></div><div class="soft" id="cfl">時間步長 1/8192 s</div></div>
+</div>
+<section class="history panel">
+<div class="row between"><h2>測點位移紀錄</h2><span class="signal"><i></i>最近 2 秒</span></div>
+<div class="chart"><canvas id="trace" role="img" aria-label="測點位移隨時間的變化"></canvas></div>
+</section>
+<details><summary>計算方式與 F++ 原始碼</summary>
+<p>模擬一維線性阻尼波動方程。弦長 1 公尺，兩端保持在零位移。255 個內點，每個模擬秒固定積分 8192 步。波速是無阻尼基頻的兩倍乘以弦長。每步都由 F++ 編譯的 FP64 WebAssembly 核心計算，畫面及控制項由瀏覽器處理。</p>
+<p>初始位移峰值為 8 mm，初速為零。撥弦的峰值在弦長的 3/8 處。能量使用相鄰時間層的速度及空間梯度乘積估計。數值色散會影響高頻，模型未計入弦的剛度與空氣的非線性阻力。</p><pre>__SOURCE__</pre>
+<p>調低播放速度可以看清高頻波形。暫停時可以逐次前進 128 個計算步。所有運算和匯出都留在本機。</p>
+</details></main>

@@ -1,0 +1,127 @@
+PASS 10 invalid Result, defer and callable programs
+F++ value of failed Result at line 8
+  in unwrap at stack.fplus:8
+  in call_func at stack.fplus:14
+  in recurse at stack.fplus:19
+  in recurse at stack.fplus:18
+  in recurse at stack.fplus:18
+  in main at stack.fplus:22
+F++ integer overflow at line 11
+  in increment at stack.fplus:11
+  in call_func at stack.fplus:14
+  in main at stack.fplus:24
+PASS debug closures, Result, try, defer, stack traces
+F++ value of failed Result at line 8
+  in unwrap at stack.fplus:8
+  in call_func at stack.fplus:14
+  in recurse at stack.fplus:19
+  in recurse at stack.fplus:18
+  in recurse at stack.fplus:18
+  in main at stack.fplus:22
+F++ integer overflow at line 11
+  in increment at stack.fplus:11
+  in call_func at stack.fplus:14
+  in main at stack.fplus:24
+PASS cpu closures, Result, try, defer, stack traces
+F++ value of failed Result at line 8
+  in unwrap at stack.fplus:8
+  in call_func at stack.fplus:14
+  in recurse at stack.fplus:19
+  in recurse at stack.fplus:18
+  in recurse at stack.fplus:18
+  in main at stack.fplus:22
+F++ integer overflow at line 11
+  in increment at stack.fplus:11
+  in call_func at stack.fplus:14
+  in main at stack.fplus:24
+PASS llvm closures, Result, try, defer, stack traces
+identifier FPP_MAX_IDENTIFIER 255 rejected 512 accepted
+signature FPP_MAX_PARAMS 128 rejected 160 accepted
+fields FPP_MAX_FIELDS 256 rejected 320 accepted
+control FPP_MAX_NESTING 20 rejected 64 accepted
+power FPP_MAX_POWER 16 rejected 64 accepted
+axes FPP_MAX_RANK 256 rejected 512 accepted
+abi FPP_MAX_PARAMS 32 rejected 64 accepted
+70 records, 70 functions, symbol and type table growth passed
+rejected 19 invalid contracts and imports
+512 generic calls reused one native specialization
+specialization cap diagnosed
+generic-pass
+debug 68 record types, 136 procedures, 2-level imports and recursion passed
+generic-pass
+cpu 68 record types, 136 procedures, 2-level imports and recursion passed
+generic-pass
+llvm 68 record types, 136 procedures, 2-level imports and recursion passed
+debug 24 unsigned errors diagnosed
+unsigned-pass
+debug 131072 unsigned results f695ef4bdbe48fe748fe79abe849a6bfd533d54d4cb053c0c412ef8226208dde
+cpu 24 unsigned errors diagnosed
+unsigned-pass
+cpu 131072 unsigned results f695ef4bdbe48fe748fe79abe849a6bfd533d54d4cb053c0c412ef8226208dde
+llvm 24 unsigned errors diagnosed
+unsigned-pass
+llvm 131072 unsigned results f695ef4bdbe48fe748fe79abe849a6bfd533d54d4cb053c0c412ef8226208dde
+PASS incremental 1 concurrent-2
+PASS lto 1 concurrent-1
+PASS 48 interactive output lines matched to the byte cd51b1a3bc69522277159b59da59045e5d37cab299dd662c97ae4e868ff790fe
+PASS cpu C object and C++ library, 10 each, 2 rejected strings
+PASS debug C object and C++ library, 10 each, 2 rejected strings
+PASS incremental C object and C++ library, 10 each, 2 rejected strings
+PASS lto C object and C++ library, 10 each, 2 rejected strings
+PASS llvm C object and C++ library, 10 each, 2 rejected strings
+PASS consumer header, linked a, 10 calls
+PASS consumer header, linked dylib, 10 calls
+PASS cpp header, linked a, 10 calls
+PASS cpp header, linked dylib, 10 calls
+PASS rejected 7 malformed or incompatible declarations and pointer uses
+PASS cpu memory_cases x10
+PASS cpu process_cases x10
+PASS cpu file_cases x10
+PASS debug memory_cases x10
+PASS debug process_cases x10
+PASS debug file_cases x10
+PASS llvm memory_cases x10
+PASS llvm process_cases x10
+PASS llvm file_cases x10
+PASS incremental memory_cases x10
+PASS incremental process_cases x10
+PASS incremental file_cases x10
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: note: see the '-flto' option documentation for more information
+PASS lto memory_cases x10
+PASS lto process_cases x10
+PASS lto file_cases x10
+PASS cpu 10 runs 63100 channel records
+PASS debug 10 runs 63100 channel records
+PASS llvm 10 runs 63100 channel records
+PASS incremental 10 runs 63100 channel records
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: note: see the '-flto' option documentation for more information
+PASS lto 10 runs 63100 channel records
+cpu PASS 86 files 2000372 bytes, 1..32 workers, 10 comparisons, empty directory and no overwrite
+debug PASS 86 files 2000372 bytes, 1..32 workers, 10 comparisons, empty directory and no overwrite
+llvm PASS 86 files 2000372 bytes, 1..32 workers, 10 comparisons, empty directory and no overwrite
+incremental PASS 86 files 2000372 bytes, 1..32 workers, 10 comparisons, empty directory and no overwrite
+lto-wrapper: warning: using serial compilation of 4 LTRANS jobs
+lto-wrapper: note: see the '-flto' option documentation for more information
+lto PASS 86 files 2000372 bytes, 1..32 workers, 10 comparisons, empty directory and no overwrite
+PASS checked buffers, IPC, thread pool and deterministic worker output
+OK
+Homebrew clang version 23.1.7
+Homebrew flang version 23.1.7
+C boundary address,undefined
+PASS 50 rounds, 1650 joined tasks, 0 handles, 0 live or retained buffer bytes
+PASS thread_cases address 1717 inserted access checks, 10 runs
+PASS memory_cases address 1310 inserted access checks, 10 runs
+C boundary thread
+PASS 50 rounds, 1650 joined tasks, 0 handles, 0 live or retained buffer bytes
+PASS thread_cases thread 3286 inserted access checks, 10 runs
+PASS memory_cases thread 2452 inserted access checks, 10 runs
+cpu JSON PASS 245 accepted and serialized 86 rejected 1303 pointers 2fed43b4cbe575509512c8b9eb8a6678e45f2b836ff30734594ee0ea8547a3af
+cpu arrays PASS 248 assertions eb8ba3d006aaf9d6433721f2469ea51613b42cfa35a8755e80e0178757bc143b
+cpu runtime PASS 248 assertions dab665e83e76e2797c2c47b9e514db16a4a25ef7f1c5a5704553cc6cfce89718
+cpu integers PASS 1152 assertions 64fa79b4e07808bcca7e26ad6cbd8ff6a40573b2324c7230d1c994fe485ede46
+llvm JSON PASS 245 accepted and serialized 86 rejected 1303 pointers 2fed43b4cbe575509512c8b9eb8a6678e45f2b836ff30734594ee0ea8547a3af
+llvm arrays PASS 248 assertions eb8ba3d006aaf9d6433721f2469ea51613b42cfa35a8755e80e0178757bc143b
+llvm runtime PASS 248 assertions dab665e83e76e2797c2c47b9e514db16a4a25ef7f1c5a5704553cc6cfce89718
+llvm integers PASS 1152 assertions 64fa79b4e07808bcca7e26ad6cbd8ff6a40573b2324c7230d1c994fe485ede46

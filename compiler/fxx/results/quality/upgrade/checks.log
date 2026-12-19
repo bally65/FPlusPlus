@@ -1,0 +1,10 @@
+PASS ten concurrent cold requests, one real compiler build, 1.3 flat file unused
+PASS changed include at identical size and time, 32 alternating checks, rollback hit
+PASS ten concurrent repair requests, one rebuild, missing checksum repaired
+PASS warned and failed syntax passes were never reused
+PASS explicit toolchain identity change and return to the original cache
+PASS link refusal, unchanged unrelated file, unsupported flags and tool names
+PASS compiler, REPL, package resolver and language server coexist with all four legacy files
+PASS cached syntax, same-time import, JSON, safety, budgets, diagnostics and receipts
+PASS 14 units, 4 repairs, 1 edit and 3 simultaneous readers with identical program bytes
+PASS five rejected internal module records

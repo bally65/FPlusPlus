@@ -1,0 +1,56 @@
+path,lines,covered,functions,called,branches,taken,missed_lines
+compiler/fxx/src/callable.inc,70,70,6,6,192,121,
+compiler/fxx/src/callable_emit.inc,36,36,2,2,116,64,
+compiler/fxx/src/cell_arrays.inc,276,199,13,12,579,251,73 118 124 125 126 127 128 130 131 133 134 136 137 139 140 141 143 144 146 147 149 150 152 169 170 191 192 193 194 195 196 199 200 201 202 203 218 219 220 221 222 223 224 226 227 228 229 230 231 235 236 237 238 239 240 241 242 243 245 246 247 248 249 250 298 299 300 301 302 324 325 418 419 420 421 422 424
+compiler/fxx/src/cell_state.inc,109,97,7,7,278,132,13 116 132 133 134 135 140 146 147 148 154 174
+compiler/fxx/src/check_inline.inc,80,76,4,4,100,65,81 82 112 113
+compiler/fxx/src/constant_text.inc,74,74,4,4,162,103,
+compiler/fxx/src/container_emit.inc,68,68,3,3,134,79,
+compiler/fxx/src/container_nodes.inc,47,44,6,6,69,40,35 63 64
+compiler/fxx/src/container_parser.inc,79,76,5,5,117,71,41 77 105
+compiler/fxx/src/diagnostics.inc,28,25,2,2,137,49,9 11 13
+compiler/fxx/src/effects.inc,210,203,5,5,429,268,47 48 49 50 51 146 147
+compiler/fxx/src/evaluator.inc,278,221,20,9,820,290,141 162 167 169 170 172 181 200 202 203 204 210 212 214 236 265 272 275 277 278 279 285 286 287 288 293 294 302 311 312 324 331 332 355 356 357 359 362 363 365 369 370 372 378 383 384 386 391 392 395 396 397 398 399 400 406 448
+compiler/fxx/src/ffi_emit.inc,226,198,9,8,827,412,5 11 12 13 14 15 17 18 19 20 21 22 23 24 26 27 35 36 37 38 39 84 85 115 208 267 285 297
+compiler/fxx/src/ffi_parser.inc,70,68,4,4,133,73,38 69
+compiler/fxx/src/generic.inc,144,133,7,7,319,192,22 33 34 38 98 107 125 126 129 149 186
+compiler/fxx/src/integers.inc,124,116,12,10,233,129,16 17 18 29 30 45 76 145
+compiler/fxx/src/llvm.f90,214,182,10,10,600,292,47 50 63 70 77 133 137 139 140 141 142 143 172 173 174 176 178 179 180 181 182 183 184 186 188 189 191 237 288 289 290 292
+compiler/fxx/src/loops.inc,155,151,9,9,278,196,62 163 164 165
+compiler/fxx/src/lower.f90,632,583,22,22,1640,919,251 391 392 393 394 395 396 397 398 399 420 421 426 444 447 448 449 450 451 453 454 455 456 457 462 494 639 640 641 642 643 644 645 646 673 674 676 677 679 680 847 848 849 850 851 852 853 854 914
+compiler/fxx/src/main.f90,110,108,4,4,132,105,127 133
+compiler/fxx/src/modules.inc,144,132,5,5,332,175,9 19 23 24 25 134 135 136 168 169 170 171
+compiler/fxx/src/name_index.inc,66,62,8,8,104,58,30 31 32 41
+compiler/fxx/src/number_tokens.inc,21,21,1,1,44,26,
+compiler/fxx/src/nvptx.inc,102,99,2,2,154,86,25 30 32
+compiler/fxx/src/observer.inc,76,69,3,3,130,77,68 70 72 73 75 78 79
+compiler/fxx/src/parser.f90,485,475,23,15,873,538,101 174 243 244 380 384 557 640 693 702
+compiler/fxx/src/procedure_emit.inc,52,52,2,2,132,88,
+compiler/fxx/src/procedures.inc,160,157,7,7,346,231,50 111 157
+compiler/fxx/src/record_emit.inc,37,37,3,3,106,57,
+compiler/fxx/src/record_parser.inc,97,95,5,5,305,170,21 70
+compiler/fxx/src/reduction_emit.inc,73,71,3,3,178,100,26 29
+compiler/fxx/src/result.inc,57,57,5,5,122,70,
+compiler/fxx/src/result_emit.inc,89,89,7,7,140,87,
+compiler/fxx/src/runtime_io.inc,72,72,4,4,325,158,
+compiler/fxx/src/sections.inc,67,67,3,3,128,87,
+compiler/fxx/src/session_emit.inc,75,75,3,3,208,118,
+compiler/fxx/src/session_parser.inc,21,21,2,2,36,19,
+compiler/fxx/src/seven_emit.inc,70,56,2,2,192,77,9 10 50 51 52 53 54 55 56 57 58 72 73 74
+compiler/fxx/src/shapes.inc,43,43,5,5,230,147,
+compiler/fxx/src/sme.inc,363,300,4,4,348,179,33 34 59 60 91 92 93 118 119 120 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 256 281 282 283 412
+compiler/fxx/src/statements.inc,195,181,10,10,436,243,8 9 10 11 12 58 106 115 124 234 235 236 243 257
+compiler/fxx/src/storage.inc,71,67,4,4,508,264,17 18 73 74
+compiler/fxx/src/symbols.inc,33,16,4,2,408,144,12 13 15 16 17 18 19 20 21 30 31 32 34 35 36 37 38
+compiler/fxx/src/tensor_emit.inc,312,304,10,10,959,449,214 216 224 225 226 227 386 387
+compiler/fxx/src/tensor_nodes.inc,196,193,10,10,350,217,225 227 228
+compiler/fxx/src/tensor_parser.inc,58,58,3,3,120,78,
+compiler/fxx/src/tensors.inc,139,137,8,8,370,199,121 123
+compiler/fxx/src/text_emit.inc,90,88,3,3,251,147,17 106
+compiler/fxx/src/text_nodes.inc,72,70,5,5,169,100,33 47
+compiler/fxx/src/text_parser.inc,30,30,2,2,44,34,
+compiler/fxx/src/tracing.inc,31,31,4,4,40,24,
+compiler/fxx/src/tree.f90,182,158,17,7,566,238,163 190 191 192 193 194 195 198 199 200 201 202 204 205 206 208 270 271 292 297 298 299 302 303
+compiler/fxx/src/type_names.inc,55,45,3,3,310,102,10 11 13 17 50 51 52 53 55 71
+compiler/fxx/src/units.inc,57,57,3,3,70,47,
+compiler/fxx/src/unsafe_policy.inc,33,33,1,1,41,31,

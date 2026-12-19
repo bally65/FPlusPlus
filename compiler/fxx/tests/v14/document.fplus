@@ -1,0 +1,26 @@
+from json import json_parse, json_children, json_load
+
+s='{"a/b":[{"score":3},{"score":10}],"":{"~":1},"x":[],"text":"10"}'
+doc=json_parse(s)
+assert doc.ok
+parents=json_children(doc,"")
+assert parents.ok
+fields=parents.value
+assert fields[0]=="/a~1b" and fields[1]=="/" and len(fields)==4
+assert json_children(doc,"/").value[0]=="//~0"
+assert len(json_children(doc,"/x").value)==0
+assert not json_children(doc,"/text").ok
+assert not json_children(doc,"/absent").ok
+assert not json_children(json_parse("{"),"").ok
+total=i64(0)
+for index,path in enumerate(json_children(doc,"/a~1b").value):
+    assert path=="/a~1b/"+str(index)
+    total=total+i64(doc.values.get(path+"/score","0"))
+assert total==13
+
+file=text_arg(1)
+write_text(file,s)
+copy=json_load(file)
+assert copy.ok
+assert copy.values["/a~1b/1/score"]=="10"
+print("document-pass")

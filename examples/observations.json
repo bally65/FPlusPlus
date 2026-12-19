@@ -1,0 +1,9 @@
+{
+  "channels": ["A", "B", "C"],
+  "measurements": [
+    {"site": "北站", "values": [1, 2, 3]},
+    {"site": "南站", "values": [3, 6, 9]},
+    {"site": "北站", "values": [5, 10, 15]},
+    {"site": "南站", "values": [7, 14, 21]}
+  ]
+}

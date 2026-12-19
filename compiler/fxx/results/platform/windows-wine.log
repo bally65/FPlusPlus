@@ -1,0 +1,12 @@
+OK: 770.2 MiB in 117 packages
+TOOLCHAIN_READY
+wine-11.21
+starting-wine
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+PASS-positive
+control status 23
+PASS negative control
+PASS Windows x86_64 PE via Wine 2611200 entries
+SUITE_EXIT=0
+[   61.164933] reboot: Power down

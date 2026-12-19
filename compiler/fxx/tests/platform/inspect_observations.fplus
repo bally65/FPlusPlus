@@ -1,0 +1,16 @@
+# Read the actual redirected UTF-8 file, independent of the terminal code page.
+fields=read_text(text_arg(1)).split()
+assert len(fields)==28
+assert fields[0]=="0" and fields[1]=="北站" and fields[2]=="2"
+assert fields[3]=="1" and fields[4]=="南站" and fields[5]=="2"
+assert fields[6]=="channel" and fields[7]=="means"
+assert fields[11]=="last" and fields[12]=="channel" and fields[13]=="in" and fields[14]=="reverse"
+for i: i64 in range(4):
+    assert f64(fields[15+i])==f64(21-6*i)
+for i: i64 in range(3):
+    assert f64(fields[8+i])==f64(4+4*i)
+    assert fields[19+3*i]=="exact" and fields[20+3*i]=="id"
+    value=i64(fields[21+3*i])
+    assert value==i64(9007199254740993)+3*i
+    print("exact id",value)
+print("PASS UTF-8 names, counts, means, reversed channel and three i64 identifiers")

@@ -1,0 +1,6 @@
+fpp: project cache miss be26948e7c86eabb22f9bfc81615493f292c18cdc6303e5c009260fba97ca937
+fpp: target=cpu files=113 lines=207933 nodes=2227191 live=1846782 materialized=485342 procedures=2240 records=0
+fpp: static temporary array bytes (sum, not peak)=263056
+fpp: jobs=4 pending=113
+Warning: Arithmetic underflow at (1) [-Wunderflow]
+fpp: compiled=114 reused=0 lto=0

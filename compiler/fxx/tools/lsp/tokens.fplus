@@ -1,0 +1,124 @@
+# Document positions in the LSP use UTF-16 code units, even though the
+# compiler records source byte offsets and F++ strings iterate code points.
+struct Tokens:
+    words: list[str]
+    starts: list[i64]
+    stops: list[i64]
+
+def first_letter(k: i64) -> i32:
+    if (k>=65 and k<=90) or (k>=97 and k<=122) or k==95:
+        return 1
+    return 0
+
+def name_part(k: i64) -> i32:
+    if first_letter(k) or (k>=48 and k<=57):
+        return 1
+    return 0
+
+def identifier(value: str) -> i32:
+    if not value or len(value)>255:
+        return 0
+    if not first_letter(ord(value[0])):
+        return 0
+    for ch in value:
+        if not name_part(ord(ch)):
+            return 0
+    return 1
+
+def reserved(value: str) -> i32:
+    keywords=" def unsafe extern export enum struct cstruct interface for in if else elif while return break continue defer assert print and or not import from as "
+    types=" i8 i16 i32 i64 u8 u16 u32 u64 str bytes f32 f64 list set dict tensor ptr Result fn closure void "
+    if find(keywords+types," "+value+" ")>=0:
+        return 1
+    return 0
+
+def source_lines(text: str) -> list[str]:
+    result=list[str]()
+    data=bytes(text)
+    p=i64(0)
+    for i in range(len(data)):
+        if data[i]==10:
+            stop=i64(i)
+            if stop>p and data[stop-1]==13:
+                stop=stop-1
+            result.append(str(data[p:stop]))
+            p=i64(i)+1
+    result.append(str(data[p:]))
+    return result
+
+def column(value: str, byte_count: i64) -> i64:
+    used=i64(0)
+    pos=i64(0)
+    for ch in value:
+        used=used+byte_len(ch)
+        if used>byte_count:
+            break
+        pos=pos+1
+        if ord(ch)>65535:
+            pos=pos+1
+    return pos
+
+def split(value: str) -> Tokens:
+    words=list[str]()
+    start=list[i64]()
+    stop=list[i64]()
+    cursor=i64(0)
+    quote=i64(0)
+    escape=i32(0)
+    word=""
+    left=i64(0)
+    for c in value:
+        ch=ord(c)
+        pos=cursor
+        cursor=cursor+1
+        if ch>65535:
+            cursor=cursor+1
+        if quote:
+            if escape:
+                escape=i32(0)
+            elif ch==92:
+                escape=i32(1)
+            elif ch==quote:
+                quote=i64(0)
+            continue
+        if name_part(ch):
+            if not word:
+                left=pos
+            word=word+c
+            continue
+        if word:
+            words.append(word)
+            start.append(left)
+            stop.append(pos)
+            word=""
+        if ch==35:
+            break
+        if ch==34 or ch==39:
+            quote=ch
+        elif ch>32:
+            words.append(c)
+            start.append(pos)
+            stop.append(cursor)
+    if word:
+        words.append(word)
+        start.append(left)
+        stop.append(cursor)
+    return Tokens(words,start,stop)
+
+def sibling(uri: str, module: str) -> str:
+    last=i64(-1)
+    i=i64(0)
+    for c in uri:
+        if c=="/":
+            last=i
+        i=i+1
+    return uri[:last+1]+module+".fplus"
+
+def number(s: str) -> i64:
+    if not s or len(s)>9:
+        return -1
+    for c in s:
+        k=ord(c)
+        if k<48 or k>57:
+            return -1
+    return i64(s)

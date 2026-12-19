@@ -1,0 +1,6 @@
+PASS map.fplus --cpu 8f54b905de76773d1ee195eece803d08b64496d7cd4bc0d5b91da1ad3dcaa4ec
+PASS bias.fplus --cpu f888834fdc3ade4dbe1f3eb55b22db2d18a2e49dd14166948bd1599a178f3534
+PASS batch.fplus --cpu 1baffa1cd745438eadbcd9bde2f77431bc6c1e500193f115e319bb34e4cbb1ac
+PASS permute.fplus --cpu ad07664b9297d0b13cc8d2d606d26206f79afb6aa87b0970ca18bf48f2260788
+PASS gemm32.fplus --cpu 4491b610f09e829b0c2ecc95f209df22aba637adf62961c539820590192bd9b8
+PASS gemm32.fplus --sme a2de164f606e1af9fe57067d03abbad2d3f2c409280d20c25c6d0495e8379c94

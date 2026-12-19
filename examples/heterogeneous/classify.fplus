@@ -1,0 +1,84 @@
+import bridge as device
+import schedule as sched
+import policy as policy
+import threads as th
+from system_status import handles
+
+delay_ms=int_arg(10,0)
+if delay_ms:
+    assert delay_ms>0 and delay_ms<=15000
+    assert th.delay(delay_ms).ok
+model=text_arg(1)
+images=text_arg(2)
+g=i32(int_arg(3,0))
+a=i32(int_arg(4,0))
+runs=i32(int_arg(5,10))
+test=i32(int_arg(6,0))
+threshold=i32(int_arg(7,50))
+tracing=i32(int_arg(8,0))
+serial=i32(int_arg(9,0))
+staging=int_arg(11,67108864)
+transfer=int_arg(12,67108864)
+cap=int_arg(13,0)
+simulate=i32(int_arg(14,0))
+assert staging>=0 and transfer>=0 and cap>=0
+assert test==0 or test==1
+assert simulate>=0 and simulate<=3
+assert runs>0 and runs<=32768
+assert threshold>=-1 and threshold<=10000
+assert serial==0 or serial==1
+assert tracing==0 or tracing==1
+margin=f32(threshold)/1000.0
+split=test
+if g==-1 and test==1:
+    split=i32(2)
+width=device.prepare(bytes(model),bytes(images),split,tracing)
+assert width>=128
+q=device.start()
+assert device.conv3()==0
+thermal=max(simulate,device.state())
+plan=device.Split(g,a)
+if g==-1:
+    assert serial==0
+    t0=device.now()
+    saved=policy.cached(bytes(model),bytes(images),width,threshold,thermal,staging,transfer,cap)
+    plan=policy.choose(q,width,sched.Limits(staging,transfer,cap,thermal),margin,saved)
+    selection=device.now()-t0
+    g=plan.gpu
+    a=plan.ane
+    if split==2:
+        assert device.select_test()==10000
+    print("selection",selection,thermal)
+else:
+    assert g>=0 and g<=10000 and a>=0 and a<=10000-g
+    assert sched.admit(policy.work(plan,width),sched.Limits(staging,transfer,cap,thermal))
+    assert cap==0
+for i in range(5):
+    warm=device.inference(q,plan,serial,margin,0)
+code=i64(0)
+before=device.cpu_nj()
+start=device.now()
+for i in range(runs):
+    if i32(i)%32==0:
+        actual=max(simulate,device.state())
+        if actual>=2 and actual>thermal:
+            plan=device.Split(0,0)
+            thermal=actual
+            print("thermal-fallback",i,actual)
+    mark=i32(0)
+    if tracing:
+        mark=i32(i+1)
+    checksum=device.inference(q,plan,serial,margin,mark)
+    code=code+i64(checksum)
+    if thermal>=2:
+        assert th.delay(i64(thermal)-1).ok
+dt=device.now()-start
+nj=device.cpu_nj()-before
+after=device.state()
+final=device.classes(1)
+assert code==i64(final)*i64(runs)
+print("measured",width,g,a,runs,dt,nj,thermal,after)
+if tracing:
+    assert device.trace(runs)==runs
+closed=device.stop(q)
+assert handles()==0

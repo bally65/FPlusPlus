@@ -1,0 +1,5 @@
+a=csv64(text_arg(1))
+t=a[:,0]
+x=a[:,1]
+areas=(t[1:]-t[:-1])*(x[1:]+x[:-1])*0.5
+print(sum(areas),sum(areas)/(t[len(t)-1]-t[0]),sum(abs(areas)))

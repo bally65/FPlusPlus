@@ -1,0 +1,17 @@
+PASS SPDX 2.3 JSON schema
+PASS local-example 39 source files 69 packages 136 relationships
+PASS rejected incorrect publisher pin
+PASS rejected publisher identical to preview
+PASS rejected publisher signature for different evidence
+PASS rejected modified publisher signature
+PASS rejected truncated publisher signature
+PASS rejected multiple publisher keys
+PASS offline publisher test fixture and six independent negative controls
+PASS rejected wrong public key
+PASS rejected changed patch
+PASS rejected changed ZIP
+PASS rejected modified snapshot.json
+PASS rejected modified snapshot.sig
+PASS rejected modified source.spdx.json
+PASS rejected unlisted file
+PASS reproducible source inventory and seven negative controls

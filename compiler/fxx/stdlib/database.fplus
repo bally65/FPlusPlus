@@ -1,0 +1,44 @@
+from system_status import SystemValue, NativeBytes, checked, copied
+
+struct Connection:
+    handle: i64
+    driver: i32
+
+unsafe extern def start(driver: i32, address: str, name: str, user: str, port: i32) -> SystemValue = "fpp_database_open"
+unsafe extern def run(id: i64, statement: str, args: bytes) -> SystemValue = "fpp_database_exec"
+unsafe extern def query(id: i64, statement: str, args: bytes) -> NativeBytes = "fpp_database_one"
+unsafe extern def finish(id: i64) -> SystemValue = "fpp_database_close"
+
+def sqlite(path: str) -> Result[Connection]:
+    id=try(checked(start(1,path,"","",0)))
+    return ok(Connection(id,1))
+
+def postgres(socket_dir: str, name: str, user: str, port: i32) -> Result[Connection]:
+    id=try(checked(start(2,socket_dir,name,user,port)))
+    return ok(Connection(id,2))
+
+def close(db: Connection) -> Result[i64]:
+    return checked(finish(db.handle))
+
+def parameters(args: list[str]) -> Result[bytes]:
+    if len(args)>128:
+        return err("too many parameters")
+    out=bytes("")
+    for value in args:
+        if find(value,chr(0))>=0:
+            return err("NUL in database text parameter")
+        out=out+bytes(value)+bytes(chr(0))
+    return ok(out)
+
+def execute(db: Connection, sql: str, args: list[str]) -> Result[i64]:
+    encoded=try(parameters(args))
+    return checked(run(db.handle,sql,encoded))
+
+def scalar(db: Connection, sql: str, args: list[str]) -> Result[bytes]:
+    encoded=try(parameters(args))
+    return copied(query(db.handle,sql,encoded))
+
+def single(db: Connection, sql: str, value: str) -> Result[bytes]:
+    if find(value,chr(0))>=0:
+        return err("NUL in database text parameter")
+    return copied(query(db.handle,sql,bytes(value)+bytes(chr(0))))

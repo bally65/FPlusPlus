@@ -1,0 +1,3 @@
+x=csv64(text_arg(1))[:,0]
+d=abs(x[:-2]-2*x[1:-1]+x[2:])
+print(sum(d),dot(d,d),max(d))

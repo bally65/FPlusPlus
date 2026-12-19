@@ -1,0 +1,62 @@
+# Sizes around the eight-row main loop, including batched broadcast.
+def raised(x: tensor[f64,1], bump: f64) -> tensor[f64,1]:
+    return x+bump
+
+def inside(x: tensor[f64,1], n: i64) -> tensor[f64,1]:
+    current=raised(x,0)
+    for i in range(n):
+        current=raised(current,1)
+        if i==1:
+            continue
+        if i==3:
+            break
+    return current
+
+def carry(x: tensor[f64,1], n: i64) -> tensor[f64,1]:
+    original=raised(x,2)
+    current=raised(x,0)
+    other=raised(x,0)
+    for t in range(n):
+        current=raised(current,1)
+        other=current
+        other[0]=-99
+        assert current[0]==x[0]+t+1
+        in_loop=raised(current,3)
+        for j in range(2):
+            other=in_loop
+            assert original[0]==x[0]+2
+            assert in_loop[0]==current[0]+3
+        assert other[0]==current[0]+3
+    return current
+
+rows=int_arg(1,9)
+cols=int_arg(2,13)
+assert rows>0 and cols>1
+u=reshape(f64(arange(3*rows*cols)),3,rows,cols)/f64(71)
+v=f64(arange(cols))/f64(9)
+w=reshape(v,1,cols,1)
+batch=u@w
+regular=u@v
+assert len(batch)==3 and dim(batch,1)==rows and dim(batch,2)==1
+assert len(regular)==3 and dim(regular,1)==rows
+aa=f32(u)
+bb=f32(v)
+yy=aa@bb
+for b in range(3):
+    for i in range(rows):
+        total=f64(0)
+        low=f32(0)
+        for k in range(cols):
+            total=total+u[b,i,k]*v[k]
+            low=low+aa[b,i,k]*bb[k]
+        assert regular[b,i]==total and batch[b,i,0]==total
+        assert yy[b,i]==low
+
+start=f64(arange(rows))
+for steps in range(9):
+    result=inside(start,i64(steps))
+    history=carry(start,i64(steps))
+    assert max(abs(result-(start+min(steps,4))))==0
+    assert max(abs(history-(start+steps)))==0
+assert start[0]==0 and start[rows-1]==f64(rows-1)
+print("path-ok",rows,cols)

@@ -1,0 +1,320 @@
+# FP64 scientific comparison. Data and file I/O are outside each timer.
+import linalg as la
+import banded as band
+import fourier as ft
+import accelerate as apple
+import vibration as wave
+from stringsim import history
+
+def simulate(n: i64, dt: f64, samples: i64) -> wave.Vibration:
+    dx=f64(1)/f64(n+1)
+    omega=2*sin(f64(3.14159265358979323846)*dx/2)/dx
+    series=history(n,dt,samples)
+    channel=apple.peak_bin(series,1)
+    assert channel.ok
+    peak=f64(channel.value)/(dt*f64(samples))
+    return wave.Vibration(series,omega,max(abs(series[:,3])),max(abs(series[:,1]-series[:,2])),peak)
+
+repeat=int_arg(1,1)
+assert repeat>=1
+power=csv64("power.csv")
+prime=csv64("prime.csv")
+x=csv64("spmv.csv")[:,0]
+b=csv64("b.csv")[:,0]
+matrix=csv64("dense.csv")
+rhs=csv64("rhs.csv")[:,0]
+left=csv64("m1.csv")
+right=csv64("m2.csv")
+op=la.poisson1d(len(x))
+cgmat=la.poisson1d(len(b))
+eps=f64(1e-10)
+maxstep=3*len(b)
+
+start=monotime()
+p=ft.fourier_plan(len(power),0)
+elapsed=monotime()-start
+print("setup_fft",elapsed)
+
+# fft_portable
+start=monotime()
+fft_portable=ft.fourier(p,power)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*64
+start=monotime()
+for step in range(times):
+    fft_portable=ft.fourier(p,power)
+    checksum=checksum+(fft_portable[0,0])
+elapsed=monotime()-start
+print("fft_portable",first,elapsed,times,checksum)
+save_csv("fft_portable.out",fft_portable)
+
+# fft_apple
+start=monotime()
+fft_apple=apple.transform(p,power)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*64
+start=monotime()
+for step in range(times):
+    fft_apple=apple.transform(p,power)
+    checksum=checksum+(fft_apple[0,0])
+elapsed=monotime()-start
+print("fft_apple",first,elapsed,times,checksum)
+save_csv("fft_apple.out",fft_apple)
+
+start=monotime()
+q=ft.fourier_plan(len(prime),0)
+elapsed=monotime()-start
+print("setup_prime",elapsed)
+
+# prime_portable
+start=monotime()
+prime_portable=ft.fourier(q,prime)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*16
+start=monotime()
+for step in range(times):
+    prime_portable=ft.fourier(q,prime)
+    checksum=checksum+(prime_portable[0,0])
+elapsed=monotime()-start
+print("prime_portable",first,elapsed,times,checksum)
+save_csv("prime_portable.out",prime_portable)
+
+# prime_apple
+start=monotime()
+prime_apple=apple.transform(q,prime)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*16
+start=monotime()
+for step in range(times):
+    prime_apple=apple.transform(q,prime)
+    checksum=checksum+(prime_apple[0,0])
+elapsed=monotime()-start
+print("prime_apple",first,elapsed,times,checksum)
+save_csv("prime_apple.out",prime_apple)
+
+start=monotime()
+strip_result=band.prepare(op)
+assert strip_result.ok
+strip=strip_result.value
+elapsed=monotime()-start
+print("setup_spmv",elapsed)
+
+# spmv_csr
+start=monotime()
+spmv_csr=la.multiply_csr(op,x)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*32
+start=monotime()
+for step in range(times):
+    spmv_csr=la.multiply_csr(op,x)
+    checksum=checksum+(spmv_csr[0])
+elapsed=monotime()-start
+print("spmv_csr",first,elapsed,times,checksum)
+save_csv("spmv_csr.out",spmv_csr)
+
+# spmv_band
+start=monotime()
+spmv_band=band.multiply(strip,x)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*128
+start=monotime()
+for step in range(times):
+    spmv_band=band.multiply(strip,x)
+    checksum=checksum+(spmv_band[0])
+elapsed=monotime()-start
+print("spmv_band",first,elapsed,times,checksum)
+save_csv("spmv_band.out",spmv_band)
+
+start=monotime()
+band_result=band.prepare(cgmat)
+assert band_result.ok
+short=band_result.value
+elapsed=monotime()-start
+print("setup_cg",elapsed)
+
+# cg_csr
+start=monotime()
+cg_csr=la.solve_cg(cgmat,b,eps,maxstep)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*2
+start=monotime()
+for step in range(times):
+    cg_csr=la.solve_cg(cgmat,b,eps,maxstep)
+    checksum=checksum+(cg_csr.residual)
+elapsed=monotime()-start
+assert cg_csr.ok and cg_csr.residual<=eps*norm(b)
+print("cg_csr",first,elapsed,times,checksum)
+save_csv("cg_csr.out",cg_csr.x)
+
+# cg_band
+start=monotime()
+cg_band=band.conjugate(short,b,eps,maxstep)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*8
+start=monotime()
+for step in range(times):
+    cg_band=band.conjugate(short,b,eps,maxstep)
+    checksum=checksum+(cg_band[0])
+elapsed=monotime()-start
+assert norm(la.multiply_csr(cgmat,cg_band)-b)<=eps*norm(b)
+print("cg_band",first,elapsed,times,checksum)
+save_csv("cg_band.out",cg_band)
+
+start=monotime()
+factor_result=band.factor_spd(short)
+assert factor_result.ok
+fac=factor_result.value
+elapsed=monotime()-start
+print("setup_spd",elapsed)
+
+# spd_ldlt
+start=monotime()
+spd_ldlt=band.solve(fac,b)
+err_spd_ldlt=band.residual(short,spd_ldlt,b)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*64
+start=monotime()
+for step in range(times):
+    spd_ldlt=band.solve(fac,b)
+    err_spd_ldlt=band.residual(short,spd_ldlt,b)
+    checksum=checksum+(err_spd_ldlt)
+elapsed=monotime()-start
+assert err_spd_ldlt<=eps*norm(b)
+print("spd_ldlt",first,elapsed,times,checksum)
+save_csv("spd_ldlt.out",spd_ldlt)
+
+# spd_apple
+start=monotime()
+spd_apple=apple.solve_spd(short.coefficients,b)
+err_spd_apple=band.residual(short,spd_apple,b)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*64
+start=monotime()
+for step in range(times):
+    spd_apple=apple.solve_spd(short.coefficients,b)
+    err_spd_apple=band.residual(short,spd_apple,b)
+    checksum=checksum+(err_spd_apple)
+elapsed=monotime()-start
+assert err_spd_apple<=eps*norm(b)
+print("spd_apple",first,elapsed,times,checksum)
+save_csv("spd_apple.out",spd_apple)
+
+# dense_portable
+start=monotime()
+dense_portable=la.solve_dense(matrix,rhs)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*2
+start=monotime()
+for step in range(times):
+    dense_portable=la.solve_dense(matrix,rhs)
+    checksum=checksum+(dense_portable.residual)
+elapsed=monotime()-start
+assert dense_portable.ok and dense_portable.residual<1e-10
+print("dense_portable",first,elapsed,times,checksum)
+save_csv("dense_portable.out",dense_portable.x)
+
+# dense_rows
+start=monotime()
+dense_rows=band.dense(matrix,rhs)
+err_dense_rows=norm(matrix@dense_rows-rhs)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*8
+start=monotime()
+for step in range(times):
+    dense_rows=band.dense(matrix,rhs)
+    err_dense_rows=norm(matrix@dense_rows-rhs)
+    checksum=checksum+(err_dense_rows)
+elapsed=monotime()-start
+assert err_dense_rows<1e-10
+print("dense_rows",first,elapsed,times,checksum)
+save_csv("dense_rows.out",dense_rows)
+
+# dense_apple
+start=monotime()
+dense_apple=apple.dense(matrix,rhs)
+err_dense_apple=norm(matrix@dense_apple-rhs)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*8
+start=monotime()
+for step in range(times):
+    dense_apple=apple.dense(matrix,rhs)
+    err_dense_apple=norm(matrix@dense_apple-rhs)
+    checksum=checksum+(err_dense_apple)
+elapsed=monotime()-start
+assert err_dense_apple<1e-10
+print("dense_apple",first,elapsed,times,checksum)
+save_csv("dense_apple.out",dense_apple)
+
+# wave_portable
+start=monotime()
+wave_portable=wave.vibrate(31,f64(0.015625),2048)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*1
+start=monotime()
+for step in range(times):
+    wave_portable=wave.vibrate(31,f64(0.015625),2048)
+    checksum=checksum+(wave_portable.energy_error)
+elapsed=monotime()-start
+assert wave_portable.measured_hz==f64(0.5) and wave_portable.energy_error<0.001
+print("wave_portable",first,elapsed,times,checksum)
+save_csv("wave_portable.out",wave_portable.samples)
+
+# wave_verlet
+start=monotime()
+wave_verlet=simulate(31,f64(0.015625),2048)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*1
+start=monotime()
+for step in range(times):
+    wave_verlet=simulate(31,f64(0.015625),2048)
+    checksum=checksum+(wave_verlet.energy_error)
+elapsed=monotime()-start
+assert wave_verlet.measured_hz==f64(0.5) and wave_verlet.energy_error<0.001
+print("wave_verlet",first,elapsed,times,checksum)
+save_csv("wave_verlet.out",wave_verlet.samples)
+
+# mm_ordered
+start=monotime()
+mm_ordered=left@right
+first=monotime()-start
+checksum=f64(0)
+times=repeat*1
+start=monotime()
+for step in range(times):
+    mm_ordered=left@right
+    checksum=checksum+(mm_ordered[0,0])
+elapsed=monotime()-start
+print("mm_ordered",first,elapsed,times,checksum)
+save_csv("mm_ordered.out",mm_ordered)
+
+# mm_apple
+start=monotime()
+mm_apple=apple.matmul(left,right)
+first=monotime()-start
+checksum=f64(0)
+times=repeat*4
+start=monotime()
+for step in range(times):
+    mm_apple=apple.matmul(left,right)
+    checksum=checksum+(mm_apple[0,0])
+elapsed=monotime()-start
+print("mm_apple",first,elapsed,times,checksum)
+save_csv("mm_apple.out",mm_apple)
+
+assert apple.release_fft()>0
+assert apple.release_fft()==0

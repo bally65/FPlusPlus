@@ -1,0 +1,8 @@
+x=csv64(text_arg(1))
+g=transpose(x)@x
+trace=f64(0)
+energy=sum(g**2)
+for i in range(len(g)):
+    trace=trace+g[i,i]
+    g[i,i]=0
+print(trace,energy,max(abs(g)))

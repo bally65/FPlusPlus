@@ -1,0 +1,15 @@
+F++ 1.4.0-dev (Fortran compiler, language preview)
+CPU compiler: /opt/homebrew/bin/gfortran
+CPU compile and run: PASS
+LLVM tools: found
+Metal tools: found (device not tested)
+Core ML export modules: found in <CORE_PY> (device not tested)
+Installed <TEST_ROOT>/任意前綴 空間/bin/fpp
+For this shell:
+  export PATH=<TEST_ROOT>/任意前綴\ 空間/bin:"$PATH"
+F++ standalone sources copied to <TEST_ROOT>/standalone
+PASS standalone seed, two regenerated translations match the supplied stage 0
+OK
+F++ uninstalled from <TEST_ROOT>/任意前綴 空間
+PASS standalone seed, two regenerated translations match the supplied stage 0
+PASS installed tools, original rounding, portable copy still works after uninstall

@@ -1,0 +1,8 @@
+PASS debug 700 ordered and lane results, 23 mutation, shape and tail cases 034ec726fec97d0aa9f50df397e7d826366ecfa0354db106fc1bcb690536415a
+PASS cpu 700 ordered and lane results, 23 mutation, shape and tail cases 034ec726fec97d0aa9f50df397e7d826366ecfa0354db106fc1bcb690536415a
+PASS incremental 700 ordered and lane results, 23 mutation, shape and tail cases 034ec726fec97d0aa9f50df397e7d826366ecfa0354db106fc1bcb690536415a
+PASS lto 700 ordered and lane results, 23 mutation, shape and tail cases 034ec726fec97d0aa9f50df397e7d826366ecfa0354db106fc1bcb690536415a
+PASS llvm 700 ordered and lane results, 23 mutation, shape and tail cases 034ec726fec97d0aa9f50df397e7d826366ecfa0354db106fc1bcb690536415a
+FP32 / FP64 differences with lanes=8 vs sequential for 50 cases each 26 20
+PASS 10 invalid calls rejected
+PASS direct and native REPL

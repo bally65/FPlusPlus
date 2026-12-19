@@ -1,3 +1,9 @@
+## 1.4 預覽版驗收
+
+[38 組 M5 回歸](compiler/fxx/results/v14/acceptance.log)包含 31 組基礎測試及 7 組額外 M5 測試。請用 [48 項驗收報告](docs/FPlusPlus_General_Language_Review.md)核對適用範圍。完整模型、硬體追蹤和長測另跑，不在 38 組裡。
+
+> **1.4 開發預覽版**　以下保留 1.3 操作紀錄。新版請看[語法與相容性](compiler/fxx/LANGUAGE.zh-TW.md)和[實測及驗收結果](docs/FPlusPlus_General_Language_Review.md)。
+
 # F++ 1.3.0 驗收
 
 2026-12-18 獨立發行版已在 Apple M5、32 GiB、macOS 27.2.1 重跑 [11 組驗收](benchmarks/results/acceptance.log)，全部通過。[最新兩次 M5 效能實測](benchmarks/README.zh-TW.md)與[能階模擬驗證](research/spectra/README.zh-TW.md)另列。以下保留前一次整合的分項紀錄。

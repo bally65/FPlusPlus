@@ -1,0 +1,10 @@
+count=0
+width=i64(0)
+first=i64(-1)
+for i,line in enumerate(read_lines(text_arg(1))):
+    if line.startswith("ERROR "):
+        if count==0:
+            first=i
+        count=count+1
+        width=max(width,len(line))
+print(count,width,first)

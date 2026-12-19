@@ -1,0 +1,177 @@
+import tokens as tok
+import symbols as sym
+from json import json_quote
+
+def pos(row: i64, column: i64) -> str:
+    return '{"line":'+str(row)+',"character":'+str(column)+'}'
+
+def span(row: i64, start: i64, stop: i64) -> str:
+    return '{"start":'+pos(row,start)+',"end":'+pos(row,stop)+'}'
+
+def location(uri: str, rows: i64, left: i64, right: i64) -> str:
+    return '{"uri":'+json_quote(uri)+',"range":'+span(rows,left,right)+'}'
+
+def symbol_list(idx: sym.Index, uri: str, query: str) -> str:
+    output=""
+    for i in range(len(idx.words)):
+        if idx.kinds[i]==0:
+            continue
+        if uri and uri!=idx.uris[i]:
+            continue
+        if query and find(idx.words[i],query)<0:
+            continue
+        loc=location(idx.uris[i],idx.rows[i],idx.starts[i],idx.ends[i])
+        if output:
+            output=output+","
+        output=output+'{"name":'+json_quote(idx.words[i])+',"kind":'+str(idx.kinds[i])+',"location":'+loc+'}'
+    return "["+output+"]"
+
+def usages(idx: sym.Index, key: str, include: i32) -> str:
+    output=""
+    for i in range(len(idx.words)):
+        if idx.targets[i]!=key:
+            continue
+        if not include and idx.kinds[i]:
+            continue
+        if output:
+            output=output+","
+        output=output+location(idx.uris[i],idx.rows[i],idx.starts[i],idx.ends[i])
+    return "["+output+"]"
+
+def rename(idx: sym.Index, at: i64, new: str) -> Result[str]:
+    if not tok.identifier(new) or tok.reserved(new):
+        return err("Choose a non-reserved F++ identifier")
+    key=idx.keys[at]
+    owner=sym.definition(idx,key)
+    if owner<0 or idx.kinds[owner]==2:
+        return err("No editable declaration in the open documents")
+    current=idx.words[at]
+    if new==current:
+        return ok('{"changes":{}}')
+    replacement=key[:len(key)-len(current)]+new
+    # Reject capture of an existing declaration or use in the same scope.
+    touched=set[str]()
+    places=set[str]()
+    for i in range(len(idx.words)):
+        if idx.keys[i]==key:
+            touched.add(idx.uris[i])
+            places.add(idx.scopes[i])
+            places.add(idx.uris[i]+chr(31))
+    for i in range(len(idx.words)):
+        if idx.keys[i]==replacement:
+            return err("The chosen name is already in use")
+        if idx.words[i]==new and has(touched,idx.uris[i]) and has(places,idx.scopes[i]):
+            return err("The chosen name could shadow another symbol")
+    result=""
+    for uri in touched:
+        local=""
+        for i in range(len(idx.words)):
+            if idx.uris[i]!=uri or idx.keys[i]!=key:
+                continue
+            if local:
+                local=local+","
+            extent=span(idx.rows[i],idx.starts[i],idx.ends[i])
+            local=local+'{"range":'+extent+',"newText":'+json_quote(new)+'}'
+        if result:
+            result=result+","
+        result=result+json_quote(uri)+':['+local+']'
+    return ok('{"changes":{'+result+'}}')
+
+def completions(idx: sym.Index, uri: str, code: str, row: i64, col: i64) -> str:
+    root=uri+chr(31)
+    name=root+str(row)
+    scope=root
+    if has(idx.context,name):
+        scope=idx.context[name]
+    lines=tok.source_lines(code)
+    module=""
+    if row>=0 and row<len(lines):
+        parts=tok.split(lines[row])
+        for j in range(len(parts.words)):
+            if j>0 and parts.words[j]=="." and parts.stops[j]<=col:
+                stem=root+parts.words[j-1]
+                if has(idx.modules,stem):
+                    module=idx.modules[stem]+chr(31)
+            elif parts.stops[j]<=col and parts.words[j]!=".":
+                if not tok.identifier(parts.words[j]):
+                    module=""
+    result=""
+    seen=set[str]()
+    for i in range(len(idx.words)):
+        if not idx.kinds[i]:
+            continue
+        label=idx.words[i]
+        if module:
+            if idx.keys[i]!=module+label:
+                continue
+        else:
+            if idx.uris[i]!=uri:
+                continue
+            if idx.keys[i]!=root+label and idx.keys[i]!=scope+label:
+                continue
+        if has(seen,label):
+            continue
+        seen.add(label)
+        if result:
+            result=result+","
+        kind=i64(6)
+        if idx.kinds[i]==12:
+            kind=i64(3)
+        if idx.kinds[i]==23:
+            kind=i64(22)
+        result=result+'{"label":'+json_quote(label)+',"kind":'+str(kind)+',"detail":'+json_quote(idx.snippets[i])+'}'
+    if not module:
+        useful="def import from if else while for return continue break struct interface assert print len str i32 i64 f32 f64 arange zeros ones sum mean abs sqrt"
+        labels=tok.split(useful)
+        for label in labels.words:
+            if has(seen,label):
+                continue
+            if result:
+                result=result+","
+            result=result+'{"label":'+json_quote(label)+',"kind":14}'
+    return "["+result+"]"
+
+def answer(method: str, uri: str, docs: dict[str,str], params: dict[str,str]) -> Result[str]:
+    idx=sym.build(docs)
+    if method=="workspace/symbol":
+        query=""
+        if has(params,"/params/query"):
+            query=params["/params/query"]
+        return ok(symbol_list(idx,"",query))
+    if not has(docs,uri):
+        return err("Open the document first")
+    if method=="textDocument/documentSymbol":
+        return ok(symbol_list(idx,uri,""))
+    if not has(params,"/params/position/line") or not has(params,"/params/position/character"):
+        return err("Expected a position")
+    row=tok.number(params["/params/position/line"])
+    col=tok.number(params["/params/position/character"])
+    if row<0 or col<0:
+        return err("Invalid position")
+    if method=="textDocument/completion":
+        return ok(completions(idx,uri,docs[uri],row,col))
+    hit=sym.at(idx,uri,row,col)
+    if hit<0:
+        return ok("null")
+    key=idx.targets[hit]
+    owner=sym.definition(idx,key)
+    if method=="textDocument/references":
+        include=i32(0)
+        if has(params,"/params/context/includeDeclaration"):
+            if params["/params/context/includeDeclaration"]=="true":
+                include=i32(1)
+        return ok(usages(idx,key,include))
+    if method=="textDocument/rename":
+        if not has(params,"/params/newName"):
+            return err("Missing new name")
+        return rename(idx,hit,params["/params/newName"])
+    if method=="textDocument/prepareRename":
+        source=sym.definition(idx,idx.keys[hit])
+        if source<0 or idx.kinds[source]==2:
+            return ok("null")
+        return ok(span(row,idx.starts[hit],idx.ends[hit]))
+    if owner<0:
+        return ok("null")
+    if method=="textDocument/hover":
+        return ok('{"contents":{"kind":"plaintext","value":'+json_quote(idx.snippets[owner])+'}}')
+    return ok(location(idx.uris[owner],idx.rows[owner],idx.starts[owner],idx.ends[owner]))

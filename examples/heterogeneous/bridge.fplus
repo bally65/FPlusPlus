@@ -1,0 +1,95 @@
+import threads as th
+import schedule as sched
+unsafe extern def prepare(model: bytes, data: bytes, test: i32, trace: i32) -> i32 = "fpp_v_prepare"
+unsafe extern def submit(rows: i32, tag: i32) -> i32 = "fpp_v_fire"
+unsafe extern def cpu(first: i32, count: i32, tag: i32) -> i32 = "fpp_v_cpu"
+unsafe extern def core(first: i32, count: i32, tag: i32) -> i32 = "fpp_v_core"
+unsafe extern def wait_gpu() -> i32 = "fpp_v_finish"
+unsafe extern def correct(rows: i32, margin: f32) -> i32 = "fpp_v_resolve"
+unsafe extern def classes(detail: i32) -> i32 = "fpp_v_report"
+unsafe extern def state() -> i32 = "fpp_v_thermal"
+unsafe extern def trace(n: i32) -> i32 = "fpp_v_trace"
+unsafe extern def conv3() -> i32 = "fpp_v_conv"
+unsafe extern def now() -> i64 = "fpp_uptime_ns"
+unsafe extern def cpu_nj() -> i64 = "fpp_cpu_nj"
+
+struct Queue:
+    requests: th.Channel
+    results: th.Channel
+    task: th.Task
+
+struct Split:
+    gpu: i32
+    ane: i32
+
+def worker(job: th.Work) -> i64:
+    input=th.Channel(job.inbox)
+    output=th.Channel(job.outbox)
+    count=i64(0)
+    while 1:
+        packet=th.receive(input,-1)
+        if not packet.ok:
+            if packet.error=="closed":
+                break
+            return -1
+        first=i32(packet.value%10001)
+        rows=i32((packet.value//10001)%10001)
+        tag=i32(packet.value//100020001)
+        got=core(first,rows,tag)
+        if not th.send(output,i64(got),5000).ok:
+            return -2
+        count=count+1
+    return count
+
+def start() -> Queue:
+    inbox=th.channel(1).value
+    outbox=th.channel(1).value
+    thread=th.spawn(worker,th.Work(inbox.handle,outbox.handle,0,0)).value
+    return Queue(inbox,outbox,thread)
+
+def stop(q: Queue) -> i64:
+    assert th.close(q.requests).ok
+    jobs=th.join(q.task,5000).value
+    assert jobs>=0
+    assert th.drop_channel(q.requests).ok
+    assert th.drop_channel(q.results).ok
+    return jobs
+
+def inference(q: Queue, plan: Split, serial: i32, margin: f32, tag: i32) -> i32:
+    completed=i32(0)
+    gpu=plan.gpu
+    ane=plan.ane
+    assert gpu>=0 and gpu<=10000 and ane>=0 and ane<=10000-gpu
+    assert gpu%16==0
+    # The ANE worker is notified first because its launch latency can exceed
+    # that of the Metal encoder. Transfers and joins are part of the timing.
+    if ane>0:
+        request=i64(gpu)+10001*i64(ane)+100020001*i64(tag)
+        assert th.send(q.requests,request,5000).ok
+        if serial:
+            assert th.receive(q.results,5000).value==i64(ane)
+            completed=completed+4
+    assert submit(gpu,tag)==gpu
+    if serial:
+        assert wait_gpu()==gpu
+        if gpu:
+            completed=completed+2
+    host=10000-gpu-ane
+    if host:
+        assert cpu(gpu+ane,host,tag)==host
+        completed=completed+1
+    if not serial:
+        assert wait_gpu()==gpu
+        if gpu:
+            completed=completed+2
+        if ane>0:
+            assert th.receive(q.results,5000).value==i64(ane)
+            completed=completed+4
+    required=sched.writers(sched.Work(host,gpu,ane,0,0))
+    assert sched.ready(required,completed)
+    rechecked=correct(gpu+ane,margin)
+    return classes(0)
+
+unsafe extern def select_test() -> i32 = "fpp_v_select"
+unsafe extern def validate(save: i32) -> i32 = "fpp_v_verify"
+unsafe extern def features_per_row() -> i64 = "fpp_v_features"

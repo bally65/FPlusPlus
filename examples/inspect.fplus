@@ -1,0 +1,11 @@
+# Run fpp debug examples/inspect.fplus --break 3 -- 5
+def factorial(n: i64) -> i64:
+    if n<=1:
+        return 1
+    smaller=factorial(n-1)
+    return n*smaller
+
+value=int_arg(1,5)
+assert value>=0 and value<=20
+answer=factorial(value)
+print("factorial",answer)

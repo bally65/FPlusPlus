@@ -1,0 +1,3 @@
+a = input(8,32,35)
+b = input(8,35,32)
+export(transpose(a)+b)

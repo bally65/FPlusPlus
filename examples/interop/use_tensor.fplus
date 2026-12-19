@@ -1,0 +1,16 @@
+unsafe extern def affine(x: tensor[f64,2], a: f64, b: f64) -> tensor[f64,2] like x = "scale_and_shift"
+unsafe extern def prefix(n: i32, data: tensor[f32,1]) -> tensor[f32,1] like data = "copy_prefix"
+
+def nested(src: tensor[f64,2]) -> tensor[f64,2]:
+    return affine(affine(src,3,5),2,-1)
+
+n=int_arg(1,13)
+x=f64(reshape(arange(n*4),n,4))
+saved=x
+y=nested(x)
+assert dim(y,0)==n and dim(y,1)==4
+assert max(abs(y-(6*x+9)))==0 and max(abs(saved-x))==0
+z=f32(arange(n))
+first=prefix(i32(int_arg(2,4)),z)
+assert first[0]==0 and first[3]==3 and first[n-1]==0
+print("tensors",len(y),dim(y,1),sum(first))

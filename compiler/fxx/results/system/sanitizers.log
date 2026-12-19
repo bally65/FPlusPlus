@@ -1,0 +1,11 @@
+OK
+Homebrew clang version 23.1.7
+Homebrew flang version 23.1.7
+C boundary address,undefined
+PASS 50 rounds, 1650 joined tasks, 0 handles, 0 live or retained buffer bytes
+PASS thread_cases address 1835 inserted access checks, 10 runs
+PASS memory_cases address 1477 inserted access checks, 10 runs
+C boundary thread
+PASS 50 rounds, 1650 joined tasks, 0 handles, 0 live or retained buffer bytes
+PASS thread_cases thread 7026 inserted access checks, 10 runs
+PASS memory_cases thread 6430 inserted access checks, 10 runs

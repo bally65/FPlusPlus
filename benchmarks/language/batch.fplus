@@ -1,0 +1,3 @@
+a = input(8,63,48)
+b = input(48,35)
+export(a @ b)

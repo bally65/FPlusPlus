@@ -1,0 +1,9 @@
+debug 24 unsigned errors diagnosed
+unsigned-pass
+debug 131072 unsigned results f695ef4bdbe48fe748fe79abe849a6bfd533d54d4cb053c0c412ef8226208dde
+cpu 24 unsigned errors diagnosed
+unsigned-pass
+cpu 131072 unsigned results f695ef4bdbe48fe748fe79abe849a6bfd533d54d4cb053c0c412ef8226208dde
+llvm 24 unsigned errors diagnosed
+unsigned-pass
+llvm 131072 unsigned results f695ef4bdbe48fe748fe79abe849a6bfd533d54d4cb053c0c412ef8226208dde

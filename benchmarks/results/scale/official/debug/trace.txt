@@ -1,0 +1,10 @@
+breakpoint unit000.fplus:10
+stopped unit000.fplus:10 depth 2
+(fpp)   in xc_0000 at unit000.fplus:10
+  in verify_0 at unit000.fplus:2012
+  in main at main.fplus:115
+(fpp) vopz = 1.4599609375000000
+(fpp) vf = 1.2869474805787573
+(fpp) answer = shape 5
+(fpp) breakpoints cleared
+(fpp)

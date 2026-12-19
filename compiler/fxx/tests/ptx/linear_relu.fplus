@@ -1,0 +1,3 @@
+x=input(7,13)
+w=input(13,11)
+export(relu(x@w))

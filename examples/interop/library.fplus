@@ -1,0 +1,16 @@
+cstruct Pair:
+    number: i32
+    amount: f64
+
+def adjust(p: Pair, increment: f64) -> Pair:
+    return Pair(p.number+1,p.amount+increment)
+
+def greeting_length(text: str) -> i64:
+    return len(text)
+
+def checked_total(x: i32, y: i32) -> i64:
+    return i64(x)+i64(y)
+
+unsafe export adjust = "fpp_adjust"
+unsafe export greeting_length = "fpp_letters"
+unsafe export checked_total = "fpp_total"

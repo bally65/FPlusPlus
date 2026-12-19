@@ -1,0 +1,9 @@
+Qwen3 executable ready in examples/qwen/build/qwen
+Qwen3 BF16 executable ready in examples/qwen/build/qwen-bf16
+BPE 25 PASS 1971d47f4d17069091582c8855ee604e108f7b43156f1aecf3cba6d358841612
+PASS 30 pipeline boundaries and early EOS
+PASS 7 rejected inputs and 6 rejected model fixtures
+cache hit PASS (7680, 1024) cold_ns 2632745166 warm_ns 89766791
+PASS expired/corrupt plan, threshold, staging, transfers, two thermal limits, five errors
+PASS repeated long Unicode paths
+PASS 12 placements, 10000 classifications each and 100352 convolution values per process

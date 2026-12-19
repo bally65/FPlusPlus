@@ -1,0 +1,40 @@
+{
+  "backend": "host-only thread IR",
+  "gpu_execution": false,
+  "network": [
+    784,
+    512,
+    256,
+    10
+  ],
+  "unique_inputs": 1000,
+  "kind": "synthetic",
+  "batch": 100,
+  "trials": 10,
+  "hardware": "arm64",
+  "macos": "27.2.1",
+  "kernels": {
+    "layer1": {
+      "source": "738c60e877ad5ce2c56bfc6671076344d0ef46419d5162dc886018d0b74f5dc6",
+      "nvvm": "04b43862cbf348aeef9a90eb6ef83d514c242e4bd16365dea0d8305305020e4a",
+      "host_ir": "7ac7cfcdc8786c144ac74f52c29f751517a8dc990b3fd4139614ad4a4e5835c6",
+      "ptx_sm80": "e2846e657695ac4bbac4adc3abe0b7ee9842474599b778db2b4c6497c551856f"
+    },
+    "layer2": {
+      "source": "e4b354ae1b1f70ce75cb93af33fee4e01dd725fbb34e6771fde142d667fa4072",
+      "nvvm": "846dbe030e253c433e2765e837566370cd72cf5e7d76e29603b3699646a2070e",
+      "host_ir": "55db98c4598f16c85102fb69c1b7171177c0cc72e5d8c4957a4cc147dc082faa",
+      "ptx_sm80": "7832bf5dfb8040851fe3f9a23a2c313365bc8b37910f013e193c2d88fdf4448e"
+    },
+    "layer3": {
+      "source": "7f1621701ff3674dbf0165ec287c4d7f23283ec3262563b54349f1ee609a96da",
+      "nvvm": "7e994907a4dd5ef97f70ee5df8b1916a54b29816968f7abc63cf4f857e59e7ff",
+      "host_ir": "9906212d044530e3260952a362d912526080bd9abd2325bb11526ac2b15a048e",
+      "ptx_sm80": "2a3e2d571e77d57b423c6fc9ef819214fba053d4e3b9e0b0cd250f05270c2235"
+    }
+  },
+  "classes_sha256": "a197d0adfccaf0627f0a8abd0282d39191ab76b265fde180478f43de458a993f",
+  "correct": null,
+  "fp32_comparisons": 7780000,
+  "bit_mismatches": 0
+}

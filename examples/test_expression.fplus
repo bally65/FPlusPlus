@@ -1,0 +1,28 @@
+from expression import check_expression
+
+symbols = dict[str,str]()
+symbols["count"] = "i64"
+symbols["weight"] = "f64"
+
+v = check_expression("f64(count) * (weight + 2)",symbols)
+assert v.ok and v.kind == "f64" and v.code == "count f64 weight 2 + *"
+assert check_expression("3+4*2",symbols).code == "3 4 2 * +"
+assert check_expression("3-4-5",symbols).code == "3 4 - 5 -"
+assert check_expression("count % 2",symbols).kind == "i64"
+assert check_expression('len("台灣") + count',symbols).kind == "i64"
+assert check_expression('"a" + "b"',symbols).kind == "str"
+assert check_expression("sqrt(4.0)",symbols).kind == "f32"
+assert check_expression("-2 * 3",symbols).code == "2 unary- 3 *"
+assert not check_expression("1 +",symbols).ok
+assert not check_expression("2 < 3 < 4",symbols).ok
+assert not check_expression("((1)",symbols).ok
+assert not check_expression("missing",symbols).ok
+assert not check_expression("7 // 3",symbols).ok
+assert not check_expression("count + weight",symbols).ok
+assert check_expression("count + weight",symbols).stop == 6
+assert check_expression('"台" + 2',symbols).stop == 6
+assert not check_expression('"\uD800"',symbols).ok
+assert check_expression(" 0.0002e-25 ",symbols).ok
+assert check_expression("count == i64(2)",symbols).kind == "f64"
+assert len(symbols) == 2
+print("expression-pass")

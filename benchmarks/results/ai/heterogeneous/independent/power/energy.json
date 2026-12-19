@@ -1,0 +1,41 @@
+{
+  "split": [
+    0,
+    7952,
+    2048
+  ],
+  "pairs": 10,
+  "windows": 20,
+  "system_mixed_vs_metal": 0.981082439222491,
+  "lo": 0.966385490678545,
+  "hi": 1.020030360022559,
+  "worst_pair": 1.05162297384144,
+  "best_pair": 0.9281325381368256,
+  "max_throughput_gap": 1.280738212183774e-05,
+  "max_temperature_state": 0,
+  "min_samples": 59,
+  "max_samples": 60,
+  "within_10pct": true,
+  "metal": {
+    "median_w": 4.831915536723164,
+    "task_uj": 4.831998516381544,
+    "cpu_uj": 0.009713679791666667,
+    "median_images_s": 999981.1788376872,
+    "late": 52,
+    "sweeps": 60005
+  },
+  "mixed": {
+    "median_w": 4.735069209039548,
+    "task_uj": 4.735131942569559,
+    "cpu_uj": 0.1381391377628649,
+    "median_images_s": 999984.475932667,
+    "late": 112,
+    "sweeps": 59990
+  },
+  "independent_processes": 10,
+  "period_ns": 10000000,
+  "over_110pct": 0,
+  "interval_within_limit": true,
+  "all_pairs_within_limit": true,
+  "executable_sha256": "50181fd495dad8cb3ea53f3b3a81baa0643a252e1cc284e38395f484a3fb5d7b"
+}

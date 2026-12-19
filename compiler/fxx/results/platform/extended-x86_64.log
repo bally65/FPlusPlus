@@ -1,0 +1,38 @@
+TOOLCHAIN_READY
+Linux 7.3.9-0-virt x86_64
+3.25.1
+zsh 5.9.2 (x86_64-alpine-linux-musl)
+GNU Fortran (Alpine 15.2.0) 15.2.0
+F++ 1.4.0-dev (Fortran compiler, language preview)
+OK
+PASS native boundary
+fields-pass
+enumerate-pass
+default-pass
+document-pass
+axis-pass  9                     7
+PASS Unicode, JSON, enumerate and axis reduction
+PASS control x10
+PASS integers x10
+PASS generic x10
+PASS recursive x10
+PASS unsigned x10
+PASS tensors x10
+PASS containers x10
+PASS native result, band, pivot, matrix and scoped memory x10
+distances-1.0.1.fpk
+geometry-1.1.0.fpk
+resolved 2 packages, choices 2
+distances 1.0.1 MIT dbecd12ba2892647549bfcc7a16ad23141c69a669cd0d1c3d103c60a2f08ad67
+geometry 1.1.0 MIT 8943c0a90343da6338cfb3e844da9f995d288e8e9478dc55473557686a0f5ec9
+resolved 2 packages, choices 2
+diagonal (m)    5.0000000000000000
+PASS local archive, lockfile, offline parallel build and verified project hit
+e81729647b7bd87f928619d2bdb8d5b8685baea4eb73101e8a2b0dbb42836997  seed.fplus
+51c3e6b8993dfc1956b488cec3a014147f2b4d64bd8b00597966664d6ad6799f  first.f90
+51c3e6b8993dfc1956b488cec3a014147f2b4d64bd8b00597966664d6ad6799f  second.f90
+51c3e6b8993dfc1956b488cec3a014147f2b4d64bd8b00597966664d6ad6799f  third.f90
+PASS F++ bootstrap subset, identical source from three generations
+science-ok                    33
+PASS portable Linux
+SUITE_EXIT=0

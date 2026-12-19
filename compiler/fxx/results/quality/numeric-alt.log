@@ -1,0 +1,4 @@
+Python 3.12.15
+PASS checked 350 systems and bands 13970 exact solution elements 12645 swaps 19 guards maximum backward error 6.882119169179783e-16 8d730cee438b723b77f161f225ccfe2ad305355ae172701a7abb90d1d58a269b
+PASS release 350 systems and bands 13970 exact solution elements 12645 swaps 19 guards maximum backward error 6.882119169179783e-16 8d730cee438b723b77f161f225ccfe2ad305355ae172701a7abb90d1d58a269b
+PASS bits 350 systems and bands 13970 exact solution elements 12645 swaps 19 guards maximum backward error 6.882119169179783e-16 8d730cee438b723b77f161f225ccfe2ad305355ae172701a7abb90d1d58a269b

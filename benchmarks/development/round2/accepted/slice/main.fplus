@@ -1,0 +1,7 @@
+x=csv64(text_arg(1))[:,0]
+best=x[0]
+current=f64(0)
+for v in x:
+    current=max(v,current+v)
+    best=max(best,current)
+print(best)

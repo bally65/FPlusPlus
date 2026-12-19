@@ -1,0 +1,99 @@
+# Finite coefficient checks inspired by OpenAI Math 107.03, section
+# "An integer coefficient construction". These are mathematical tests.
+# The Coppersmith-Winograd tensor below is separate from matrix execution.
+
+def factor_power(q: i64, term: i64, slot: i64) -> i64:
+    if slot == 0:
+        return 0
+    if term <= q:
+        if slot == term:
+            return 1
+        return -1
+    if term == q + 1:
+        if slot <= q:
+            return 2
+        return -1
+    if slot == q + 1:
+        return 3
+    return -1
+
+def expected(q: i64, x: i64, y: i64, z: i64) -> i64:
+    if (x == 0 and y == 0 and z == q+1) or (x == 0 and z == 0 and y == q+1) or (y == 0 and z == 0 and x == q+1):
+        return 1
+    if x == 0 and y == z and y > 0 and y <= q:
+        return 1
+    if y == 0 and x == z and x > 0 and x <= q:
+        return 1
+    if z == 0 and x == y and x > 0 and x <= q:
+        return 1
+    return 0
+
+def check_monomial(q: i64, x: i64, y: i64, z: i64) -> i64:
+    # Index zero represents t^(-3). The largest exponent is 7.
+    coefficients = list[i64]()
+    j = i64(0)
+    while j < 11:
+        coefficients.append(0)
+        j = j + 1
+    term = i64(0)
+    while term < q+2:
+        term = term + 1
+        a = factor_power(q,term,x)
+        b = factor_power(q,term,y)
+        c = factor_power(q,term,z)
+        if a<0 or b<0 or c<0:
+            continue
+        d = a+b+c
+        if term <= q:
+            coefficients[d+1] = coefficients[d+1] + 1
+        elif term == q+1:
+            coefficients[d] = coefficients[d] - 1
+        else:
+            coefficients[d] = coefficients[d] + 1
+            coefficients[d+1] = coefficients[d+1] - q
+    assert coefficients[0] == 0 and coefficients[1] == 0 and coefficients[2] == 0
+    assert coefficients[3] == expected(q,x,y,z)
+    return coefficients[3]
+
+q = int_arg(1,5)
+assert q >= 1 and q <= 8
+terms = i64(0)
+checks = i64(0)
+for x in range(q+2):
+    for y in range(q+2):
+        for z in range(q+2):
+            terms = terms + check_monomial(q,i64(x),i64(y),i64(z))
+            checks = checks + 1
+assert terms == 3*q+3
+assert checks == (q+2)**3
+print("Laurent coefficient triples", checks, "nonzero constant terms", terms)
+
+# The exponent-pair count for tensor power m is C(3m+2,2).
+ways = i64(1)
+m = i64(0)
+while m <= 15:
+    count = i64(0)
+    for i in range(3*m+1):
+        count = count + 3*m + 1 - i64(i)
+    assert count == ((3*m+2)*(3*m+1)) // 2
+    if m == 15:
+        print("power 15 rank upper bound", ways*count)
+    ways = ways*(q+2)
+    m = m + 1
+
+# Compare the two seven-product identities on every ordered pair of
+# elementary 2-by-2 inputs. Distributivity extends an exact bilinear
+# coefficient identity to blocks while preserving operand order.
+n = i64(2)
+for a in range(n*n):
+    for b in range(n*n):
+        left = zeros(n,n)
+        right = zeros(n,n)
+        left[i64(a)//2, i64(a)%2] = 1
+        right[i64(b)//2, i64(b)%2] = 1
+        product = left @ right
+        assert strassen(left,right) == product
+        assert winograd(left,right) == product
+        assert scaled_strassen(left,right) == product
+        assert scaled_winograd(left,right) == product
+print("basis pairs",16)

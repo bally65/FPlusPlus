@@ -1,0 +1,8 @@
+tokens=read_text(text_arg(1)).split()
+freq=counts(tokens)
+once=0
+peak=i64(0)
+for w in freq:
+    once=once+(freq[w]==1)
+    peak=max(peak,freq[w])
+print(len(tokens),len(freq),once,peak)

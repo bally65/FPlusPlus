@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 mkdir -p build
 fc=${FC:-gfortran}
-"$fc" -std=f2018 -O0 -g -fcheck=all -Wall -Wextra fxx.f90 -o build/checker
+"$fc" -std=f2018 -O0 -fcheck=all -Wall -Wextra fxx.f90 -o build/checker
 for example in dot vector; do
     build/checker examples/"$example".fxx >build/"$example".f90
     ./fxx examples/"$example".fxx >build/release.f90

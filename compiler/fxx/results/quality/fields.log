@@ -1,0 +1,7 @@
+PASS debug 100 UTF-8 inputs, JSON Pointer, enumerate and defaults
+PASS cpu 100 UTF-8 inputs, JSON Pointer, enumerate and defaults
+PASS llvm 100 UTF-8 inputs, JSON Pointer, enumerate and defaults
+PASS incremental 100 UTF-8 inputs, JSON Pointer, enumerate and defaults
+PASS lto 100 UTF-8 inputs, JSON Pointer, enumerate and defaults
+PASS 9 invalid inputs with controlled errors
+PASS identical native and direct REPL output

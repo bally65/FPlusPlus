@@ -6,7 +6,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 cd compiler/fxx
 mkdir -p build/v12
 d=$(mktemp -d "$PWD/build/v12/demo.XXXXXXXX")
-print "F++ 1.3 demo: $d"
+print "F++ 1.4-dev demo: $d"
 export OMP_WAIT_POLICY=PASSIVE
 bench/v12/setup.sh "$d"
 tests/v12/batch.sh "$d"

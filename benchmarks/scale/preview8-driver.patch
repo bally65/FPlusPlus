@@ -1,0 +1,60 @@
+--- a/fpp
++++ b/fpp
+@@ -91,3 +91 @@
+-    print '  --incremental --cache   verify frozen CPU inputs before reusing a whole program'
+-    print '  --jobs N   up to N independent CPU compilations with --incremental or --lto'
+-    print '  --incremental caches GNU CPU modules, --lto adds link-time optimization'
++    print '  --jobs N   up to N independent CPU compilations with --incremental or --lto'\n    print '  --incremental caches GNU CPU modules, --lto adds link-time optimization'
+@@ -135 +132,0 @@
+-project_cache=0
+@@ -274 +270,0 @@
+-  project_cache=$use_cache
+@@ -357,14 +353 @@
+-if ((project_cache));then
+-  source "$here/src/project_cache.sh"
+-  fpp_project_run_front
+-  if ((cache_hit));then
+-    if [[ $mode == run ]];then
+-      "$tmp/app" "${program_args[@]}"
+-    else
+-      mv "$tmp/app" "$dest"
+-    fi
+-    exit 0
+-  fi
+-else
+-  "$exe" "$src" "$backend" "$host" "$device"
+-fi
++"$exe" "$src" "$backend" "$host" "$device"
+--- a/src/build_cache.sh
++++ b/src/build_cache.sh
+@@ -50 +50 @@
+-  local id
++  local id actual recorded
+@@ -58,10 +57,0 @@
+-  fpp_restore_cached_app
+-  if ((stats)); then
+-    if ((cache_hit));then print -ru2 "fpp: cache hit $id"
+-    else print -ru2 "fpp: cache miss $id"
+-    fi
+-  fi
+-}
+-
+-fpp_restore_cached_app() {
+-  local actual recorded
+@@ -76,0 +67,5 @@
++    fi
++  fi
++  if ((stats)); then
++    if ((cache_hit));then print -ru2 "fpp: cache hit $id"
++    else print -ru2 "fpp: cache miss $id"
+--- a/src/units.sh
++++ b/src/units.sh
+@@ -127,8 +126,0 @@
+-      if ((project_cache));then
+-        if [[ "$source_file" == "$tmp/project/app/"* ]];then
+-          source_file="${src:h}/${source_file#"$tmp/project/app/"}"
+-        fi
+-        if [[ "$source_file" == "$tmp/project/stdlib/"* ]];then
+-          source_file="$FPLUS_STDLIB/${source_file#"$tmp/project/stdlib/"}"
+-        fi
+-      fi

@@ -1,0 +1,31 @@
+{
+  "trials": 10,
+  "flags": [
+    "--locked",
+    "--offline",
+    "--incremental",
+    "--jobs",
+    "4",
+    "--stats"
+  ],
+  "limits": {
+    "FPP_MAX_MODULES": "1024",
+    "FPP_MAX_NODES": "10000000",
+    "FPP_MAX_STEPS": "8000000",
+    "FPP_MAX_LINE_BYTES": "1048576",
+    "FPP_MAX_ELEMENTS": "268435456",
+    "FPP_MAX_RANK": "256"
+  },
+  "tool_inputs": {
+    "benchmarks/scale/batch.py": "ad857a40788e47b2a192acad7af23948281810542e52472eb8e8aee9ddbc012d",
+    "compiler/fxx/fpp": "9b5e0eec924adbb53b92f78c8835bad1384d234e95ec1a37f193d9c51d0d5f92",
+    "compiler/fxx/src/units.sh": "f7d3c250d1d3c98778c79dedffa2619d89d45c42202538e88c736f3f8b27d88b",
+    "compiler/fxx/src/build_cache.sh": "31f787a7aa7bfb84b70bd82f552300f0d8ace2cd957d9ddab8023538bfc79df9",
+    "compiler/fxx/src/tool_cache.sh": "9176795876e90c114d37e587d16d1fcb950eb2ffcf8f34ef62bc7a78f9b03835",
+    "compiler/fxx/src/packages/cli.f90": "bff710f2ca911fcc7d39ed12fbbb655e72e3acfdb6f2c81da67b4844e0e70772",
+    "compiler/fxx/src/packages/unit_cache.inc": "a91d46c8c7d17de5f4fc418816ef6438e5e10698868ab7448f3e76e922b7dcc6"
+  },
+  "project_sha": "a7bf7e7295e994a5ffce88c1e007621ea2b51e0b354e39e99c1809b37c80060b",
+  "reference_sha": "6b1bc23c32fdfc03018545bedb13e629d24214483552ea44de92d2eb4e0cb630",
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0"
+}

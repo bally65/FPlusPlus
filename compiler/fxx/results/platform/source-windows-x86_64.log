@@ -1,0 +1,88 @@
+TOOLCHAIN_READY
+Guest x86_64
+wine-11.21
+BEGIN building in guest from Fortran sources; input has no prebuilt F++ frontend
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+GNU Fortran (Rev7, Built by MSYS2 project) 16.2.0
+Copyright (C) 2026 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Building tree
+Building parser
+Building lower
+Building llvm
+Building main
+F++ 1.4.0-dev (Windows CPU preview)
+PASS built F++ CPU launcher and compiler locally
+F++ needs a new output directory. Existing files were left alone.
+PASS existing host directory rejected
+F++ 1.4.0-dev (Windows CPU preview)
+OK (front end)
+PASS Windows translation main
+OK (front end)
+PASS Windows translation control
+OK (front end)
+PASS Windows translation integers
+OK (front end)
+PASS Windows translation recursive
+OK (front end)
+PASS Windows translation tensor_paths
+OK (front end)
+PASS Windows translation fields
+OK (front end)
+PASS Windows translation axis
+OK (front end)
+PASS Windows translation lanes
+OK (front end)
+PASS Windows translation range64
+PASS negative controls and existing output unchanged
+                    1
+path-ok  1                    13
+lanes-pass                     1
+axis-pass  1                    11
+                    1
+path-ok  2                    13
+lanes-pass                     2
+axis-pass  2                    11
+                    2
+path-ok  3                    13
+lanes-pass                     3
+axis-pass  3                    11
+                    3
+path-ok  4                    13
+lanes-pass                     4
+axis-pass  4                    11
+                    5
+path-ok  5                    13
+lanes-pass                     5
+axis-pass  5                    11
+                    8
+path-ok  6                    13
+lanes-pass                     6
+axis-pass  6                    11
+                   13
+path-ok  7                    13
+lanes-pass                     7
+axis-pass  7                    11
+                   21
+path-ok  8                    13
+lanes-pass                     8
+axis-pass  8                    11
+                   34
+path-ok  9                    13
+lanes-pass                     9
+axis-pass  9                    11
+                   55
+path-ok  10                    13
+lanes-pass                    10
+axis-pass  10                    11
+PASS Windows batch, native compiler provider, linked executable and test cases
+Building standalone compiler
+PASS starter regenerated the F++ compiler
+PASS standalone F++ byte comparison across generations
+PASS statistics program built by the regenerated F++ compiler
+PASS source build followed by Windows CPU and self-hosted compiler tests
+SUITE_EXIT=0

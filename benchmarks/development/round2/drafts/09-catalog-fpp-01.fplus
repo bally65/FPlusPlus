@@ -1,0 +1,11 @@
+from json import json_load,json_children
+doc=json_load(text_arg(1))
+paths=json_children(doc,"/products").value
+missing=0
+total=i64(0)
+for p in paths:
+    q=p+"/quantity"
+    if not has(doc.values,q):
+        missing=missing+1
+    total=total+i64(doc.values[p+"/price"])*i64(doc.values.get(q,"1"))
+print(len(paths),missing,total)

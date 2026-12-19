@@ -6,10 +6,10 @@ base=$PWD
 mkdir -p build/v13
 d=$(mktemp -d "$PWD/build/v13/lang.XXXXXXXX")
 c="$base/fpp"
-gfortran -fcheck=all -g -std=f2018 -O0 -J "$d" src/{tree,parser,lower,llvm,main}.f90 -o "$d/checker"
+gfortran -fcheck=all -std=f2018 -O0 -J "$d" src/{tree,parser,lower,llvm,main}.f90 -o "$d/checker"
 export FPLUS_STDLIB="$base/stdlib"
 "$d/checker" tests/v13/language/control.fplus cpu "$d/control.f90" "$d/dev"
-gfortran -std=f2018 -fcheck=all -g "$d/control.f90" -o "$d/checked"
+gfortran -std=f2018 -fcheck=all "$d/control.f90" -o "$d/checked"
 "$d/checked" -2
 "$c" build tests/v13/language/control.fplus --cpu -o "$d/main"
 for n in -2 0 1 3.5;do "$d/main" "$n";done

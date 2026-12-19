@@ -1,0 +1,4 @@
+x=input(100,256)
+w=input(256,10)
+b=input(10)
+export(x@w+b)

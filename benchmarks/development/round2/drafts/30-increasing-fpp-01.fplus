@@ -1,0 +1,7 @@
+x=csv64(text_arg(1))[:,0]
+d=ones(len(x))
+for i in range(len(x)):
+    for j in range(i):
+        if x[j]<x[i]:
+            d[i]=max(d[i],d[j]+1)
+print(max(d))

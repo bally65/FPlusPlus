@@ -1,0 +1,71 @@
+# Native calls return a signed status and a payload. The ordinary API never
+# exposes a raw pointer. 0 = OK, 4 = closed, 5 = timeout, 6 = cancellation.
+cstruct SystemValue:
+    code: i32
+    value: i64
+
+def status_message(code: i32) -> str:
+    if code==0:
+        return ""
+    if code==1:
+        return "invalid or expired handle"
+    if code==2:
+        return "resource limit"
+    if code==3:
+        return "out of memory"
+    if code==4:
+        return "closed"
+    if code==5:
+        return "timeout"
+    if code==6:
+        return "cancelled"
+    if code==7:
+        return "busy"
+    if code==8:
+        return "operating system error"
+    if code==9:
+        return "out of range"
+    if code==10:
+        return "wrong owner"
+    if code==11:
+        return "integer overflow"
+    if code==12:
+        return "end of stream"
+    if code==13:
+        return "input or output error"
+    if code==14:
+        return "no such file or directory"
+    if code==15:
+        return "already exists"
+    if code==16:
+        return "access denied"
+    if code==17:
+        return "no row"
+    return "unknown status"
+
+def checked(r: SystemValue) -> Result[i64]:
+    if r.code:
+        return err(status_message(r.code))
+    return ok(r.value)
+
+unsafe extern def counter(which: i32) -> i64 = "fpp_counter"
+
+def handles() -> i64:
+    return counter(0)
+
+cstruct NativeBytes:
+    code: i32
+    length: i32
+    address: ptr
+
+unsafe extern def release_payload(address: ptr) -> void = "fpp_bytes_release"
+unsafe extern def payload_count() -> i64 = "fpp_bytes_in_use"
+
+# Owned return buffers are copied before their native allocation is released.
+def copied(block: NativeBytes) -> Result[bytes]:
+    if block.code:
+        return err(status_message(block.code))
+    defer release_payload(block.address)
+    return ok(unsafe_bytes(block.address,i64(block.length)))
+
+unsafe extern def clock_ns() -> i64 = "fpp_now_ns"

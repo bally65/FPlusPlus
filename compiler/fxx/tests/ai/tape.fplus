@@ -1,0 +1,60 @@
+import autodiff as ad
+
+def step(loss: ad.Var, kind: i32) -> f32:
+    loss_value=ad.forward(loss)
+    assert ad.backward(loss)==0
+    if kind==1:
+        assert ad.sgd(0.025,0.8,0.01)==0
+    else:
+        assert ad.adamw(0.01,0.9,0.999,0.00000001,0.01)==0
+    return loss_value
+
+kind=i32(int_arg(1,1))
+path=text_arg(2)
+assert ad.start(128,16777216)==0
+x=ad.parameter(dynamic([[0.5,-0.25],[0.75,1.0],[-0.7,0.1]]))
+w=ad.parameter(dynamic([[0.25,-0.3,0.9],[-0.5,0.7,0.6]]))
+b=ad.parameter(dynamic([[0.1,-0.2,0.3]]))
+labels=ad.input_var(3,1)
+assert ad.set_value(labels,dynamic([[0],[1],[2]]))==0
+z=ad.linear(x,w,b)
+t=ad.tanh(z)
+p=ad.add(ad.multiply(t,t),ad.add(ad.relu(z),ad.silu(z)))
+score=ad.add(p,ad.sigmoid(ad.transpose(ad.transpose(z))))
+loss=ad.cross_entropy(score,labels)
+before=ad.forward(loss)
+assert ad.backward(loss)==0
+print("loss",before)
+for i in range(3):
+    for j in range(2):
+        print("x",i,j,ad.grad(x,i,j))
+for i in range(2):
+    for j in range(3):
+        print("w",i,j,ad.grad(w,i,j))
+for j in range(3):
+    print("b",0,j,ad.grad(b,0,j))
+for i in range(5):
+    cost=step(loss,kind)
+assert ad.save(path)==0
+assert ad.steps()==5
+assert ad.save(path)!=0
+for i in range(5):
+    cost=step(loss,kind)
+assert ad.steps()==10
+after=ad.forward(loss)
+assert ad.save(path+".full")==0
+assert ad.load(path)==0
+assert ad.steps()==5
+for i in range(5):
+    cost=step(loss,kind)
+assert ad.steps()==10
+restored=ad.forward(loss)
+assert restored==after and restored<before
+assert ad.save(path+".resumed")==0
+assert read_bytes(path+".full")==read_bytes(path+".resumed")
+if file_exists(path+".bad"):
+    assert ad.load(path+".bad")!=0
+    assert ad.steps()==10
+    assert ad.forward(loss)==after
+assert ad.close()==0
+print("replay-pass",after)

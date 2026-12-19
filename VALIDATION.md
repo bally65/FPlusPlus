@@ -1,3 +1,9 @@
+## 1.4 preview validation
+
+[38 M5 suites](compiler/fxx/results/v14/acceptance.log) cover 31 base groups and seven additional M5 groups. The [48-goal review](docs/FPlusPlus_General_Language_Review.md) lists the scope. Full model comparisons, hardware traces and long-running stress tests run separately.
+
+> **1.4 development preview** · See the [current syntax and limits](compiler/fxx/LANGUAGE.md) and [new benchmark](benchmarks/language/README.md). The material below documents 1.3.
+
 # F++ 1.3.0 validation
 
 [Home](README.md) · [繁體中文](VALIDATION.zh-TW.md) · [M5 report](benchmarks/README.md)

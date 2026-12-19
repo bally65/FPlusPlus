@@ -1,0 +1,50 @@
+from linalg import Solve, CSR, solve_dense, solve_cg, valid_csr, apply_csr, poisson1d, multiply_rows
+
+# The first row must be exchanged before the elimination begins.
+a = f64([[0,2,1],[1,-2,-3],[3,-1,2]])
+x = f64([4,-1,2])
+rhs = a@x
+result = solve_dense(a,rhs)
+assert result.ok
+assert max(abs(result.x-x)) < f64(2e-13)
+assert result.residual < f64(2e-13)
+assert rhs == a@x
+bad = solve_dense(f64([[1,2],[2,4]]),f64([3,6]))
+assert not bad.ok
+assert bad.steps == 1
+assert not solve_dense(f64(ones(2,3)),f64(ones(2))).ok
+
+n = i64(1)
+while n <= 129:
+    stencil = poisson1d(n)
+    assert valid_csr(stencil)
+    exact = sin(0.75*f64(arange(n))+1.25)
+    y = apply_csr(stencil, exact)
+    assert y==multiply_rows(stencil,exact)
+    for i in range(n):
+        expected = 2*exact[i]
+        if i>0:
+            expected = expected - exact[i-1]
+        if i+1<f64(n):
+            expected = expected - exact[i+1]
+        assert abs(y[i]-expected) < f64(1e-14)
+    solution = solve_cg(stencil,y,f64(1.e-12),3*n)
+    assert solution.ok
+    assert solution.residual <= f64(1.e-12)*norm(y)
+    assert max(abs(solution.x - exact)) < f64(1.e-9)
+    zero = solve_cg(stencil,f64(zeros(n)),f64(1.e-12),0)
+    assert zero.ok and zero.steps==0
+    n = n*2+1
+
+stencil2 = poisson1d(8)
+limited = solve_cg(stencil2,f64(ones(8)),f64(1.e-12),1)
+assert not limited.ok and limited.message=="iteration limit"
+invalid_columns = stencil2.indices
+invalid_columns[0] = 8
+invalid = CSR(8,8,stencil2.offsets,invalid_columns,stencil2.values)
+assert not valid_csr(invalid)
+assert valid_csr(stencil2)
+opposite = CSR(8,8,stencil2.offsets,stencil2.indices,-stencil2.values)
+wrong_sign = solve_cg(opposite, f64(ones(8)),f64(1.e-12),8)
+assert not wrong_sign.ok and wrong_sign.steps == 0
+print("linear-pass")

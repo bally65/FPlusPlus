@@ -1,0 +1,14 @@
+path = text_arg(1)
+x = csv64(path)
+rows = len(x)
+cols = dim(x, 1)
+a = csv64(path, rows, cols)
+b = csv(1)
+assert rank(x) == 2
+assert x == a
+assert f32(x) == b
+assert size(x) == rows*cols
+save_csv(text_arg(2), transpose(x))
+y = csv64(text_arg(2))
+assert y == transpose(x)
+print("csv-pass", rows, cols)

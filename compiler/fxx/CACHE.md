@@ -1,3 +1,5 @@
+> **F++ 1.4 preview** · For host tools and CPU build caches, see [verified compiler selection](../../docs/toolchain.md) and [reproducible builds](../../docs/reproducible.zh-TW.md).
+
 # Cross-process schedule cache
 
 [Home](../../README.md) · [繁體中文](CACHE.zh-TW.md) · [New M5 timings](../../benchmarks/README.md)

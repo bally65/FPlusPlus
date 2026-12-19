@@ -1,0 +1,13 @@
+from vibration import vibrate
+
+n = int_arg(1,31)
+steps = int_arg(2,2048)
+dt = arg(3,0.015625)
+result = vibrate(n,dt,steps)
+print("interior",n,"steps",steps)
+print("analytic_Hz",result.omega/f64(6.28318530717958647692528))
+print("fft_Hz",result.measured_hz)
+print("max_relative_energy_change",result.energy_error)
+print("max_displacement_error",result.max_error)
+if argc()>3:
+    save_csv(text_arg(4),result.samples)

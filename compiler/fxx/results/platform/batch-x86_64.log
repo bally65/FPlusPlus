@@ -1,0 +1,55 @@
+TOOLCHAIN_READY
+Guest x86_64
+wine-11.21
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+F++ 1.4.0-dev (Windows CPU preview)
+OK (front end)
+PASS Windows translation main
+OK (front end)
+PASS Windows translation control
+OK (front end)
+PASS Windows translation integers
+OK (front end)
+PASS Windows translation recursive
+OK (front end)
+PASS Windows translation tensor_paths
+OK (front end)
+PASS Windows translation fields
+OK (front end)
+PASS Windows translation axis
+PASS negative controls and existing output unchanged
+                    1
+path-ok  1                    13
+axis-pass  1                    11
+                    1
+path-ok  2                    13
+axis-pass  2                    11
+                    2
+path-ok  3                    13
+axis-pass  3                    11
+                    3
+path-ok  4                    13
+axis-pass  4                    11
+                    5
+path-ok  5                    13
+axis-pass  5                    11
+                    8
+path-ok  6                    13
+axis-pass  6                    11
+                   13
+path-ok  7                    13
+axis-pass  7                    11
+                   21
+path-ok  8                    13
+axis-pass  8                    11
+                   34
+path-ok  9                    13
+axis-pass  9                    11
+                   55
+path-ok  10                    13
+axis-pass  10                    11
+PASS Windows batch, native compiler provider, linked executable and test cases
+PASS checked native batch artifacts
+SUITE_EXIT=0

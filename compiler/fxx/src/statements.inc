@@ -1,10 +1,32 @@
+  subroutine add_sourcepoint()
+    integer j,k
+    character(:),allocatable :: file
+    k=0
+    if(watchpoints.and.len_trim(focus_point)>0)then
+      ! Capture locals only at the selected line. Enumerating all locals
+      ! at all points in a generated numerical procedure is quadratic.
+      file=trim(files(owner(ln)))
+      file=file(index(file,'/',back=.true.)+1:)
+      if(file//':'//str(source_line(ln))/=focus_point)return
+      if(focus_unit/=0.and.owner(ln)/=focus_unit)call fail('ambiguous debug focus')
+      focus_unit=owner(ln)
+    end if
+    if(watchpoints)then
+      flow=.true.
+      do j=nb,scope+1,-1
+        if(binding(j)<=0)cycle
+        k=add(node(op='item',a=k,b=binding(j)))
+        text_of(k)%text=trim(names(j))
+      end do
+    end if
+    call event('sourcepoint',k)
+  end subroutine
   subroutine event(op,a,b,t,extra)
     character(*),intent(in)::op
     integer,intent(in)::a
     integer,intent(in),optional::b,extra
     character(*),intent(in),optional::t
     integer k,z
-    if(nv>=size(views))call fail('too many statements')
     z=0
     if(present(b))z=b
     k=add(node(op=op,a=a,b=z))
@@ -16,103 +38,103 @@
   function quoted()result(t)
     character(:),allocatable::t
     character q
+    integer n
     q=next()
     if(q/='"'.and.q/="'")call fail('expected quoted text')
-    idx=idx+1;t=''
-    do while(idx<=len_trim(line(ln)))
-      if(line(ln)(idx:idx)==q)then
+    idx=idx+1;n=0
+    allocate(character(len(line(ln)%text)-idx+1)::t)
+    do while(idx<=len_trim(line(ln)%text))
+      if(line(ln)%text(idx:idx)==q)then
         idx=idx+1
-        if(idx>linecap)return
-        if(line(ln)(idx:idx)/=q)return
+        if(idx>len(line(ln)%text))then
+          t=t(:n);return
+        end if
+        if(line(ln)%text(idx:idx)/=q)then
+          t=t(:n);return
+        end if
       end if
-      t=t//line(ln)(idx:idx);idx=idx+1
+      n=n+1;t(n:n)=line(ln)%text(idx:idx);idx=idx+1
     end do
     call fail('missing closing quote')
   end function
 
   recursive subroutine print_line()
-    character(:),allocatable::t
-    integer k
-    character c
+    integer k,n,j
+    integer,allocatable :: args(:),larger(:)
+    ! Finish argument evaluation (including nested calls that may print)
+    ! before writing the first character of the containing output line.
+    allocate(args(8))
+    n=0
     do
-      c=next()
-      if(c=='"'.or.c=="'")then
-        t=quoted();call event('label',0,t=t)
-      else
-        k=expr(1);call event('display',k)
+      if(n==size(args))then
+        allocate(larger(2*n))
+        larger(:n)=args
+        call move_alloc(larger,args)
       end if
+      k=expr(1)
+      if(v(k)%ty==ptr_kind)call fail('cannot print an opaque pointer')
+      if(is_record(k))call fail('print a struct field')
+      if(is_store(k))call fail('print collection elements individually')
+      if(v(k)%ty==bytes_kind)call fail('print bytes with hex() or decode with str()')
+      n=n+1;args(n)=k
       if(eat(')'))exit
       if(.not.eat(','))call fail('expected ) or ,')
-      if(v(views(nv))%op=='label')then
-        aux(views(nv))=1
-      else
-        if(v(k)%d(1)>0)call fail('array must be the last print argument')
-        aux(views(nv))=1
-      end if
+      if(axes(k)>0)call fail('array must be the last print argument')
+    end do
+    do j=1,n
+      call event('display',args(j))
+      if(j<n)aux(views(nv))=1
     end do
   end subroutine
 
-  recursive subroutine pathspec(t,arg)
-    character(:),allocatable,intent(out)::t
-    integer,intent(out)::arg
+  recursive subroutine pathspec(arg,path)
+    integer,intent(out)::arg,path
     integer j
-    character c
-    c=next();arg=0;t=''
-    if(c=='"'.or.c=="'")then
-      t=quoted()
-      if(len(t)==0.or.len(t)>1024)call fail('invalid path')
+    arg=0;path=0
+    j=expr(1)
+    if(v(j)%ty==text_kind)then
+      path=j
     else
-      j=expr(1);arg=whole(j,.false.)
+      arg=whole(j,.false.)
     end if
   end subroutine
 
   recursive integer function csv_node(op)result(k)
     character(*),intent(in)::op
-    integer arg,d(3),r,j
-    character(:),allocatable::t
+    integer arg,path,d(3),r,j,ids(2),chain,p
+    logical fixed
     if(library)call fail('CSV requires program mode')
-    call pathspec(t,arg)
-    d=0
-    do r=1,2
-      call need(',');j=expr(1);d(r)=whole(j,.false.)
-    end do
+    call pathspec(arg,path)
+    d=0;p=merge(8,4,op=='csv64');chain=0;fixed=.false.
+    if(eat(','))then
+      fixed=.true.
+      do r=1,2
+        if(r==2)call need(',')
+        j=expr(1);ids(r)=j;call require_index(j)
+        if(v(j)%op=='const'.and.v(j)%prec==0)then
+          d(r)=whole(j,.false.)
+        else
+          fixed=.false.
+        end if
+      end do
+      if(.not.fixed)chain=items(ids)
+    end if
     call need(')')
-    k=add(node(op='csv',d=d,prec=merge(8,4,op=='csv64')))
-    aux(k)=arg;text_of(k)%text=t
+    if(fixed)then
+      k=add(node(op='csv',a=path,d=d,prec=p))
+    else
+      k=add(node(op='tensor_csv',a=path,b=chain,prec=p,ty=tensor_type(2,p)))
+    end if
+    aux(k)=arg
   end function
 
   recursive subroutine save_node()
-    integer arg,j
-    character(:),allocatable::t
-    call pathspec(t,arg);call need(',')
+    integer arg,path,j
+    call pathspec(arg,path);call need(',')
     j=expr(1);call need(')')
-    if(v(j)%d(1)==0.or.v(j)%d(3)/=0)call fail('save_csv requires vector or matrix')
-    call event('save',j,t=t,extra=arg)
-  end subroutine
-
-  recursive subroutine range_spec(initial,last,step)
-    integer,intent(out)::initial,last,step
-    integer vals(3),q,j
-    integer(int64) delta,inc
-    call need('(')
-    j=0
-    do
-      if(j==3)call fail('too many arguments to range')
-      q=expr(1)
-      if(v(q)%op/='const'.or.v(q)%prec/=0)call fail('range requires integers')
-      j=j+1;vals(j)=int(v(q)%x)
-      if(eat(')'))exit
-      call need(',')
-    end do
-    initial=0;step=1
-    if(j>=2)initial=vals(1)
-    if(j==3)step=vals(3)
-    if(step==0)call fail('zero step in range')
-    last=vals(min(j,2))
-    delta=int(last,int64)-initial;inc=abs(int(step,int64))
-    if(delta*sign(1,step)>256*inc)call fail('range exceeds 256 unrolled iterations')
-    if(abs(int(last,int64))+inc>huge(0))call fail('range end too large')
-    last=last-sign(1,step)
+    if(axes(j)<1.or.axes(j)>2)call fail('save_csv requires vector or matrix')
+    if(v(j)%ty/=0.and..not.is_dynamic(j))call fail('save_csv requires real elements, convert explicitly')
+    call event('save',j,path,extra=arg)
   end subroutine
 
   subroutine bounds(i,last,margin,beg,finish)
@@ -141,8 +163,8 @@
     if(left==right)then
       k=left;return
     end if
-    if(any(v(left)%d/=v(right)%d))call fail('branches have incompatible shapes')
-    k=add(node(op='join',a=left,b=right,d=v(left)%d,prec=max(4,v(left)%prec,v(right)%prec)))
+    if(.not.same_shape(v(left)%d,v(right)%d))call fail('branches have incompatible shapes')
+    k=add(node(op='join',a=left,b=right,d=v(left)%d,prec=max(4,v(left)%prec,v(right)%prec),ty=result_type(left,right)))
     aux(k)=cond
   end function
 
@@ -151,60 +173,40 @@
     integer,intent(inout)::i
     integer,intent(in)::last,margin
     integer,intent(out)::ret
-    integer::at,beg,finish,cond,base,j,h,k,left_n,right_n,tret,fret
-    integer,allocatable::old(:),left(:),right(:),carry(:),snapshot(:)
-    character(63),allocatable::left_name(:),right_name(:)
+    integer::at,beg,finish,cond,base,j,h,left_n,right_n,tret,fret
+    integer,allocatable::old(:),left(:),right(:)
+    character(symbol_width),allocatable::left_name(:),right_name(:)
     character(:),allocatable::var
     logical haselse
     flow=.true.;at=i;ret=0;base=nb
     allocate(old(base));old=binding(:base)
     if(id=='while')then
-      ! Pre-bind loop-carried variables. Materialize all next values before updating slots.
-      allocate(carry(base),snapshot(base));carry=0;snapshot=0
-      do j=i+1,last
-        if(indent(j)<0)cycle
-        if(indent(j)<=margin)exit
-        ln=j;idx=1;var=ident()
-        if(.not.eat('='))cycle
-        do h=base,scope+1,-1
-          if(names(h)/=var.or.carry(h)/=0)cycle
-          k=old(h)
-          carry(h)=add(node(op='carry',a=k,d=v(k)%d,prec=merge(8,v(k)%prec,v(k)%prec==0)))
-          binding(h)=carry(h)
-          exit
-        end do
+      finish=at
+      do while(finish<last)
+        j=indent(finish+1)
+        if(j>=0.and.j<=margin)exit
+        finish=finish+1
       end do
-      ln=at;idx=margin+6
-      call event('loopstart',0)
-      cond=expr(1)
-      if(v(cond)%d(1)>0)call fail('while condition must be scalar')
+      call begin_loop(at+1,finish,'')
+      call event('loopstart',0);loops(nloops)%start=views(nv)
+      cond=as_condition(expr(1))
+      if(axes(cond)>0)call fail('while condition must be scalar')
       call bounds(i,last,margin,beg,finish)
       call event('loopguard',cond)
       call block_parse(beg,finish,margin+4,tret)
-      if(tret/=0)call fail('return inside while is not supported')
-      do j=scope+1,base
-        if(carry(j)==0)cycle
-        k=binding(j)
-        if(any(v(k)%d/=v(carry(j))%d))call fail('loop changes shape')
-        snapshot(j)=add(node(op='copy',a=k,d=v(k)%d,prec=v(carry(j))%prec))
-        binding(j)=carry(j)
-      end do
-      do j=scope+1,base
-        if(carry(j)/=0)call event('update',snapshot(j),carry(j))
-      end do
-      call event('loopend',0)
-      nb=base;i=finish;ln=i;idx=len_trim(line(i))+1
+      call end_loop()
+      i=finish;ln=i;idx=len(line(i)%text)+1
       return
     end if
-    cond=expr(1)
-    if(v(cond)%d(1)>0)call fail('if condition must be scalar')
+    cond=as_condition(expr(1))
+    if(axes(cond)>0)call fail('if condition must be scalar')
     call bounds(i,last,margin,beg,finish)
     call event('branch',cond)
     call block_parse(beg,finish,margin+4,tret)
     left_n=nb
     allocate(left(left_n),left_name(left_n))
     left=binding(:nb);left_name=names(:nb)
-    nb=base;binding(:base)=old
+    call rewind_locals(base);nb=base;binding(:base)=old
     i=finish;fret=0;haselse=.false.
     if(i<last)then
       if(indent(i+1)==margin)then
@@ -227,18 +229,30 @@
       call block_parse(beg,finish,margin+4,fret)
       i=finish
     end if
-160 if(.not.haselse.and.tret>0.and.i<last)then
+160 if(.not.haselse.and.tret>0.and.i<last.and.return_slot(level)==0)then
       ! A guard return followed by a fall-through body acts as an else.
       call event('otherwise',0)
       call block_parse(i+1,last,margin,fret)
       i=last
     end if
     call event('endbranch',0)
+    if(return_slot(level)/=0.and.(tret/=0.or.fret/=0))then
+      ! A returning branch exits the whole inline body. Only the surviving
+      ! branch contributes bindings to code following this conditional.
+      if(tret/=0.and.fret/=0)then
+        ret=return_slot(level);call rewind_locals(base);nb=base;binding(:base)=old
+      else if(fret/=0)then
+        call rewind_locals(base)
+        nb=left_n;binding(:nb)=left;names(:nb)=left_name
+      end if
+      ln=i;idx=len(line(i)%text)+1
+      return
+    end if
     if((tret==0).neqv.(fret==0))call fail('both if and else must return')
     right_n=nb
     allocate(right(right_n),right_name(right_n))
     right=binding(:nb);right_name=names(:nb)
-    nb=base;binding(:base)=old
+    call rewind_locals(base);nb=base;binding(:base)=old
     if(tret/=0)then
       ret=merged(cond,tret,fret)
     else
@@ -253,5 +267,5 @@
         end do
       end do
     end if
-    ln=i;idx=len_trim(line(i))+1
+    ln=i;idx=len_trim(line(i)%text)+1
   end subroutine

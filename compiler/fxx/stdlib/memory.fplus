@@ -1,0 +1,139 @@
+from system_status import SystemValue, checked, status_message, counter
+
+struct Buffer:
+    handle: i64
+    length: i64
+
+struct View:
+    base: Buffer
+    offset: i64
+    length: i64
+
+struct MatrixStorage:
+    base: Buffer
+    rows: i64
+    columns: i64
+    row_stride: i64
+    column_stride: i64
+
+struct AllocationStats:
+    handles: i64
+    peak_handles: i64
+    live_bytes: i64
+    peak_bytes: i64
+    retained_bytes: i64
+    requests: i64
+    allocations: i64
+    pool_hits: i64
+    limit: i64
+
+cstruct RealValue:
+    code: i32
+    value: f64
+
+unsafe extern def allocate_raw(n: i64, alignment: i64, reuse: i32) -> SystemValue = "fpp_memory_new"
+unsafe extern def release_raw(id: i64) -> SystemValue = "fpp_memory_drop"
+unsafe extern def get_byte(id: i64, offset: i64) -> SystemValue = "fpp_memory_get"
+unsafe extern def set_byte(id: i64, offset: i64, x: i64) -> SystemValue = "fpp_memory_set"
+unsafe extern def get_double(id: i64, offset: i64) -> RealValue = "fpp_real_get"
+unsafe extern def set_double(id: i64, offset: i64, value: f64) -> SystemValue = "fpp_real_set"
+unsafe extern def info(id: i64, which: i32) -> SystemValue = "fpp_memory_info"
+unsafe extern def limit_raw(n: i64) -> SystemValue = "fpp_memory_limit"
+unsafe extern def release_pool() -> SystemValue = "fpp_pool_clear"
+
+def allocate_buffer(n: i64, alignment: i64, reuse: i32) -> Result[Buffer]:
+    id = try(checked(allocate_raw(n,alignment,reuse)))
+    return ok(Buffer(id,n))
+
+def release_buffer(b: Buffer) -> Result[i64]:
+    return checked(release_raw(b.handle))
+
+def clear_pool() -> i64:
+    return release_pool().value
+
+def set_memory_limit(bytes: i64) -> Result[i64]:
+    return checked(limit_raw(bytes))
+
+def allocation_stats() -> AllocationStats:
+    return AllocationStats(counter(0),counter(1),counter(2),counter(3),counter(4),counter(5),counter(6),counter(7),counter(8))
+
+def aligned(b: Buffer) -> i64:
+    return info(b.handle,2).value
+
+def borrow(b: Buffer, start: i64, n: i64) -> Result[View]:
+    actual = try(checked(info(b.handle,0)))
+    if start<0 or n<0 or n>actual or start>actual-n:
+        return err("out of range")
+    return ok(View(b,start,n))
+
+def read_byte(v: View, i: i64) -> Result[i64]:
+    if i<0 or i>=v.length or v.offset<0 or i>i64(9223372036854775807)-v.offset:
+        return err("out of range")
+    return checked(get_byte(v.base.handle,v.offset+i))
+
+def write_byte(v: View, i: i64, value: i64) -> Result[i64]:
+    if i<0 or i>=v.length or v.offset<0 or i>i64(9223372036854775807)-v.offset:
+        return err("out of range")
+    return checked(set_byte(v.base.handle,v.offset+i,value))
+
+# Padding rounds the leading dimension up to an alignment boundary.
+def allocate_matrix(rows: i64, columns: i64, column_major: i32, alignment: i64, reuse: i32) -> Result[MatrixStorage]:
+    if rows<1 or columns<1 or alignment<8 or alignment>1048576 or bit_and(alignment,alignment-1):
+        return err("out of range")
+    if rows>1073741824 or columns>1073741824:
+        return err("resource limit")
+    if column_major:
+        pitch = ((rows*8+alignment-1)//alignment)*alignment
+        if pitch>i64(9223372036854775807)//columns:
+            return err("resource limit")
+        b = try(allocate_buffer(pitch*columns,alignment,reuse))
+        return ok(MatrixStorage(b,rows,columns,8,pitch))
+    row_bytes = ((columns*8+alignment-1)//alignment)*alignment
+    if row_bytes>i64(9223372036854775807)//rows:
+        return err("resource limit")
+    data = try(allocate_buffer(row_bytes*rows,alignment,reuse))
+    return ok(MatrixStorage(data,rows,columns,row_bytes,8))
+
+def position(a: MatrixStorage, i: i64, j: i64) -> Result[i64]:
+    if i<0 or j<0 or i>=a.rows or j>=a.columns or a.row_stride<8 or a.column_stride<8:
+        return err("out of range")
+    bound = i64(9223372036854775807)
+    if i>bound//a.row_stride or j>(bound-i*a.row_stride)//a.column_stride:
+        return err("out of range")
+    return ok(i*a.row_stride+j*a.column_stride)
+
+def load(a: MatrixStorage, i: i64, j: i64) -> Result[f64]:
+    pos = try(position(a,i,j))
+    r = get_double(a.base.handle,pos)
+    if r.code:
+        return err(status_message(r.code))
+    return ok(r.value)
+
+def store(a: MatrixStorage, i: i64, j: i64, value: f64) -> Result[i64]:
+    pos = try(position(a,i,j))
+    return checked(set_double(a.base.handle,pos,value))
+
+# A nested view cannot extend past its parent, even when more bytes are
+# available in the underlying buffer. Verify the live allocation as well.
+def subview(parent: View, start: i64, length: i64) -> Result[View]:
+    if parent.offset<0 or parent.length<0 or start<0 or length<0:
+        return err("out of range")
+    if length>parent.length or start>parent.length-length:
+        return err("out of range")
+    live=try(borrow(parent.base,parent.offset,parent.length))
+    return borrow(live.base,live.offset+start,length)
+
+# These scopes own the allocation. The callback borrows the view. An
+# ordinary return or a propagated Result error triggers the same cleanup.
+def with_buffer(n: i64, alignment: i64, reuse: i32, apply: fn[View,Result[i64]]) -> Result[i64]:
+    allocation=try(allocate_buffer(n,alignment,reuse))
+    defer release_buffer(allocation)
+    window=try(borrow(allocation,0,n))
+    answer=try(apply(window))
+    return ok(answer)
+
+def with_matrix(rows: i64, columns: i64, column_major: i32, alignment: i64, reuse: i32, apply: fn[MatrixStorage,Result[f64]]) -> Result[f64]:
+    matrix=try(allocate_matrix(rows,columns,column_major,alignment,reuse))
+    defer release_buffer(matrix.base)
+    answer=try(apply(matrix))
+    return ok(answer)

@@ -1,3 +1,5 @@
+> **1.4 開發預覽版**　以下保留 1.3 操作紀錄。新版請看[語法與相容性](compiler/fxx/LANGUAGE.zh-TW.md)和[實測及驗收結果](docs/FPlusPlus_General_Language_Review.md)。
+
 # 用 F++ 1.3 完成一個數值專案
 
 ## 從 CSV 到可執行檔

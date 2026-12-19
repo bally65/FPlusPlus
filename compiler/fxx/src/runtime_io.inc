@@ -1,0 +1,121 @@
+  ! The launcher supplies the installed runtime directory. Emit a self-contained
+  ! program, so an exported host source does not depend on the installation.
+  subroutine runtime_part(file,leaf)
+    character(*),intent(in),optional::leaf
+    logical omit
+    integer pos
+    character(*),intent(in)::file
+    character(4096) root,buffer
+    integer rc,fd
+    omit=.false.
+    call get_environment_variable('FPLUS_RUNTIME',root,status=rc)
+    if(rc/=0.or.len_trim(root)==0)root='src/runtime'
+    open(newunit=fd,file=trim(root)//'/'//file,status='old',action='read',iostat=rc)
+    if(rc/=0)call fail('cannot locate runtime file '//file)
+    do
+      read(fd,'(a)',iostat=rc)buffer
+      if(rc<0)exit
+      if(rc>0)call fail('cannot read runtime file '//file)
+      if(present(leaf))then
+        ! Specialize the CPU leaf at emission time. No address of a nested
+        ! procedure is taken and the resulting host needs no stack trampoline.
+        if(buffer=='interface')omit=.true.
+        if(omit)then
+          if(buffer=='end interface')omit=.false.
+          cycle
+        end if
+        pos=index(buffer,'call leaf(')
+        if(pos>0)buffer=buffer(:pos+4)//leaf//trim(buffer(pos+9:))
+      end if
+      call put(trim(buffer))
+    end do
+    close(fd)
+  end subroutine
+  function int_token(i)result(t)
+    integer,intent(in)::i
+    character(:),allocatable::t
+    character(32)s
+    if(v(i)%ty>16)then
+      write(s,'(i0)')v(i)%ival
+      t='('//trim(s)//'_16)'
+      return
+    end if
+    if(v(i)%ival==-huge(1_int64)-1_int64)then
+      t='(-9223372036854775807_8-1_8)'
+    else
+      write(s,'(i0)')v(i)%ival
+      t='('//trim(s)//'_8)'
+    end if
+    if(v(i)%ty<8)t='int('//t//','//str(v(i)%ty)//')'
+  end function
+  function location(i)result(t)
+    integer,intent(in)::i
+    character(:),allocatable::t
+    t=str(source_line(v(i)%origin))
+  end function
+  function integer_expression(i,x,y)result(s)
+    integer,intent(in)::i
+    character(*),intent(in)::x,y
+    character(:),allocatable::s,tail
+    if(v(i)%ty>16)then
+      tail=','//str(v(i)%ty-16)//','//location(i)//')'
+      select case(v(i)%op)
+      case('iop')
+        s='checked_u('//str(aux(i))//',int('//x//',16),int('//y//',16)'//tail
+      case('icast')
+        if(v(v(i)%a)%ty>0)then
+          s='narrow_u(int('//x//',16)'//tail
+        else
+          s='integral_u(real('//x//',8)'//tail
+        end if
+      case('bit_not')
+        s='ibits(not('//x//'),0,'//str(8*(v(i)%ty-16))//')'
+      case('popcount')
+        s='int(popcnt('//x//'),16)'
+      case('iabs')
+        s=x
+      case default
+        call fail('internal unsigned expression')
+      end select
+      return
+    end if
+    tail=','//str(v(i)%ty)//','//location(i)//')'
+    select case(v(i)%op)
+    case('iop')
+      select case(aux(i))
+      case(6,7,8,12,13)
+        select case(aux(i))
+        case(6);s='iand'
+        case(7);s='ior'
+        case(8);s='ieor'
+        case(12);s='min'
+        case(13);s='max'
+        end select
+        s=s//'(int('//x//',8),int('//y//',8))'
+      case default
+        if(v(v(i)%b)%ty>16)then
+          s='checked_i('//str(aux(i))//',int('//x//',8),narrow_i('//y//',8,'//location(i)//')'//tail
+        else
+          s='checked_i('//str(aux(i))//',int('//x//',8),int('//y//',8)'//tail
+        end if
+      end select
+    case('icast')
+      if(v(v(i)%a)%ty>0)then
+        s='narrow_i(int('//x//',16)'//tail
+      else
+        s='integral_i(real('//x//',8)'//tail
+      end if
+    case('iabs')
+      s='narrow_i(abs(int('//x//',16))'//tail
+    case('bit_not')
+      s='not(int('//x//',8))'
+    case('popcount')
+      s='popcnt(int('//x//','//str(v(i)%ty)//'))'
+    case('realdiv')
+      s='(real('//x//',8)/real('//y//',8))'
+      return
+    case default
+      call fail('internal integer expression')
+    end select
+    s='int('//s//','//str(v(i)%ty)//')'
+  end function

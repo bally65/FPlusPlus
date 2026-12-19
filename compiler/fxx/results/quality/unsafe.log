@@ -1,0 +1,3 @@
+PASS source location, strings, comments, unused body, direct and transitive imports, separate cache keys
+PASS explicit link refusal, locked package check and cache separation
+PASS verified ordinary, JSON, tensor and bootstrap programs

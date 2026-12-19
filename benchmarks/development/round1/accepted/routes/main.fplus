@@ -1,0 +1,14 @@
+a=csv64(text_arg(1))
+n=len(a)
+d=f64(ones(n))*10000
+d[0]=0
+for step in range(n):
+    for i in range(n):
+        for j in range(n):
+            if a[i,j]>=0:
+                d[j]=min(d[j],d[i]+a[i,j])
+count=sum(d<10000)
+for k in range(n):
+    if d[k]>=10000:
+        d[k]=0
+print(count,sum(d),max(d))

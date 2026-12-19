@@ -1,0 +1,103 @@
+# A tape belongs to one program thread. Starting a new tape retires old handles.
+struct Var:
+    id: i64
+
+unsafe extern def start(nodes: i64, bytes_limit: i64) -> i32 = "fpp_ad_start"
+unsafe extern def close() -> i32 = "fpp_ad_close"
+unsafe extern def counter(which: i32) -> i64 = "fpp_ad_counter"
+unsafe extern def leaf(rows: i64, cols: i64, learn: i32) -> i64 = "fpp_ad_leaf"
+unsafe extern def assign(handle: i64, rows: i64, cols: i64, data: tensor[f32,2]) -> i32 = "fpp_ad_set"
+unsafe extern def operator_id(op: i32, a: i64, b: i64) -> i64 = "fpp_ad_op"
+unsafe extern def forward_raw(handle: i64) -> f32 = "fpp_ad_eval"
+unsafe extern def read_raw(handle: i64, i: i64, j: i64, grad: i32) -> f32 = "fpp_ad_read"
+unsafe extern def derivative(handle: i64) -> i32 = "fpp_ad_backward"
+unsafe extern def update(method: i32, rate: f32, b1: f32, b2: f32, eps: f32, decay: f32) -> i32 = "fpp_ad_step"
+unsafe extern def snapshot(mode: i32, path: bytes) -> i32 = "fpp_ad_snapshot"
+unsafe extern def dataset(images: bytes, labels: bytes, indices: bytes) -> i32 = "fpp_ad_data"
+unsafe extern def gather(x: i64, labels: i64, offset: i64) -> i32 = "fpp_ad_batch"
+unsafe extern def class_raw(x: i64, row: i64) -> i64 = "fpp_ad_argmax"
+unsafe extern def count_hits(x: i64, labels: i64) -> i64 = "fpp_ad_hits"
+
+def input_var(rows: i64, columns: i64) -> Var:
+    return Var(leaf(rows,columns,0))
+
+def parameter(v: tensor[f32,2]) -> Var:
+    node=leaf(dim(v,0),dim(v,1),1)
+    ok=assign(node,dim(v,0),dim(v,1),v)
+    assert ok==0
+    return Var(node)
+
+def set_value(x: Var, v: tensor[f32,2]) -> i32:
+    return assign(x.id,dim(v,0),dim(v,1),v)
+
+def matmul(x: Var, w: Var) -> Var:
+    return Var(operator_id(2,x.id,w.id))
+
+def add(x: Var, y: Var) -> Var:
+    return Var(operator_id(3,x.id,y.id))
+
+def relu(x: Var) -> Var:
+    return Var(operator_id(4,x.id,0))
+
+def multiply(x: Var, y: Var) -> Var:
+    return Var(operator_id(5,x.id,y.id))
+
+def tanh(x: Var) -> Var:
+    return Var(operator_id(6,x.id,0))
+
+def cross_entropy(logits: Var, labels: Var) -> Var:
+    return Var(operator_id(7,logits.id,labels.id))
+
+def mse(x: Var, y: Var) -> Var:
+    return Var(operator_id(8,x.id,y.id))
+
+def sigmoid(x: Var) -> Var:
+    return Var(operator_id(9,x.id,0))
+
+def silu(x: Var) -> Var:
+    return Var(operator_id(10,x.id,0))
+
+def transpose(x: Var) -> Var:
+    return Var(operator_id(11,x.id,0))
+
+def linear(x: Var, w: Var, bias: Var) -> Var:
+    return add(matmul(x,w),bias)
+
+def forward(x: Var) -> f32:
+    return forward_raw(x.id)
+
+def backward(x: Var) -> i32:
+    return derivative(x.id)
+
+def value(x: Var, i: i64, j: i64) -> f32:
+    return read_raw(x.id,i,j,0)
+
+def grad(x: Var, i: i64, j: i64) -> f32:
+    return read_raw(x.id,i,j,1)
+
+def sgd(lr: f32, momentum: f32, weight_decay: f32) -> i32:
+    return update(1,lr,momentum,0,0,weight_decay)
+
+def adamw(lr: f32, beta1: f32, beta2: f32, eps: f32, weight_decay: f32) -> i32:
+    return update(2,lr,beta1,beta2,eps,weight_decay)
+
+def save(path: str) -> i32:
+    return snapshot(1,bytes(path))
+
+def load(path: str) -> i32:
+    return snapshot(0,bytes(path))
+
+def batch(x: Var, labels: Var, offset: i64) -> i32:
+    return gather(x.id,labels.id,offset)
+
+def correct(x: Var, labels: Var) -> i64:
+    return count_hits(x.id,labels.id)
+
+def steps() -> i64:
+    return counter(0)
+
+def storage_bytes() -> i64:
+    return counter(1)
+
+def classify(x: Var, row: i64) -> i64:
+    return class_raw(x.id,row)

@@ -1,0 +1,166 @@
+# Standalone FP64 solvers. No vendor BLAS or LAPACK calls.
+struct Solve:
+    ok: i32
+    x: tensor[f64,1]
+    steps: i64
+    residual: f64
+    message: str
+
+struct CSR:
+    rows: i64
+    columns: i64
+    offsets: list[i64]
+    indices: list[i64]
+    values: tensor[f64,1]
+
+def solve_dense(a: tensor[f64,2], b: tensor[f64,1]) -> Solve:
+    n = len(b)
+    x = f64(zeros(n))
+    if len(a) != n or dim(a,1) != n:
+        return Solve(0,x,0,-1,"expected square matrix and matching right-hand side")
+    lu = a
+    rhs = b
+    if sum(isfinite(a)) != f64(n*n) or sum(isfinite(b)) != f64(n):
+        return Solve(0,x,0,-1,"nonfinite input")
+    floor_value = f64(n)*f64(2.220446049250313e-16)*max(abs(a))
+    for k in range(n):
+        row = k
+        pivot = abs(lu[k,k])
+        for i in range(k+1,n):
+            value = abs(lu[i,k])
+            if value > pivot:
+                row = i
+                pivot = value
+        if pivot <= floor_value:
+            return Solve(0,x,i64(k),-1,"singular or ill-conditioned pivot")
+        if row != k:
+            for j in range(k,n):
+                tmp = lu[k,j]
+                lu[k,j] = lu[row,j]
+                lu[row,j] = tmp
+            t = rhs[k]
+            rhs[k] = rhs[row]
+            rhs[row] = t
+        for i in range(k+1,n):
+            multiplier = lu[i,k] / lu[k,k]
+            lu[i,k] = 0
+            for j in range(k+1,n):
+                lu[i,j] = lu[i,j] - multiplier*lu[k,j]
+            rhs[i] = rhs[i] - multiplier*rhs[k]
+    for i in range(n-1,-1,-1):
+        remainder = rhs[i]
+        for j in range(i+1,n):
+            remainder = remainder - lu[i,j]*x[j]
+        x[i] = remainder / lu[i,i]
+    residual = norm(a@x-b)
+    if not isfinite(residual):
+        return Solve(0,x,n,-1,"nonfinite solution")
+    return Solve(1,x,n,residual,"")
+
+def valid_csr(a: CSR) -> i32:
+    ptr = a.offsets
+    cols = a.indices
+    vals = a.values
+    if a.rows <= 0 or a.columns <= 0:
+        return 0
+    if len(ptr) != a.rows+1 or len(cols) != len(vals):
+        return 0
+    if ptr[0] != 0 or ptr[-1] != len(vals):
+        return 0
+    for i in range(a.rows):
+        if ptr[i] < 0 or ptr[i] > ptr[i+1]:
+            return 0
+    for j in range(len(cols)):
+        if cols[j] < 0 or cols[j] >= a.columns or not isfinite(vals[j]):
+            return 0
+    return 1
+
+def apply_csr(a: CSR, x: tensor[f64,1]) -> tensor[f64,1]:
+    assert valid_csr(a)
+    return multiply_csr(a,x)
+
+# Check the structural invariants once per matrix before repeated use.
+def multiply_csr(a: CSR, x: tensor[f64,1]) -> tensor[f64,1]:
+    assert len(x) == a.columns
+    return csr_mv64(a.offsets,a.indices,a.values,x)
+
+# Portable F++ loop used for independent tests of the Fortran primitive.
+def multiply_rows(a: CSR, x: tensor[f64,1]) -> tensor[f64,1]:
+    assert valid_csr(a) and len(x)==a.columns
+    ptr = a.offsets
+    cols = a.indices
+    vals = a.values
+    result = f64(zeros(a.rows))
+    for i in range(a.rows):
+        dot_row = f64(0)
+        for j in range(ptr[i],ptr[i+1]):
+            dot_row = dot_row + vals[j]*x[cols[j]]
+        result[i] = dot_row
+    return result
+
+# Symmetric positive-definite input is required for conjugate gradients.
+# On convergence, recompute the true Euclidean residual in the original system.
+def solve_cg(a: CSR, b: tensor[f64,1], rtol: f64, max_steps: i64) -> Solve:
+    n = len(b)
+    x = f64(zeros(n))
+    if not valid_csr(a) or a.columns != n or a.rows != n:
+        return Solve(0,x,0,-1,"invalid CSR dimensions or data")
+    if max_steps < 0 or rtol <= 0 or not isfinite(rtol):
+        return Solve(0,x,0,-1,"invalid solver parameters")
+    rhs_norm = norm(b)
+    if not isfinite(rhs_norm):
+        return Solve(0,x,0,-1,"nonfinite right-hand side")
+    if rhs_norm == 0:
+        return Solve(1,x,0,0,"")
+    residual = b
+    direction = residual
+    rr = dot(residual,residual)
+    tolerance = rtol*rhs_norm
+    for step in range(max_steps):
+        y = multiply_csr(a,direction)
+        denom = dot(direction,y)
+        if denom <= 0 or not isfinite(denom):
+            return Solve(0,x,i64(step),norm(residual),"nonpositive or nonfinite curvature")
+        alpha = rr / denom
+        x = x + alpha*direction
+        residual = residual - alpha*y
+        next_rr = dot(residual,residual)
+        if not isfinite(next_rr):
+            return Solve(0,x,i64(step+1),-1,"nonfinite update")
+        if sqrt(next_rr) <= tolerance:
+            residual = b - multiply_csr(a,x)
+            actual = norm(residual)
+            if actual <= tolerance:
+                return Solve(1,x,i64(step+1),actual,"")
+            # Restart after a misleading recursively updated residual.
+            direction = residual
+            rr = dot(residual,residual)
+            continue
+        direction = residual + (next_rr/rr)*direction
+        rr = next_rr
+    return Solve(0,x,max_steps,norm(b-multiply_csr(a,x)),"iteration limit")
+
+# Discrete one-dimensional Dirichlet Laplacian with tridiagonal CSR.
+def poisson1d(n: i64) -> CSR:
+    assert n > 0
+    ptr = list[i64]()
+    col = list[i64]()
+    vals = f64(zeros(3*n-2))
+    ptr.append(0)
+    value_pos = i64(0)
+    row = i64(0)
+    while row < n:
+        if row > 0:
+            col.append(row-1)
+            vals[value_pos] = -1
+            value_pos = value_pos + 1
+        col.append(row)
+        vals[value_pos] = 2
+        value_pos = value_pos + 1
+        if row+1 < n:
+            col.append(row+1)
+            vals[value_pos] = -1
+            value_pos = value_pos + 1
+        ptr.append(value_pos)
+        row = row + 1
+    return CSR(n,n,ptr,col,vals)

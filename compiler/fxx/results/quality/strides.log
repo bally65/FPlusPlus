@@ -1,0 +1,7 @@
+PASS debug 72 walks, 382472 exact outputs and zero-step rejection
+PASS cpu 72 walks, 382472 exact outputs and zero-step rejection
+PASS llvm 72 walks, 382472 exact outputs and zero-step rejection
+PASS incremental 72 walks, 382472 exact outputs and zero-step rejection
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: note: see the '-flto' option documentation for more information
+PASS lto 72 walks, 382472 exact outputs and zero-step rejection

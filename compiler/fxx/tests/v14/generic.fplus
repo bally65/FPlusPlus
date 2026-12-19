@@ -1,0 +1,43 @@
+import typed_helpers as lib
+from typed_helpers import rows as column, euclid as gcd
+import json
+from json import json_parse as parse
+struct Apple:
+    price: f64
+    colour: str
+
+struct Tool:
+    name: str
+    price: f64
+
+def invoice(x: Tool) -> f64:
+    return lib.compose_prices(x,2,f64(1.25))
+
+def count_nodes(x: json.JsonDoc) -> i64:
+    return len(x.values)
+
+item = Apple(2,"red")
+other = Tool("socket",4)
+assert lib.subtotal(item,3) == 6
+assert lib.subtotal(other,4) == 16
+assert invoice(other)==10
+assert lib.identity("中文")=="中文"
+assert lib.identity(other).price==4
+assert lib.scale(i64(7),i64(3))==21
+assert lib.scale(i32(9),i32(8))==72
+assert lib.scale(f32(2),f32(3))==6
+assert lib.scale(f64(7),f64(5))==35
+assert gcd(i64(105),i64(28))==7
+assert gcd(i8(12),i8(4))==4
+list1 = list[str]()
+list1.append("白")
+assert lib.first(list1)=="白"
+list2 = list[i32]()
+list2.append(49)
+assert lib.first(list2)==49
+assert column(f64([[1,2],[3,4]]))==f64([1,3])
+assert column(ones(4,2))==ones(4)
+assert lib.only_second("value",i64(17))==17
+assert count_nodes(parse('{"color":["red","green"]}'))==4
+assert json.json_parse("[]").ok
+print("generic-pass")

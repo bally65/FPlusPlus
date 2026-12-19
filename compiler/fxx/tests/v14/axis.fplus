@@ -1,0 +1,31 @@
+# Runtime axes, static source arrays, rank changes and broadcasting.
+rows=int_arg(1,4)
+cols=int_arg(2,3)
+x=reshape(f64(arange(rows*cols)),rows,cols)
+axis=int_arg(3,-1)
+s=sum(x,axis=axis)
+assert len(s)==rows
+avg=mean(x,axis=0)
+assert len(avg)==cols
+row_avg=mean(x,axis=-1,keepdims=1)
+assert dim(row_avg,0)==rows and dim(row_avg,1)==1
+assert max(abs(mean(x-avg,axis=0)))<1e-12
+assert max(abs(sum(x-row_avg,axis=1)))<1e-12
+assert max(abs(min(x,axis=axis)-x[:,0]))==0
+assert max(abs(max(x,axis=1)-x[:,cols-1]))==0
+assert sum(argmin(x,axis=1))==0
+assert max(abs(argmax(x,axis=axis)-f64(cols-1)))==0
+assert max(abs(s-row_avg[:,0]*f64(cols)))<1e-12
+assert abs(mean(avg,axis=0)-mean(x))<1e-12
+v=f64([1,2,3,4])
+assert sum(v,axis=-1)==10 and mean(v,axis=0)==2.5
+assert abs(variance(v,axis=0)-f64(1.25))<1e-14
+assert abs(norm(v,axis=0)-sqrt(f64(30)))<1e-14
+assert abs(stddev(v,axis=0)**2-f64(1.25))<1e-14
+tie=f64([[3,1,1],[2,2,1]])
+assert argmin(tie,axis=1)[0]==1
+assert argmax(tie,axis=1)[1]==0
+assert sum(mean(tie,axis=1,keepdims=1))>3
+assert abs(norm(v*f64(1e-220),axis=0)/f64(1e-220)-sqrt(f64(30)))<1e-13
+assert abs(norm(v*f64(1e+230),axis=0)/f64(1e+230)-sqrt(f64(30)))<1e-13
+print("axis-pass",rows,cols)

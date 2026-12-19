@@ -1,0 +1,93 @@
+# FP64 complex data are n rows of [real, imaginary]. A plan stores roots and
+# the length-specific chirp spectrum. It has no mutable or global scratch.
+struct FourierPlan:
+    length: i64
+    inverse: i64
+    roots: tensor[f64,2]
+    back: tensor[f64,2]
+    phase: tensor[f64,2]
+    spectrum: tensor[f64,2]
+
+def roots64(n: i64, inverse: i64) -> tensor[f64,2]:
+    assert n > 0 and bit_and(n,n-1)==0
+    height = max(n//2,i64(1))
+    roots = f64(zeros(height,2))
+    angle = f64(-6.283185307179586476925286766559) / f64(n)
+    if inverse:
+        angle = -angle
+    for k in range(height):
+        roots[k,0] = cos(angle*k)
+        roots[k,1] = sin(angle*k)
+    return roots
+
+def fourier_plan(n: i64, inverse: i64) -> FourierPlan:
+    assert n > 0 and (inverse == 0 or inverse == 1)
+    empty = f64(zeros(i64(1),2))
+    if bit_and(n,n-1)==0:
+        return FourierPlan(n,inverse,roots64(n,inverse),empty,empty,empty)
+    m = i64(1)
+    while m < 2*n-1:
+        m = m*2
+    forward = roots64(m,0)
+    backward = roots64(m,1)
+    phase = f64(zeros(n,2))
+    chirp = f64(zeros(m,2))
+    theta = f64(-3.14159265358979323846)/f64(n)
+    if inverse:
+        theta = -theta
+    for j in range(n):
+        k = i64(j)
+        arg = theta*f64((k*k)%(2*n))
+        x = cos(arg)
+        y = sin(arg)
+        phase[j,0] = x
+        phase[j,1] = y
+        chirp[j,0] = x
+        chirp[j,1] = -y
+        if j>0:
+            chirp[m-k,0] = x
+            chirp[m-k,1] = -y
+    return FourierPlan(n,inverse,forward,backward,phase,fft_radix2(chirp,forward))
+
+def fourier(p: FourierPlan, z: tensor[f64,2]) -> tensor[f64,2]:
+    n = p.length
+    assert len(z)==n and dim(z,1)==2
+    if bit_and(n,n-1)==0:
+        out = fft_radix2(z,p.roots)
+        if p.inverse:
+            return out/f64(n)
+        return out
+    m = len(p.spectrum)
+    c = p.phase
+    f = p.spectrum
+    padded = f64(zeros(m,2))
+    for j in range(n):
+        padded[j,0] = z[j,0]*c[j,0]-z[j,1]*c[j,1]
+        padded[j,1] = z[j,0]*c[j,1]+z[j,1]*c[j,0]
+    a = fft_radix2(padded,p.roots)
+    b = f64(zeros(m,2))
+    for j in range(m):
+        b[j,0] = a[j,0]*f[j,0]-a[j,1]*f[j,1]
+        b[j,1] = a[j,0]*f[j,1]+a[j,1]*f[j,0]
+    conv = fft_radix2(b,p.back)/f64(m)
+    result = f64(zeros(n,2))
+    for j in range(n):
+        result[j,0] = c[j,0]*conv[j,0]-c[j,1]*conv[j,1]
+        result[j,1] = c[j,0]*conv[j,1]+c[j,1]*conv[j,0]
+    if p.inverse:
+        return result/f64(n)
+    return result
+
+def fft(z: tensor[f64,2]) -> tensor[f64,2]:
+    return fourier(fourier_plan(len(z),0),z)
+
+def ifft(z: tensor[f64,2]) -> tensor[f64,2]:
+    return fourier(fourier_plan(len(z),1),z)
+
+def power_spectrum(x: tensor[f64,1]) -> tensor[f64,1]:
+    n = len(x)
+    z = f64(zeros(n,2))
+    for i in range(n):
+        z[i,0] = x[i]
+    y = fft(z)
+    return (y[:,0]**2+y[:,1]**2)/f64(n)

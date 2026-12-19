@@ -4,6 +4,7 @@ emulate -LR zsh
 setopt errexit nounset pipefail
 fail() { print -ru2 -- "F++: $1"; exit 2; }
 action=install
+if [[ ${1:-} == --upgrade ]]; then action=upgrade;shift;fi
 if [[ ${1:-} == --uninstall ]]; then action=uninstall; shift; fi
 if (( $# != 2 )) || [[ "$1" != --prefix || -z "$2" ]]; then
   fail "usage: ./$action.sh --prefix DIR"
@@ -38,12 +39,14 @@ inventory() {
 }
 
 setopt extendedglob
-if [[ $action == uninstall ]]; then
+if [[ $action == uninstall || $action == upgrade ]]; then
   [[ -f "$slot/.fplus.sha256" && -L "$link" && "$(readlink "$link")" == "$relative" ]] ||
     fail 'missing installation marker or launcher differs'
   # First collect and validate before changing any path.
   (cd "$slot"; inventory) | cmp -s - "$slot/.fplus.sha256" ||
     fail 'installed files changed; move added files or restore originals before uninstalling'
+fi
+if [[ $action == uninstall ]];then
   files=("$slot"/**/*(ND.))
   dirs=("$slot"/**/*(ND/))
   rm -- "$link" "${files[@]}"
@@ -54,8 +57,10 @@ if [[ $action == uninstall ]]; then
   exit 0
 fi
 
-[[ ! -e "$link" && ! -L "$link" ]] || fail "refusing to overwrite $link"
-[[ ! -e "$slot" ]] || fail "refusing to overwrite $slot"
+if [[ $action != upgrade ]];then
+  [[ ! -e "$link" && ! -L "$link" ]] || fail "refusing to overwrite $link"
+  [[ ! -e "$slot" ]] || fail "refusing to overwrite $slot"
+fi
 mkdir -p "$prefix/bin" "$prefix/lib"
 stage=$(mktemp -d "$prefix/lib/.fplus.XXXXXXXX")
 trap '[[ ! -d "$stage" ]] || rm -rf -- "$stage"' EXIT
@@ -66,8 +71,12 @@ trap '[[ ! -d "$stage" ]] || rm -rf -- "$stage"' EXIT
            compiler/{fgpu,fgpu.inc,f2air.f90,objc_rt.f90,fgnax.metal}
            compiler/tests/kernels/*.f90(.)
            compiler/fxx/{fpp,fxx,fxx.f90}
-           compiler/fxx/src/**/*.(f90|inc|sh|py)(.)
+           compiler/fxx/src/**/*.(f90|F90|inc|sh|py|c|h)(.)
            compiler/fxx/stdlib/*.fplus(.)
+           compiler/fxx/tools/*.fplus(.)
+           compiler/fxx/tools/lsp/*.(fplus|f90)(.)
+           compiler/fxx/tools/bootstrap/*.(fplus|f90)(.)
+           compiler/fxx/tools/bootstrap/{self.sh,KIT.md}
            compiler/fxx/samples/*.fplus(.))
   for file in "${sources[@]}"; do
     [[ -f "$file" && ! -L "$file" ]] || fail "invalid source $file"
@@ -78,9 +87,21 @@ trap '[[ ! -d "$stage" ]] || rm -rf -- "$stage"' EXIT
 (cd "$stage"; inventory >.fplus.sha256)
 "$stage/fpp" doctor
 # A successful doctor proves compilation works through the installed layout.
-[[ ! -e "$slot" && ! -L "$slot" ]] || fail 'installation path changed'
-mv "$stage" "$slot"
-ln -s "$relative" "$link"
+if [[ $action == upgrade ]];then
+  [[ -L "$link" && "$(readlink "$link")" == "$relative" && ! -L "$slot" ]] || fail 'installation changed'
+  (cd "$slot"; inventory) | cmp -s - "$slot/.fplus.sha256" || fail 'installation changed during build'
+  backup=$(mktemp -d "$prefix/lib/.fpp-backup.XXXXXXXX")
+  mv "$slot" "$backup/fplusplus"
+  if ! mv "$stage" "$slot";then
+    mv "$backup/fplusplus" "$slot"
+    fail 'could not activate the new version, original restored'
+  fi
+  print -r -- "Previous installation saved in $backup/fplusplus"
+else
+  [[ ! -e "$slot" && ! -L "$slot" ]] || fail 'installation path changed'
+  mv "$stage" "$slot"
+  ln -s "$relative" "$link"
+fi
 print -r -- "Installed $link"
 print -r -- 'For this shell:'
 print -r -- "  export PATH=${(q)prefix}/bin:\"\$PATH\""

@@ -1,0 +1,10 @@
+machine=arm64
+macOS=27.2.1
+condition=pilot
+GNU Fortran (Homebrew GCC 16.2.0) 16.2.0
+Homebrew flang version 23.1.7
+F++ 1.4.0-dev (Fortran compiler, language preview)
+run.py=bf28ad390414757e411243d8242ccd2250eb4ad11e44279d838fa2cfa5a16fa0
+programs.py=25fac2a50c5beaf465ab1af592bcb6d670c72f120687d3dcea5e99a1ab541bb8
+plan.md=34bfe2efe91fc220141783a25dc7b70c489312e7b5c2afdb80dc34a06912298a
+affine.f90=1e1873bda147037295d1819ebbcec0a497f9c27f9d08dcf2f0f8fda74db76d9c

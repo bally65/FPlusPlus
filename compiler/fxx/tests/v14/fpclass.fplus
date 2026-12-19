@@ -1,0 +1,31 @@
+zero = arg(1,0)
+negative = -zero
+big = f64(1)/zero
+minus = f64(1)/negative
+qnan = zero/zero
+assert isfinite(zero) and isfinite(negative)
+assert signbit(negative) and not signbit(zero)
+assert isinf(big) and not signbit(big)
+assert isinf(minus) and signbit(minus)
+assert isnan(qnan) and not isfinite(qnan) and not isinf(qnan)
+assert isfinite(f64(2.2250738585072014e-308))
+assert isfinite(f64(1.7976931348623157e308))
+small = f64(2.2250738585072014e-308)/2
+assert small>0 and isfinite(small)
+a = [zero,negative,big,minus,qnan,small]
+x = dynamic(a)
+assert isfinite(a)==[1,1,0,0,0,1]
+assert isfinite(x)==isfinite(a)
+assert isinf(a)==[0,0,1,1,0,0]
+assert isinf(x)==isinf(a)
+assert isnan(a)==[0,0,0,0,1,0]
+assert isnan(x)==isnan(a)
+assert signbit(x)==signbit(a)
+b = f32(a)
+y = dynamic(b)
+assert isfinite(y)==isfinite(b)
+assert isinf(y)==isinf(b)
+assert isnan(y)==isnan(b)
+assert signbit(y)==signbit(b)
+assert isnan(b[4]) and isinf(b[2]) and signbit(b[1])
+print("fp-class-pass")

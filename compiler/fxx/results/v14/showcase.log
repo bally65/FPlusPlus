@@ -1,0 +1,37 @@
+F++ 1.4.0-dev (Fortran compiler, language preview)
+1. Unicode and JSON Pointer
+{"pointer":"","kind":"object","value":"5"}
+{"pointer":"/專案","kind":"string","value":"F++"}
+{"pointer":"/版本","kind":"string","value":"1.4.0-dev"}
+{"pointer":"/runs","kind":"array","value":"3"}
+{"pointer":"/runs/0","kind":"number","value":"1"}
+{"pointer":"/runs/1","kind":"number","value":"3"}
+{"pointer":"/runs/2","kind":"number","value":"10"}
+{"pointer":"/sample","kind":"object","value":"3"}
+{"pointer":"/sample/label","kind":"string","value":"台灣🙂"}
+{"pointer":"/sample/ok","kind":"boolean","value":"true"}
+{"pointer":"/sample/id","kind":"number","value":"9007199254740993"}
+{"pointer":"/path~1to~0key","kind":"null","value":"null"}
+2. Types and expression order
+{"type":"f64","postfix":"count f64 weight 2 + *"}
+3. Runtime matrix shape from a numeric CSV
+shape  3                     3
+first centered row  -0.25000000000000000      -0.25000000000000000      -0.50000000000000000
+squared norm   0.75000000000000000
+4. Tensor coefficient checks
+Laurent coefficient triples  343 nonzero constant terms                    18
+power 15 rank upper bound      5132113992248383
+basis pairs           16
+5. Matrix product identities
+matrix elements        16384
+first  0.387573242E-02 last   0.996063232
+double sum    8191.5000000000000
+All four paths agree on this input.
+6. Explicit SME with exactly representable inputs
+F++ SME: 4 products, 2 kernels, fused FP32
+fpp: target=cpu files=1 lines=16 nodes=58 live=45 materialized=32 procedures=0 records=0
+fpp: static temporary array bytes (sum, not peak)=589824
+matrix elements        16384
+first  0.387573242E-02 last   0.996063232
+double sum    8191.5000000000000
+All four paths agree on this input.

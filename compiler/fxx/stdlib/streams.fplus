@@ -1,0 +1,91 @@
+from system_status import SystemValue, NativeBytes, checked, copied, status_message
+
+struct File:
+    handle: i64
+
+struct Directory:
+    handle: i64
+
+unsafe extern def raw_open(path: str, create: i32) -> SystemValue = "fpp_file_open"
+unsafe extern def raw_close(id: i64) -> SystemValue = "fpp_file_close"
+unsafe extern def raw_write(id: i64, data: bytes) -> SystemValue = "fpp_file_write"
+unsafe extern def raw_read(id: i64, count: i64) -> NativeBytes = "fpp_file_read"
+unsafe extern def raw_seek(id: i64, offset: i64) -> SystemValue = "fpp_file_seek"
+unsafe extern def stat(path: str, what: i32) -> SystemValue = "fpp_path_info"
+unsafe extern def raw_mkdir(path: str) -> SystemValue = "fpp_folder_new"
+unsafe extern def raw_directory(path: str) -> SystemValue = "fpp_folder_open"
+unsafe extern def raw_entry(id: i64) -> NativeBytes = "fpp_folder_next"
+unsafe extern def raw_done(id: i64) -> SystemValue = "fpp_folder_close"
+
+def open_read(path: str) -> Result[File]:
+    return ok(File(try(checked(raw_open(path,0)))))
+
+def create(path: str) -> Result[File]:
+    return ok(File(try(checked(raw_open(path,1)))))
+
+def close(file: File) -> Result[i64]:
+    return checked(raw_close(file.handle))
+
+def write(file: File, data: bytes) -> Result[i64]:
+    return checked(raw_write(file.handle,data))
+
+def read(file: File, size: i64) -> Result[bytes]:
+    return copied(raw_read(file.handle,size))
+
+def seek(file: File, position: i64) -> Result[i64]:
+    return checked(raw_seek(file.handle,position))
+
+def length(path: str) -> Result[i64]:
+    return checked(stat(path,0))
+
+def permissions(path: str) -> Result[i64]:
+    return checked(stat(path,1))
+
+def kind(path: str) -> Result[i64]:
+    return checked(stat(path,2))
+
+def mkdir(path: str) -> Result[i64]:
+    return checked(raw_mkdir(path))
+
+def directory(path: str) -> Result[Directory]:
+    return ok(Directory(try(checked(raw_directory(path)))))
+
+def next_entry(d: Directory) -> Result[bytes]:
+    return copied(raw_entry(d.handle))
+
+def done(d: Directory) -> Result[i64]:
+    return checked(raw_done(d.handle))
+
+# Return raw bytes so a non-UTF8 filename does not corrupt a directory walk.
+def entries(path: str) -> Result[list[bytes]]:
+    d = try(directory(path))
+    defer done(d)
+    names = list[bytes]()
+    while 1:
+        part = next_entry(d)
+        if not part.ok:
+            if part.error=="end of stream":
+                break
+            return err(part.error)
+        names.append(part.value)
+    return ok(names)
+
+def copy_new(src: str, dst: str) -> Result[i64]:
+    source = try(open_read(src))
+    defer close(source)
+    dest = try(create(dst))
+    total = i64(0)
+    while 1:
+        part = read(source,65536)
+        if not part.ok:
+            if part.error=="end of stream":
+                break
+            closed = close(dest)
+            return err(part.error)
+        stored = write(dest,part.value)
+        if not stored.ok:
+            closed = close(dest)
+            return err(stored.error)
+        total = total+stored.value
+    ended = try(close(dest))
+    return ok(total)

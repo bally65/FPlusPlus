@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>F++　48 項驗收進度</title>
+<style>
+:root{--ink:#152d34;--sub:#526970;--border:#d5dedd;--sea:#006753;--paper:#fafbf8;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;text-rendering:optimizeLegibility}
+main,header,footer{width:min(1112px,91%);margin-inline:auto}
+a{color:var(--sea);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+a,button,summary,select{touch-action:manipulation}
+:focus-visible{outline:3px solid #bc5700;outline-offset:4px}
+header{display:flex;align-items:center;justify-content:space-between;min-height:76px;gap:18px}
+.wordmark{display:flex;align-items:center;gap:15px;color:var(--ink);font-weight:650;letter-spacing:.02em;font-size:14px}
+.wordmark strong{font:800 27px/1 var(--mono);letter-spacing:-.07em}
+.wordmark span{border-left:1px solid #bec9c8;padding-left:14px}
+nav{display:flex;gap:24px;font-size:14px}
+.hero{background:#112f36;color:#f9fbf6;padding:39px 44px 33px;border-radius:21px;display:grid;grid-template-columns:1fr auto;gap:22px 48px}
+.hero .kicker{font:600 12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#9ed7ca}
+h1,h2,p,ol,ul{margin:0}h1{font-size:clamp(27px,4vw,42px);font-weight:720;line-height:1.35;letter-spacing:-.02em;margin:9px 0}
+.hero p{font-size:15px;color:#c2d9dc}
+.score{text-align:right;align-self:center}
+.score strong{display:block;font:600 clamp(42px,5vw,58px)/1.15 var(--mono);letter-spacing:-.065em;color:#a0f3cf}
+.score span{font-size:13px;color:#d2e6e3}
+.progress{grid-column:1/-1;display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:4px}
+.ok{--stripe:#6be2b7;--fg:#07644f;--bg:#ddf5e9}
+.part{--stripe:#ecc068;--fg:#7a4a02;--bg:#fcf0d4}
+.miss{--stripe:#ff8876;--fg:#9a3024;--bg:#ffe7df}
+.open{--stripe:#8ca1ad;--fg:#4b5f6b;--bg:#e6edf0}
+.progress span{height:15px;border-radius:3px;background:var(--stripe)}
+.key{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:12px 26px;grid-column:1/-1}
+.key li{font-size:14px;color:#e0eaeb;display:flex;align-items:center;gap:7px}
+.key i{width:9px;height:9px;border-radius:2px;background:var(--stripe)}
+.key b{font:600 15px var(--mono);color:#fff}
+.scoring{color:var(--sub);margin:12px 5px 0;font-size:13px}
+.shortcuts{margin:30px 0 29px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);row-gap:11px;padding-block:16px}
+.shortcuts a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-inline:20px;font-size:14px}
+.shortcuts a+a{border-left:1px solid var(--border)}
+.shortcuts a:nth-child(3n+1){padding-left:4px;border-left:0}.shortcuts a:nth-child(3n){padding-right:4px}
+.shortcuts span{font:500 17px var(--mono)}
+h2{font-size:23px;line-height:1.4}
+.topline{display:flex;align-items:center;justify-content:space-between;margin:24px 0 16px;gap:12px;flex-wrap:wrap}
+.topline .n{font:500 14px var(--mono);color:var(--sub);margin-left:10px}
+button,select,input{font:inherit;font-size:14px;color:var(--ink);border:1px solid #becdce;border-radius:9px;background:white;min-height:43px;padding:9px 13px}
+button{font-weight:600;cursor:pointer}button:hover{background:#edf3ef}
+button[aria-pressed=true]{background:#005f50;border-color:#005f50;color:#fff}
+.filters{display:grid;grid-template-columns:1fr minmax(145px,auto) minmax(150px,auto) auto auto;gap:10px;align-items:end;margin:0 0 21px}
+.filters label span{display:block;color:#476064;font-size:12px;margin:0 0 5px 2px}
+.filters input,.filters select{display:block;width:100%;min-width:0}
+.filters label{min-width:0}
+.entries{background:white;border:1px solid var(--border);border-radius:14px;overflow:clip}
+.entry{border-top:1px solid #dfe7e5;scroll-margin-top:12px}
+.entry.first{border-top:0}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:56px 1fr auto 14px;align-items:center;gap:14px;min-height:60px;padding:11px 22px}
+summary::-webkit-details-marker{display:none}
+summary:hover,.entry[open] summary{background:#f4f8f5}
+summary:focus-visible{outline-offset:-4px}
+.id{font:600 14px var(--mono);color:#517078}
+.title{font-size:16px;font-weight:650;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:4px 11px;font-size:13px;line-height:1.6;font-weight:650;color:var(--fg);background:var(--bg);border-radius:18px;white-space:nowrap}
+.angle{border:solid #74898b;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);width:8px;height:8px;justify-self:end;margin:0 3px 4px 0}
+.entry[open] .angle{transform:rotate(225deg);margin:5px 3px 0 0}
+.body{padding:17px 40px 23px 92px;overflow-wrap:anywhere;font-size:15px;max-width:980px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:13px 0 14px}
+dt,.hint{color:var(--sub);font-size:13px}dd{margin:3px 0 0;line-height:1.6;font-size:14px}
+.evidence{font-size:14px}.evidence span{padding-left:4px}
+#none{text-align:center;padding:36px 0;color:var(--sub)}
+[hidden]{display:none!important}
+footer{padding:30px 0 46px;color:var(--sub);font-size:13px}
+@media(max-width:840px){
+.filters{grid-template-columns:1fr 1fr auto auto}
+.filters label:first-child{grid-column:1/-1}
+.shortcuts a{padding-inline:12px}
+}
+@media(max-width:640px){
+header{min-height:62px}.wordmark{gap:8px}.wordmark span{padding-left:9px;font-size:12px}.wordmark strong{font-size:23px}
+nav{font-size:13px;gap:14px}
+.hero{padding:23px 20px;gap:15px;grid-template-columns:1fr auto}
+.hero p{font-size:13px}.hero .kicker{font-size:10px}
+.score strong{font-size:33px}.score span{font-size:11px}.progress{grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}
+.progress span{height:10px}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:8px 15px}
+.shortcuts{margin:21px 0;display:block;padding:4px 0}
+.shortcuts a,.shortcuts a:first-child,.shortcuts a:last-child{padding:6px 3px}
+.shortcuts a+a{border:0}
+.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+h1{font-size:25px}h2{font-size:20px}
+.filters input,.filters select{padding:8px;font-size:16px}
+.topline button{padding:7px;font-size:13px}
+summary{padding:10px 13px;grid-template-columns:34px 1fr auto 10px;gap:8px}
+.id{font-size:12px}.tag{font-size:12px;padding:3px 7px}
+.body{padding:15px 16px 20px}dl{display:block}dl div+div{margin-top:10px}
+}
+@media(max-width:420px){.hero{grid-template-columns:1fr}.score{text-align:left;display:flex;align-items:center;gap:9px}
+.score strong{font-size:28px}.wordmark span{display:none}nav{gap:12px}
+.title{font-size:15px}.scoring{margin-inline:0}.topline .n{margin-left:3px}}
+@media print{.filters,button,.shortcuts,.angle,nav{display:none}body,.hero{background:white;color:black}.hero p,.score strong,.score span,.key li,.key b,.hero .kicker{color:black}.hero{padding:0}.entry{break-inside:avoid}.entry .body{padding:10px 16px}details::details-content{display:block!important;content-visibility:visible!important}}
+</style>
+</head>
+<body>
+<header><div class="wordmark"><strong>F++</strong><span>1.4 開發預覽版 12</span></div><nav><a href="measurements.html">M5 實測</a><a href="FPlusPlus_General_Language_Review.md">完整報告</a><a href="acceptance.tsv" download>原始表格 ↓</a></nav></header>
+<main>
+<section class="hero" aria-label="本機驗收摘要">
+<div><div class="kicker">Apple M5　/　32 GiB　/　macOS</div><h1>48 項驗收進度</h1><p>45 項在列出的範圍達標，另有 3 項待補強或驗證。</p></div>
+<div class="score"><strong>45 / 48</strong><span>受測範圍內達標</span></div>
+<div aria-hidden="true" class="progress"><span class="ok" title="L01 局部達標"></span><span class="ok" title="L02 局部達標"></span><span class="ok" title="L03 局部達標"></span><span class="ok" title="L04 局部達標"></span><span class="ok" title="L05 局部達標"></span><span class="ok" title="L06 局部達標"></span><span class="ok" title="L07 局部達標"></span><span class="ok" title="L08 局部達標"></span><span class="ok" title="L09 局部達標"></span><span class="ok" title="L10 局部達標"></span><span class="ok" title="S01 局部達標"></span><span class="ok" title="S02 局部達標"></span><span class="ok" title="S03 局部達標"></span><span class="ok" title="S04 局部達標"></span><span class="ok" title="S05 局部達標"></span><span class="ok" title="S06 局部達標"></span><span class="part" title="S07 部分完成"></span><span class="ok" title="S08 局部達標"></span><span class="ok" title="S09 局部達標"></span><span class="ok" title="S10 局部達標"></span><span class="ok" title="A01 局部達標"></span><span class="ok" title="A02 局部達標"></span><span class="ok" title="A03 局部達標"></span><span class="ok" title="A04 局部達標"></span><span class="part" title="A05 部分完成"></span><span class="ok" title="A06 局部達標"></span><span class="ok" title="E01 局部達標"></span><span class="ok" title="E02 局部達標"></span><span class="ok" title="E03 局部達標"></span><span class="part" title="E04 部分完成"></span><span class="ok" title="B01 局部達標"></span><span class="ok" title="B02 局部達標"></span><span class="ok" title="B03 局部達標"></span><span class="ok" title="B04 局部達標"></span><span class="ok" title="B05 局部達標"></span><span class="ok" title="B06 局部達標"></span><span class="ok" title="B07 局部達標"></span><span class="ok" title="B08 局部達標"></span><span class="ok" title="B09 局部達標"></span><span class="ok" title="B10 局部達標"></span><span class="ok" title="V01 局部達標"></span><span class="ok" title="V02 局部達標"></span><span class="ok" title="V03 局部達標"></span><span class="ok" title="V04 局部達標"></span><span class="ok" title="V05 局部達標"></span><span class="ok" title="V06 局部達標"></span><span class="ok" title="V07 局部達標"></span><span class="ok" title="V08 局部達標"></span></div>
+<ul class="key"><li class="ok"><i></i>局部達標 <b>45</b></li><li class="part"><i></i>部分完成 <b>3</b></li><li class="miss"><i></i>未達標 <b>0</b></li><li class="open"><i></i>未驗收 <b>0</b></li></ul>
+</section>
+<p class="scoring">每格代表一項。若局部達標算 1 分、部分完成算半分，等權估算為 96.9%。這項估算無法代表可發布程度、平台覆蓋率或剩餘工時。</p>
+<section class="shortcuts" aria-label="快速查閱">
+<a href="../benchmarks/scientific/README.md">八組科學運算對照<span>↗</span></a>
+<a href="../benchmarks/scale/README.md">20 萬行專案建置<span>↗</span></a>
+<a href="../benchmarks/results/ai/heterogeneous/wide/trace/index.html">三路硬體時間軸<span>↗</span></a>
+<a href="../benchmarks/results/tradeoffs/explorer.html">12 組效能與成本<span>↗</span></a>
+<a href="../benchmarks/development/README.md">24 題三語言比較<span>↗</span></a>
+<a href="../ci/README.md">品質與平台驗收<span>↗</span></a>
+</section>
+<section aria-label="逐項查閱">
+<div class="topline"><h2>逐項證據 <span class="n" id="count" role="status">48 / 48</span></h2><button type="button" id="show">展開目前結果</button></div>
+<div class="filters">
+<label><span>搜尋</span><input id="q" type="search" autocomplete="off" placeholder="編號、功能、測試結果"></label>
+<label><span>類別</span><select id="area"><option value="">所有類別</option><option value="L">語言與編譯器</option><option value="S">系統與平台</option><option value="A">AI 與裝置</option><option value="E">開發工具</option><option value="B">量化門檻</option><option value="V">代表性工程</option></select></label>
+<label><span>驗收狀態</span><select id="status"><option value="">全部狀態</option><option value="ok">局部達標（45）</option><option value="part">部分完成（3）</option><option value="miss">未達標（0）</option><option value="open">未驗收（0）</option></select></label>
+<button id="todo" aria-pressed="false" type="button">只看待補強</button>
+<button id="reset" type="button">全部重設</button>
+</div>
+<div class="entries">
+<details class="entry ok" id="L01" data-area="L" data-status="ok">
+<summary><span class="id">L01</span><span class="title">固定形狀與維度</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>執行期尺寸、任意受資源預算限制的秩、負步長與靜態特化均有實作。五種模式共驗 1,912,360 個切片與廣播值，另核對 73,440 個軸向歸約值及 1,800 組形狀。</p><dl><div><dt>原始缺口</dt><dd>已知：陣列固定形狀且最多三維；切片受限</dd></div><div><dt>要求</dt><dd>任意秩張量、動態容量、切片／步長；靜態形狀仍可特化。</dd></div></dl><a class="evidence" href="../compiler/fxx/results/quality/strides.log">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="L02" data-area="L" data-status="ok">
+<summary><span class="id">L02</span><span class="title">控制流程</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>迭代、雙向步長、提前回傳及遞迴已實測。明寫 for i: i64 可走過完整的有號 64 位元範圍。六種編譯配置各驗 152 個案例。一般 range 維持 FP64。</p><dl><div><dt>原始缺口</dt><dd>已知：無遞迴、break、continue、迴圈內 return；for 依常數展開</dd></div><div><dt>要求</dt><dd>一般執行期迭代、遞迴、提前退出；無需全面展開。</dd></div></dl><a class="evidence" href="../compiler/fxx/results/v14/range64.log">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="L03" data-area="L" data-status="ok">
+<summary><span class="id">L03</span><span class="title">文字與資料</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>Unicode、位元組、字典、串列、集合、JSON 讀取及序列化。新增欄位切割、合併、詞頻、按索引走訪、鍵預設值及 JSON 子節點。五種模式各驗 100 組 Unicode 資料。</p><dl><div><dt>原始缺口</dt><dd>已知：無字串變數；通用容器未展示</dd></div><div><dt>要求</dt><dd>Unicode、位元組、字典、集合、動態串列、序列化。</dd></div></dl><a class="evidence" href="../compiler/fxx/results/quality/fields.log">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="L04" data-area="L" data-status="ok">
+<summary><span class="id">L04</span><span class="title">型別與抽象</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>具名泛型、結構介面、列舉、泛型串列和張量、遞迴已測。介面目前只要求欄位名稱和型別，沒有動態方法表。</p><dl><div><dt>原始缺口</dt><dd>已知：無類別；泛型、複合型別與介面未充分展示</dd></div><div><dt>要求</dt><dd>結構體、列舉、泛型、介面或等效抽象；可檢查的型別契約。</dd></div></dl><a class="evidence" href="../compiler/fxx/tests/v14/generic_check.py">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="L05" data-area="L" data-status="ok">
+<summary><span class="id">L05</span><span class="title">函式與模組</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>一級函式、閉包、命名空間和分離編譯已驗。check 逐一檢查舊式未呼叫函式，對未標型別參數試代表型別，實際呼叫時重新檢查。另驗零次迴圈及回傳後的錯誤。</p><dl><div><dt>原始缺口</dt><dd>已知：呼叫展開、未使用函式檢查有限；模組匯入受限</dd></div><div><dt>要求</dt><dd>一級函式、閉包或等效機制；分離編譯、完整檢查與命名空間。</dd></div></dl><a class="evidence" href="../compiler/fxx/results/v14/unused.log">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="L06" data-area="L" data-status="ok">
+<summary><span class="id">L06</span><span class="title">錯誤語意</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>Result[T]、try、defer 及錯誤堆疊已測。清理限有型別函式外層及正常或可恢復的回傳，致命錯誤會停止。</p><dl><div><dt>原始缺口</dt><dd>已知：無例外；assert 失敗終止</dd></div><div><dt>要求</dt><dd>可組合的錯誤型別、資源清理、堆疊追蹤；明確錯誤傳播。</dd></div></dl><a class="evidence" href="../compiler/fxx/tests/v14/results.fplus">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="L07" data-area="L" data-status="ok">
+<summary><span class="id">L07</span><span class="title">數值語意</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>定寬有號及無號整數、溢位、位元與轉型檢查。GNU 和 Flang 各驗 2,048 個浮點常數。五種模式 3,500 個歸約結果逐位符合指定順序，切換順序會改變部分結果。</p><dl><div><dt>原始缺口</dt><dd>已知：FP32／64 為核心；乘方、整數用途受限</dd></div><div><dt>要求</dt><dd>完整定寬整數、位元運算、溢位政策、浮點特殊值與轉型規則。</dd></div></dl><a class="evidence" href="../compiler/fxx/results/quality/lanes.log">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="L08" data-area="L" data-status="ok">
+<summary><span class="id">L08</span><span class="title">規模上限</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>資源限制可設。已驗 512 軸、144 個參數、298 個欄位、36 個核心輸入與具名超額診斷。仍受工具鏈及記憶體所限。</p><dl><div><dt>原始缺口</dt><dd>已知：行長 2048 bytes、陣列常值每層 64 項、for 256 次、展開節點 16384、深度 128</dd></div><div><dt>要求</dt><dd>消除低且不可配置的固定上限；超額資源時提供明確診斷。</dd></div></dl><a class="evidence" href="../compiler/fxx/tests/v14/budgets.py">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="L09" data-area="L" data-status="ok">
+<summary><span class="id">L09</span><span class="title">編譯策略</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>平行建置、可調特化、LTO、增量及完整專案快取。新增純 Fortran 批次模組核對。十種單檔更動均只重編 1／114 個單元。</p><dl><div><dt>原始缺口</dt><dd>函式展開及依形狀／精度特化可能增加規模成本</dd></div><div><dt>要求</dt><dd>跨模組最佳化、增量建置、特化快取、限制程式碼膨脹。</dd></div></dl><a class="evidence" href="../docs/cache.zh-TW.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="L10" data-area="L" data-status="ok">
+<summary><span class="id">L10</span><span class="title">互動環境</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>REPL 支援直接與原生路徑互換、歷史、查型別、計時和復原。兩套比對共 109 行輸出一致。另跑 190 個檢查點，張量讀寫約 9～11 毫秒，首次 JSON 匯入仍約一秒。</p><dl><div><dt>原始缺口</dt><dd>已知：REPL 重新編譯並重播敘述</dd></div><div><dt>要求</dt><dd>持久狀態、明確副作用語意、低延遲互動及除錯。</dd></div></dl><a class="evidence" href="../compiler/fxx/results/v14/interactive7-quiet.csv">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="S01" data-area="S" data-status="ok">
+<summary><span class="id">S01</span><span class="title">記憶體</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>具直接與池式配置、世代代號、可失效借用、對齊、行列佈局和額度。適用於受管理的資料區，沒有替代所有語言配置。</p><dl><div><dt>原始缺口</dt><dd>通用配置、回收、借用及所有權策略未展示</dd></div><div><dt>要求</dt><dd>安全預設；可控制生命週期、佈局、對齊及配置器。</dd></div></dl><a class="evidence" href="../compiler/fxx/tests/system/memory_cases.fplus">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="S02" data-area="S" data-status="ok">
+<summary><span class="id">S02</span><span class="title">記憶體安全</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>受管代號以世代、長度、邊界和清零檢查。作用域借用在成功與傳回錯誤時都清理。ASan、UBSan 及 TSan 測過指定操作。--deny-unsafe 拒絕直接與相依的原生宣告，未涵蓋任意外部程式。</p><dl><div><dt>原始缺口</dt><dd>已有索引檢查；通用物件及指標安全未展示</dd></div><div><dt>要求</dt><dd>防止越界、UAF、重複釋放、未初始化讀取；unsafe 有明確邊界。</dd></div></dl><a class="evidence" href="../docs/runtime.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="S03" data-area="S" data-status="ok">
+<summary><span class="id">S03</span><span class="title">並行模型</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>五種模式 2,560 次程序壓測，含工作執行緒、原子、互斥、有限容量的通道、逾時、取消與合併。未聲稱任意使用者程式都不會死鎖。</p><dl><div><dt>原始缺口</dt><dd>通用執行緒、同步、取消與共享狀態機制未展示</dd></div><div><dt>要求</dt><dd>執行緒、原子、mutex、channel、取消、同步語意；驗證資料競爭。</dd></div></dl><a class="evidence" href="../compiler/fxx/tests/system/thread_cases.fplus">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="S04" data-area="S" data-status="ok">
+<summary><span class="id">S04</span><span class="title">非同步 I/O</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>非阻塞事件迴圈、連線上限及背壓、逾時、取消和關閉已驗。512 條連線同時進行，HTTP 與 TLS 各十次。資料庫查詢和名稱解析仍為同步。</p><dl><div><dt>原始缺口</dt><dd>事件迴圈及背壓等能力未展示</dd></div><div><dt>要求</dt><dd>可處理高併發網路、逾時、取消、背壓與優雅關閉。</dd></div></dl><a class="evidence" href="../examples/server/fanout.py">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="S05" data-area="S" data-status="ok">
+<summary><span class="id">S05</span><span class="title">通用 I/O</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>POSIX 檔案串流、目錄、權限、子程序、雙向 IPC、socket 和 TLS 已在 M5 與模擬 Linux 執行。沒有驗證 Windows 原生系統模組。</p><dl><div><dt>原始缺口</dt><dd>CSV 與命令列已有特定支援；通用 I/O 未展示</dd></div><div><dt>要求</dt><dd>檔案、串流、目錄、權限、程序、IPC、網路、TLS。</dd></div></dl><a class="evidence" href="../docs/runtime.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="S06" data-area="S" data-status="ok">
+<summary><span class="id">S06</span><span class="title">跨語言整合</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>C 與 C++ 雙向互通、結構、同步回呼、指標、文字、例外轉換以及靜態和動態庫已測。新增由 F++ 管理的同形張量輸出與錯誤狀態檢查。原生程式仍須遵守 unsafe 契約。</p><dl><div><dt>原始缺口</dt><dd>已有固定形狀 C ABI 核心；一般雙向 FFI 未展示</dd></div><div><dt>要求</dt><dd>結構體、指標、回呼、字串、例外邊界與動態函式庫。</dd></div></dl><a class="evidence" href="../examples/interop/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry part" id="S07" data-area="S" data-status="part">
+<summary><span class="id">S07</span><span class="title">平台支援</span><span class="tag">部分完成</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>六種 CPU 主機組合能建置程式和自舉。M5 原生，Intel macOS 採 Rosetta，Linux 用 QEMU。兩種 Wine 環境可從來源建置 Windows 前端及十個程式。實體 Windows 和其餘主機的原生效能待驗。</p><dl><div><dt>原始缺口</dt><dd>Apple Silicon 為主要公開驗證平台</dd></div><div><dt>要求</dt><dd>Linux、Windows、macOS 的 x86-64／ARM64 可用組合；明示支援矩陣。</dd></div></dl><a class="evidence" href="../docs/platforms.zh-TW.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="S08" data-area="S" data-status="ok">
+<summary><span class="id">S08</span><span class="title">部署形式</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>命令列、常駐 HTTP 服務、靜態庫、動態庫、WebAssembly、iOS 模擬器和 Cortex-M4 模擬板有執行紀錄。後三者為固定運算核心。</p><dl><div><dt>原始缺口</dt><dd>已有原生執行檔及核心物件檔</dd></div><div><dt>要求</dt><dd>CLI、服務、動態／靜態庫；另驗證 WASM、行動及嵌入式目標。</dd></div></dl><a class="evidence" href="../docs/platforms.zh-TW.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="S09" data-area="S" data-status="ok">
+<summary><span class="id">S09</span><span class="title">執行期成本</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>有啟動、整體 RSS、緩衝區配置與重用次數、限額、P99 和 P99.9。數字區分受管資料區與整體程序，尚無全域每次 malloc 的總表。</p><dl><div><dt>原始缺口</dt><dd>控制流保守保留中間陣列；延遲與峰值未充分量化</dd></div><div><dt>要求</dt><dd>峰值 RAM、配置次數、啟動時間、尾延遲均須可測且可控。</dd></div></dl><a class="evidence" href="../compiler/fxx/results/system/allocation/summary.csv">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="S10" data-area="S" data-status="ok">
+<summary><span class="id">S10</span><span class="title">可維護性</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>版本化語意、C ABI v1、診斷代碼和遷移工具。修正自訂共用目錄誤用 1.3 前端，驗證升級和備份還原，十個同時請求只建置一次。</p><dl><div><dt>原始缺口</dt><dd>正式語意、ABI 演進及平台相容政策未充分展示</dd></div><div><dt>要求</dt><dd>版本化規格、相容性承諾、穩定錯誤診斷及遷移工具。</dd></div></dl><a class="evidence" href="../docs/compatibility.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="A01" data-area="A" data-status="ok">
+<summary><span class="id">A01</span><span class="title">張量與精度</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>新增任意秩 FP16、BF16 封包與按列分組的 INT4、INT8 量化投影。窮舉兩種 16 位元格式的解碼，五種建置結果一致。一般算術仍為 FP32／FP64。</p><dl><div><dt>原始缺口</dt><dd>已知：不支援批次矩陣乘法；低精度／量化未展示</dd></div><div><dt>要求</dt><dd>任意秩、broadcast、批次、FP16/BF16、INT8/INT4 量化。</dd></div></dl><a class="evidence" href="../docs/ai.zh-TW.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="A02" data-area="A" data-status="ok">
+<summary><span class="id">A02</span><span class="title">訓練與推論</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>FP32 反向計算圖、共享支路、交叉熵、SGD、AdamW、檢查點與模型重放。六個配置驗證梯度與續訓。只涵蓋列出的矩陣算子，單程序一張圖。</p><dl><div><dt>原始缺口</dt><dd>完整自動微分、優化器、模型匯入未展示</dd></div><div><dt>要求</dt><dd>反向傳播、梯度驗證、模型訓練與推論、checkpoint。</dd></div></dl><a class="evidence" href="../compiler/fxx/results/ai/autodiff.log">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="A03" data-area="A" data-status="ok">
+<summary><span class="id">A03</span><span class="title">GPU 覆蓋率</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>Qwen3 自訂 Metal 核心已涵蓋量化矩陣、歸約、注意力與融合。視覺版再驗 3×3 卷積、偏置和 ReLU 每程序 100,352 個值。僅驗列出的操作。</p><dl><div><dt>原始缺口</dt><dd>一般 GPU 路徑主要支援特定 FP32 運算</dd></div><div><dt>要求</dt><dd>矩陣、歸約、attention、卷積、融合及自訂 kernel。</dd></div></dl><a class="evidence" href="../examples/heterogeneous/kernels.f90">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="A04" data-area="A" data-status="ok">
+<summary><span class="id">A04</span><span class="title">異質排程</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>F++ 用驗證集選最多 17 個候選，考量常駐輸入、完成依賴、暫存與搬移量、CPU 能量估計及溫度。只涵蓋分支和合併圖，沒有任意模型自動切圖。</p><dl><div><dt>原始缺口</dt><dd>自適應路徑限特定固定矩陣乘法</dd></div><div><dt>要求</dt><dd>依賴圖、資料位置、同步、傳輸、記憶體及熱功耗的聯合排程。</dd></div></dl><a class="evidence" href="../examples/heterogeneous/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry part" id="A05" data-area="A" data-status="part">
+<summary><span class="id">A05</span><span class="title">裝置擴展</span><span class="tag">部分完成</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>M5 寬模型有 672 批在三路重疊區內取樣到執行中的 CPU。88 份 NVIDIA PTX 重複組譯相同。主機核對 77,800,000 個 MNIST FP32 值。另交付免權重 Linux 驗證包，尚無 NVIDIA 實卡成績。</p><dl><div><dt>原始缺口</dt><dd>Core ML 決定硬體位置；NPU 實際使用待驗證</dd></div><div><dt>要求</dt><dd>Metal、CUDA 等後端；公開 profiler 證據，標明 CPU/GPU/NPU 實際分工。</dd></div></dl><a class="evidence" href="../examples/cuda/vision/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="A06" data-area="A" data-status="ok">
+<summary><span class="id">A06</span><span class="title">真實效能</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>Qwen3 三種規模與 MNIST 各以相同輸入對照 MLX 與 PyTorch，含速率、輸出及高峰記憶體。BF16 相容模式共用 MLX，獨立原生混合精度仍有分歧。</p><dl><div><dt>原始缺口</dt><dd>公開四組矩陣測試皆落後 Accelerate；非完整模型驗證</dd></div><div><dt>要求</dt><dd>LLM prefill/decode、視覺模型訓練及推論，等精度對照 MLX 等。</dd></div></dl><a class="evidence" href="../examples/qwen/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="E01" data-area="E" data-status="ok">
+<summary><span class="id">E01</span><span class="title">套件與建置</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>鎖定套件、離線還原和來源核對。十個應用各從 20 個獨立目錄重建，100 對執行檔均相同。指定 M5、同版工具鏈與相同外部程式庫。</p><dl><div><dt>原始缺口</dt><dd>已有 CLI 與基本專案工具；成熟套件生態未展示</dd></div><div><dt>要求</dt><dd>套件儲存庫、lockfile、版本解析、離線／可重現建置。</dd></div></dl><a class="evidence" href="../docs/reproducible.zh-TW.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="E02" data-area="E" data-status="ok">
+<summary><span class="id">E02</span><span class="title">開發工具</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>語言伺服器 10 次連線及 250 次請求，涵蓋補全、跳轉、重命名和多檔診斷。新增符號連結路徑與相依檔的回歸。斷點、堆疊、逐行時間及記憶體分析已測。</p><dl><div><dt>原始缺口</dt><dd>成熟 IDE、LSP、除錯及 profiler 整合未展示</dd></div><div><dt>要求</dt><dd>補全、跳轉、重構、斷點、堆疊、效能與記憶體分析。</dd></div></dl><a class="evidence" href="../docs/editor.zh-TW.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="E03" data-area="E" data-status="ok">
+<summary><span class="id">E03</span><span class="title">測試與品質</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>10,000 份語法輸入、1,600 次跨模式執行、差分與本機 CI。編譯器可執行行 92.48%，函式 89.64%，分支 53.24%。新版門檻提高為 90%、85%、50%。</p><dl><div><dt>原始缺口</dt><dd>已有驗收測試；大規模語意與跨平台覆蓋待驗證</dd></div><div><dt>要求</dt><dd>單元、差分、性質測試、fuzzing、覆蓋率、CI 與回歸門檻。</dd></div></dl><a class="evidence" href="../ci/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry part" id="E04" data-area="E" data-status="part">
+<summary><span class="id">E04</span><span class="title">供應鏈與生態</span><span class="tag">部分完成</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>預覽簽章涵蓋主包、補丁和五份附檔。另有 SPDX 清單、修補政策、第三方移植和離線維護者授權介面。13 項反例均遭拒絕。未使用正式長期金鑰，尚無獨立審核或外部採用證據。</p><dl><div><dt>原始缺口</dt><dd>外部採用、第三方安全審查與維護能力待驗證</dd></div><div><dt>要求</dt><dd>簽章、SBOM、漏洞修補政策、文件、第三方套件及實際使用案例。</dd></div></dl><a class="evidence" href="../tools/release/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B01" data-area="B" data-status="ok">
+<summary><span class="id">B01</span><span class="title">語言正確性</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>M5 通過 38 組整合回歸，另有 GNU 和 LLVM 正反例差分。跨工具鏈 9 份轉譯一致，兩邊各驗 2,048 個浮點常數。模擬平台的受測範圍另列。</p><dl><div><dt>判定門檻</dt><dd>核心語意測試 100% 通過；宣稱支援的功能不得有已知錯誤結果；跨後端差分測試。</dd></div><div><dt>比較對象</dt><dd>語意測試套件</dd></div></dl><a class="evidence" href="../compiler/fxx/results/v14/acceptance.log">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B02" data-area="B" data-status="ok">
+<summary><span class="id">B02</span><span class="title">原生運算</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>九項運算逐項對照實測最快的 C++ 或 Rust。最新複測 GNU／LLVM 綜合 1.010／1.019 倍，最慢單項中位數 0.943／0.970 倍。僅限指定核心。</p><dl><div><dt>判定門檻</dt><dd>同等精度與最佳化下，代表性核心運算幾何平均速度 ≥ C++／Rust 的 90%；不得隱藏最慢案例。</dd></div><div><dt>比較對象</dt><dd>C++／Rust</dd></div></dl><a class="evidence" href="../benchmarks/results/language/series12/strongest.csv">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B03" data-area="B" data-status="ok">
+<summary><span class="id">B03</span><span class="title">科學運算</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>含手寫三對角參考的五類中位數，GNU 1.045 倍、LLVM 1.019 倍。兩個後端各十輪均同時通過兩項條件。矩陣及 FFT 使用 Accelerate，保留求解器差距。</p><dl><div><dt>判定門檻</dt><dd>矩陣、FFT、稀疏、求解器等整體達最快合格基準 90%；至少兩類工作負載具 ≥ 10% 優勢。</dd></div><div><dt>比較對象</dt><dd>BLAS／Julia／Fortran</dd></div></dl><a class="evidence" href="../benchmarks/results/scientific/series12/verification.json">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B04" data-area="B" data-status="ok">
+<summary><span class="id">B04</span><span class="title">AI 推論</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>BF16 共用 MLX，180／180 逐 token 一致。提示 1.1007 倍，95% 區間 1.0995～1.1029，解碼 1.0026 倍。各組尖峰 footprint 比最高 1.021，最差單輪 RSS 比 0.950。獨立混合精度只對上 80／180。</p><dl><div><dt>判定門檻</dt><dd>同模型、量化、品質、批次，prefill 與 decode 吞吐均 ≥ 對照 90%；至少一項快 ≥ 10%，峰值記憶體不惡化逾 10%。</dd></div><div><dt>比較對象</dt><dd>MLX／CUDA 等</dd></div></dl><a class="evidence" href="../benchmarks/results/ai/qwen12/summary.csv">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B05" data-area="B" data-status="ok">
+<summary><span class="id">B05</span><span class="title">AI 訓練</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>MNIST 以各組最快 PyTorch 訓練步速為對照。GNU 1.451 倍、LLVM 1.312 倍。兩者各十組均通過品質條件。同權重重播 20 萬筆一致，各自訓練對融合 SGD 仍有 228／10 萬筆分類差異。</p><dl><div><dt>判定門檻</dt><dd>同資料、模型與收斂標準，步速與最終品質不得以犧牲對方達成；步速 ≥ 對照 90%。</dd></div><div><dt>比較對象</dt><dd>PyTorch／JAX</dd></div></dl><a class="evidence" href="../benchmarks/results/ai/vision12/summary.csv">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B06" data-area="B" data-status="ok">
+<summary><span class="id">B06</span><span class="title">系統服務</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>兩批合計 4,915,200 個本機計時請求，零內容錯誤。GNU 與 LTO 六組配對中位數同時達標。LLVM 每批有三項未過，單輪 P99 仍會波動。</p><dl><div><dt>判定門檻</dt><dd>固定資源下吞吐 ≥ Go／Rust 的 90%，P99 延遲 ≤ 對照 110%，錯誤率相同或更低。</dd></div><div><dt>比較對象</dt><dd>Go／Rust</dd></div></dl><a class="evidence" href="../benchmarks/service/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B07" data-area="B" data-status="ok">
+<summary><span class="id">B07</span><span class="title">編譯與規模</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>203,584 行工程原先 F++／C++ 全量 121.188／12.774 秒，產物 22.91／7.07 MiB。新版 F++ 批次核對，未修改 6.264 → 5.996 秒，單檔修改 9.618 → 9.331 秒。仍慢於先前 C++ 對照。</p><dl><div><dt>判定門檻</dt><dd>10 萬行以上代表性專案可建置；增量單檔變更、全量編譯及產物大小皆公開；設定與基準對照。</dd></div><div><dt>比較對象</dt><dd>Rust／C++</dd></div></dl><a class="evidence" href="../benchmarks/scale/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B08" data-area="B" data-status="ok">
+<summary><span class="id">B08</span><span class="title">開發效率</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>同一 AI 兩輪 24 題、72 份程式，1,440 組輸入通過。F++ 與每題較快對照的完工時間比中位數為 1.0954，第一輪 1.1646 未過。合併 13／24 題在門檻內，95% 重抽樣區間上緣 1.1695。</p><dl><div><dt>判定門檻</dt><dd>同等驗收功能的配對任務，記錄完工時間、缺陷數、程式碼量及依賴量；目標完工時間 ≤ Python／Go 的 110%。</dd></div><div><dt>比較對象</dt><dd>Python／Go</dd></div></dl><a class="evidence" href="../benchmarks/development/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B09" data-area="B" data-status="ok">
+<summary><span class="id">B09</span><span class="title">安全與穩定</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>M5 與五種轉譯或模擬環境跑過列出的測試。3,600 秒舊測及兩個 600 秒高頻長測合計 33,920,128 件。前版五種模式再跑 2,560 個程序，另驗語法、ASan、UBSan 與 TSan。未驗原生 Windows。</p><dl><div><dt>判定門檻</dt><dd>各公開支援平台通過 CI；長時間壓力、fuzzing、記憶體及並行檢查不得有未修正的關鍵問題。</dd></div><div><dt>比較對象</dt><dd>安全工具／壓測</dd></div></dl><a class="evidence" href="../ci/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="B10" data-area="B" data-status="ok">
+<summary><span class="id">B10</span><span class="title">能效與移植</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>寬模型減少 CPU 分工後達 1.173 倍。十個獨立程序等速整機能量比中位數 0.981，最高 1.052。逾時 112 批，GPU 52 批。較早兩輪仍有超過 1.10 倍的紀錄，僅為控制器估算。</p><dl><div><dt>判定門檻</dt><dd>同品質與吞吐下焦耳／任務 ≤ 對照 110%；異質排程至少一類真實工作負載比單裝置節能或提速 ≥ 10%。</dd></div><div><dt>比較對象</dt><dd>同機最強基準</dd></div></dl><a class="evidence" href="../examples/heterogeneous/power.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="V01" data-area="V" data-status="ok">
+<summary><span class="id">V01</span><span class="title">JSON／編譯器前端</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>純 F++ JSON 解析器、具名純量的運算式解析器和型別檢查器均已執行。後者只檢查語言子集。</p><dl><div><dt>判定門檻</dt><dd>巢狀資料、Unicode、錯誤診斷、動態容器；另完成解析器與型別檢查器。</dd></div></dl><a class="evidence" href="../compiler/fxx/tests/v14/json_cases.fplus">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="V02" data-area="V" data-status="ok">
+<summary><span class="id">V02</span><span class="title">HTTP／資料庫服務</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>已由 F++ 實作 HTTP 請求解析與路由。測 SQLite、PostgreSQL、TLS、逾時、背壓與結束流程。僅限本機 GET 子集。</p><dl><div><dt>判定門檻</dt><dd>TLS、並行、取消、背壓、SQLite／PostgreSQL 驅動、壓力測試。</dd></div></dl><a class="evidence" href="../examples/server/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="V03" data-area="V" data-status="ok">
+<summary><span class="id">V03</span><span class="title">系統工具</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>工作池以 1～32 條執行緒統計 86 個檔案，50 份輸出逐位元組一致。另有程序、IPC 及兩種模擬 Linux 測試。</p><dl><div><dt>判定門檻</dt><dd>多執行緒任務排程器、檔案處理、程序、IPC、跨平台 CLI。</dd></div></dl><a class="evidence" href="../examples/workers/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="V04" data-area="V" data-status="ok">
+<summary><span class="id">V04</span><span class="title">應用與部署</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>已交付單檔 WebAssembly 弦振動應用，附跨平台打包與升級方法。瀏覽器實測控制、375 像素版面及 257 筆 CSV。</p><dl><div><dt>判定門檻</dt><dd>桌面 GUI 或 WebAssembly 應用；公開跨平台打包、安裝與升級流程。</dd></div></dl><a class="evidence" href="../examples/waves/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="V05" data-area="V" data-status="ok">
+<summary><span class="id">V05</span><span class="title">科學計算</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>新版重播先前 340 份結果。新種子有 1,645,260 對 FP64 輸出在 GNU 與 LLVM 間逐位元一致。對參考最大絕對誤差 1.421e-12。</p><dl><div><dt>判定門檻</dt><dd>稀疏線性代數、FFT、數值模擬；與成熟函式庫同等精度比較。</dd></div></dl><a class="evidence" href="../benchmarks/verification12.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="V06" data-area="V" data-status="ok">
+<summary><span class="id">V06</span><span class="title">AI 引擎</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>完整 Qwen3 推論、MNIST 訓練、檢查點與 M5 追蹤。寬模型每一輪都有 CPU 執行矩陣計算時 GPU 和 ANE 同時活動的點，10 輪循序對照為 0。小模型未取樣到三路同時活動。</p><dl><div><dt>判定門檻</dt><dd>完整 LLM 推論（量化、KV cache、prefill/decode）、小型模型訓練、裝置追蹤。</dd></div></dl><a class="evidence" href="../benchmarks/results/ai/heterogeneous/wide/trace/index.html">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="V07" data-area="V" data-status="ok">
+<summary><span class="id">V07</span><span class="title">大型工程</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>113 份來源、114 個編譯單元，涵蓋除錯及鎖定相依。十種修改各有 5,254 個值跟著變。新測試的 40 次建置與相應 C++ 對照共核對 1,137,760 個 FP64 值，差異為零。</p><dl><div><dt>判定門檻</dt><dd>10 萬行以上實際多模組專案；測試、增量編譯、除錯及依賴鎖定。</dd></div></dl><a class="evidence" href="../benchmarks/results/scale/paired12/trials.csv">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<details class="entry ok" id="V08" data-area="V" data-status="ok">
+<summary><span class="id">V08</span><span class="title">自舉挑戰</span><span class="tag">局部達標</span><span class="angle" aria-hidden="true"></span></summary>
+<div class="body"><p>獨立純量編譯器的詞法、語法、型別、匯入與產碼由 844 行 F++ 實作，實際建置統計程式和遷移工具。十輪三代均重現 61,396 bytes 的原始碼。機器碼仍需 Fortran，日常版完整張量與裝置編譯器沒有自舉。</p><dl><div><dt>判定門檻</dt><dd>以 F++ 實作其編譯器主要部分；自舉為加分挑戰，不是通用語言必要條件。</dd></div></dl><a class="evidence" href="../compiler/fxx/tools/bootstrap/README.md">查看證據 <span aria-hidden="true">↗</span></a></div></details>
+<p id="none" hidden>沒有符合的項目，請調整關鍵字或重設篩選。</p>
+</div>
+</section>
+</main>
+<footer>F++　·　所有資料在本機讀取。保留原專案目錄結構，才能開啟各項證據。</footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const rows = [...document.querySelectorAll('.entry')];
+const fields = ['q','status','area'].map(byId);
+const normalized = text => text.normalize('NFKC').toLowerCase();
+const hay = rows.map(row => normalized(row.textContent));
+function expansion(){
+ const visible=rows.filter(row=>!row.hidden);
+ byId('show').disabled=!visible.length;
+ byId('show').textContent = visible.length && visible.every(row=>row.open)?'收合目前結果':'展開目前結果';
+}
+function refresh(){
+ const [words,status,area]=fields.map(item=>item.value.trim());
+ const pending=byId('todo').getAttribute('aria-pressed')==='true';
+ const tokens=normalized(words).split(/\s+/).filter(Boolean);
+ let n=0;
+ rows.forEach((row,index)=>{
+   const active=(!area||row.dataset.area===area)&&(!status||row.dataset.status===status)&&(!pending||row.dataset.status!=='ok')&&tokens.every(t=>hay[index].includes(t));
+   row.hidden=!active;
+   row.classList.toggle('first',active&&n===0);
+   if(active)n++;
+ });
+ byId('count').textContent=n+' / '+rows.length;
+ byId('none').hidden=n>0;
+ expansion();
+}
+fields.forEach(x=>x.addEventListener('input',()=>{
+ if(x.id==='status')byId('todo').setAttribute('aria-pressed','false');
+ refresh();
+}));
+byId('todo').onclick=()=>{
+ const current=byId('todo').getAttribute('aria-pressed')==='true';
+ byId('todo').setAttribute('aria-pressed',String(!current));
+ byId('status').value='';
+ refresh();
+};
+byId('reset').onclick=()=>{
+ fields.forEach(x=>x.value='');rows.forEach(r=>r.open=false);
+ byId('todo').setAttribute('aria-pressed','false');refresh();byId('q').focus();
+};
+byId('show').onclick=()=>{
+ const visible=rows.filter(r=>!r.hidden);
+ const open=!visible.every(r=>r.open);
+ visible.forEach(r=>r.open=open);expansion();
+};
+rows.forEach(r=>r.addEventListener('toggle',expansion));
+function reveal(){
+ const row=byId(location.hash.slice(1).toUpperCase());
+ if(row&&row.classList.contains('entry')){
+  if(row.hidden)byId('reset').click();
+  row.open=true;row.scrollIntoView({block:'center'});
+ }
+}
+refresh();
+window.addEventListener('hashchange',reveal);
+if(location.hash)reveal();
+</script>
+</body></html>

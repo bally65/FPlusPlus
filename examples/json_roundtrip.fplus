@@ -1,0 +1,11 @@
+from json import json_parse, json_encode
+
+doc = json_parse(read_text(text_arg(1)))
+encoded = json_encode(doc)
+if not encoded.ok:
+    print(encoded.error)
+    assert encoded.ok
+if argc() > 1:
+    write_text(text_arg(2),encoded.text)
+else:
+    print(encoded.text)

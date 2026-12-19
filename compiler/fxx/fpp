@@ -3,24 +3,124 @@
 set -eu
 here=${0:A:h}
 fc=${FC:-gfortran}
+if [[ $fc == */* ]];then fc=${fc:a};fi
+verified_fc_id=
+if [[ -f "$here/../../.fplus.sha256" && -z ${FPLUS_BUILD_DIR:-} ]];then
+  # Optional artifacts are separate from the immutable installation manifest.
+  key=$(shasum -a 256 "$here/../../.fplus.sha256" |awk '{print $1}')
+  export FPLUS_BUILD_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/fplusplus/$key"
+fi
+source "$here/src/build_cache.sh"
+source "$here/src/tool_cache.sh"
+# Do not embed a random job directory or a private checkout name in
+# diagnostics produced by the Fortran runtimes. Only generated programs
+# and our own fixed native support files receive these logical names.
+fpp_stable_source() {
+  local original=$1 destination=$2
+  { printf '# 1 "/FPlusPlus/%s"\n' "${original:t}";cat "$original"; } > "$destination"
+}
+fpp_stable_support() {
+  local folder=$1 file
+  shift
+  mkdir "$folder"
+  for file in "$@";do
+    fpp_stable_source "$file" "$folder/${file:t}"
+  done
+}
+fpp_prepare_front() {
+  fpp_host_tool fplus || return $?
+  exe="$REPLY"
+  verified_fc_id=${exe:h:t}
+}
 mode=${1:-help}
 if [[ $mode == *.fplus ]]; then set -- run "$@"; mode=run; fi
 case $mode in
+  compiler-path)
+    (( $# <= 2 )) && [[ ${2:-fplus} == (fplus|fpp-package|repl) ]] || {
+      print -ru2 'usage: fpp compiler-path [fplus|fpp-package|repl]';exit 2; }
+    cache=${FPLUS_BUILD_DIR:-$here/build/v1}
+    cache=${cache:a}
+    [[ -d "$cache" ]] || mkdir -p "$cache"
+    tmp=$(mktemp -d "$cache/compiler.XXXXXXXX")
+    trap 'rm -rf -- "$tmp"' EXIT ZERR
+    fpp_host_tool "${2:-fplus}" || exit $?
+    print -r -- "$REPLY"
+    exit 0;;
+  self) shift;exec "$here/tools/bootstrap/self.sh" "$@";;
+  bootstrap)
+    shift
+    source "$here/src/bootstrap.sh"
+    fpp_bootstrap "$@"
+    exit 0;;
+  lsp)
+    shift
+    source "$here/src/lsp.sh"
+    fpp_language_server "$@"
+    exit 0;;
+  pack|lock|vendor|verify)
+    cache=${FPLUS_BUILD_DIR:-$here/build/v1}
+    cache=${cache:a}
+    [[ -d "$cache" ]] || mkdir -p "$cache"
+    tmp=$(mktemp -d "$cache/packages.XXXXXXXX")
+    stage=''
+    trap 'rm -rf -- "$tmp";if [[ -n "$stage" ]];then rm -rf -- "$stage";fi' EXIT ZERR
+    source "$here/src/packages.sh"
+    fpp_pkg_main "$@"
+    exit 0;;
   repl)
     (( $# == 1 )) || exit 2
     cache="${FPLUS_BUILD_DIR:-$here/build/v1}"
-    mkdir -p "$cache"
+    cache=${cache:a}
+    [[ -d "$cache" ]] || mkdir -p "$cache"
     tmp=$(mktemp -d "$cache/session.XXXXXXXX")
-    trap 'rm -rf -- "$tmp"' EXIT
-    export FPLUS_CELL="$tmp/interactive.fplus" FPLUS_DRIVER="${0:A}" FPLUS_MODULE_DIR="$PWD"
+    trap 'rm -rf -- "$tmp"' EXIT ZERR
+    export FPLUS_CELL="${tmp:A}/interactive.fplus" FPLUS_DRIVER="${0:A}" FPLUS_MODULE_DIR="$PWD"
     if [[ -t 0 ]];then export FPLUS_PROMPT=1;fi
-    "$fc" -std=f2018 -O2 "$here/src/repl.f90" -o "$tmp/repl"
-    "$tmp/repl"
+    unset FPLUS_SYSTEM FPLUS_FLANG_ARM_ABI FPLUS_DIAGNOSTICS FPLUS_STATS FPLUS_PACKAGE_DIR
+    fpp_prepare_front || exit $?
+    export FPLUS_FRONT="$exe" FPLUS_STDLIB="$here/stdlib" FPLUS_RUNTIME="$here/src/runtime"
+    export FPLUS_SESSION_FC="$fc" FPLUS_SESSION_DIR="$tmp"
+    fpp_host_tool repl || exit $?
+    "$REPLY"
     exit 0;;
-  --version|version) echo "F++ 1.3.0 (Fortran numerical language)"; exit 0;;
+  --version|version) echo "F++ 1.4.0-dev (Fortran compiler, language preview)"; exit 0;;
   help|--help|-h)
+    print 'fpp compiler-path [fplus|fpp-package|repl]   prepare and locate a verified host tool'
+    print 'fpp debug SOURCE [--break [FILE:]LINE | --focus FILE:LINE] [-- ARGS]'
+    print 'fpp profile SOURCE -o NEW.tsv [--memory] [-- ARGS]'
     print 'fpp repl     interactive CPU session'
     print 'fpp run|build|check|emit|llvm|kernel|ir|object|adaptive|hybrid SOURCE [--cpu|--gpu|--auto] [-o PATH]'
+    print '  check --cache verifies F++ every time and reuses silent GNU syntax checks'
+    print '  run/build: --debug for CPU runtime checks, --cache for a local CPU build cache'
+    print '  --science               link the portable Fortran scientific kernels'
+    print '  --accelerate            link the optional Apple Accelerate backend on macOS'
+    print '  --services              also link OpenSSL, SQLite and libpq'
+    print '  self verify|kit|check|emit|build|run    standalone F++ scalar front end'
+    print '  bootstrap [--keep DIR]        compare three generations of the F++ seed compiler'
+    print '  lsp [--stdio] [--root DIR]     start the F++ language server'
+    print '  pack DIR --registry PATH       create an immutable local package'
+    print '  lock [DIR] --registry PATH [--update]   resolve offline and stage packages'
+    print '  vendor [DIR] --registry PATH   restore exactly the pinned local releases'
+    print '  verify [DIR]                   validate dependencies without a registry'
+    print '  --locked --offline             build using verified fpp.lock packets'
+    print '  --symbols PATH          build a macOS debug binary with a separate flat DWARF file'
+    print '  --autodiff              FP32 reverse mode with Apple BLAS on macOS'
+    print '  --portable-ad           FP32 reverse mode with Fortran MATMUL'
+    print '  --system                use the native memory and concurrency runtime'
+    print '  --link FILE.o           include an external object, archive or shared library'
+    print '  header|archive|shared SOURCE -o FILE  export the typed C ABI'
+    print '  object SOURCE --target NAME    freestanding fixed-shape direct IR'
+    print '  nvvm SOURCE [-o FILE]                 NVIDIA device LLVM IR'
+    print '  ptx SOURCE [-o FILE] [--target sm_80]  NVIDIA PTX map or matrix product'
+    print '  wasm SOURCE -o FILE [--target wasm32-simd]'
+    print '  --incremental --cache   verify frozen CPU inputs before reusing a whole program'
+    print '  --jobs N   up to N independent CPU compilations with --incremental or --lto'
+    print '  --incremental caches GNU CPU modules, --lto adds link-time optimization'
+    print '  check --used-only       skip samples for unused, untyped functions'
+    print '  check --diagnostics=json  return structured front-end diagnostics'
+    print '  --deny-unsafe          reject unsafe declarations, pointer reads and explicit --link'
+    print '  --stats prints graph counts and cache use to stderr'
+    print '  run, build, ir or object --sme           explicit static FP32 products with fused rounding'
     print '  object SOURCE [-o kernel.o] [--direct]   optimized LLVM object'
     print '  run or build SOURCE --llvm               CPU via Flang, opt, llc'
     print '  adaptive SOURCE --weights W.bin -o NEW_DIR    tuned FP32 matrix multiply'
@@ -29,33 +129,166 @@ case $mode in
     print '  kernel: C ABI Fortran    ir: fused pointwise LLVM IR'
     print '  build: native binary     run: compile then execute [-- arg1 arg2 ...]'
     exit 0;;
-  run|build|emit|llvm|kernel|check|ir|object|adaptive|hybrid) ;;
+  run|build|debug|profile|emit|llvm|kernel|check|ir|object|adaptive|hybrid|shared|archive|header|wasm|nvvm|ptx) ;;
   *) print -u2 "invalid command $mode"; exit 2;;
 esac
 (( $# >= 2 )) || { print -u2 'source file required'; exit 2; }
+instrument=''
+if [[ $mode == debug || $mode == profile ]];then
+  instrument=$mode
+  mode=run
+fi
+unset FPP_FIRST_BREAK FPP_DEBUG_FOCUS FPP_PROFILE_OUTPUT FPP_PROFILE_MEMORY
 src=${2:A}; shift 2
 [[ -f "$src" ]] || { print -u2 "missing file $src"; exit 2; }
 dest=''
+cross=''
 program_args=()
-export FPLUS_STDLIB="$here/stdlib"
+unset FPLUS_DIAGNOSTICS FPP_DENY_UNSAFE
+json_diags=0
+used_only=0
+locked=0
+unset FPLUS_PACKAGE_DIR
+link_files=()
+system_runtime=0
+science=0
+use_accelerate=0
+services=0
+autodiff=0
+system_libs=()
+unset FPLUS_SYSTEM FPLUS_FLANG_ARM_ABI
+export FPLUS_STDLIB="$here/stdlib" FPLUS_RUNTIME="$here/src/runtime"
 backend=auto
-jit=0; direct=0; weights=''
+unit_jobs=0
+project_cache=0
+jit=0; direct=0; sme=0; incremental=0; lto=0; weights=''
+symbols='';stats=0; debug=0; use_cache=0; cache_hit=0; cache_file=''
 source "$here/src/optimize.sh"
 while (( $# )); do
   case $1 in
     --) [[ $mode == run ]] || exit 2;shift;program_args=("$@");break;;
     --cpu|--gpu|--auto) backend=${1#--};;
     --llvm) jit=1;;
+    --stats) stats=1;;
+    --locked|--offline) locked=1;;
+    --deny-unsafe) export FPP_DENY_UNSAFE=1;;
+    --used-only) [[ $mode == check ]] || exit 2;used_only=1;;
+    --diagnostics=json) [[ $mode == check ]] || exit 2;export FPLUS_DIAGNOSTICS=json;json_diags=1;;
+    --target) (( $#>=2 )) && [[ -n $2 ]] || exit 2;cross=$2;shift;;
+    --memory) [[ $instrument == profile ]] || exit 2;export FPP_PROFILE_MEMORY=1;;
+    --focus)
+      [[ $instrument == debug && $# -ge 2 && "$2" == ?*:<1-> && -z ${FPP_FIRST_BREAK:-} ]] || {
+        print -ru2 'usage: fpp debug SOURCE --focus FILE:LINE'
+        exit 2
+      }
+      export FPP_DEBUG_FOCUS="$2" FPP_FIRST_BREAK="$2"
+      shift;;
+    --break)
+      [[ $instrument == debug && $# -ge 2 && -n $2 && -z ${FPP_DEBUG_FOCUS:-} ]] || exit 2
+      export FPP_FIRST_BREAK="$2"
+      shift;;
+    --debug) debug=1;;
+    --symbols)
+      [[ $# -ge 2 && -n $2 ]] || exit 2
+      symbols=${2:a};shift;debug=1;;
+    --incremental) incremental=1;;
+    --jobs|-j)
+      [[ $# -ge 2 && "$2" == <1-64> && ${#2} -le 2 ]] || {
+        print -ru2 'fpp: --jobs expects an integer from 1 to 64';exit 2; }
+      unit_jobs=$((10#$2));shift;;
+    --lto) incremental=1;lto=1;;
+    --cache) use_cache=1;;
     --direct) direct=1;;
+    --sme) sme=1;;
+    --sme-strided) sme=2;;
+    --autodiff) autodiff=1;;
+    --portable-ad) autodiff=2;;
+    --system) system_runtime=1;;
+    --science) science=1;;
+    --accelerate) use_accelerate=1;;
+    --services) system_runtime=1;services=1;;
+    --link)
+      (( $# >= 2 )) || exit 2
+      [[ -f $2 && "$2" == *.(o|a|so|dylib) ]] || { print -u2 'fpp: expected a native object or library path';exit 2; }
+      link_files+=("${2:A}");shift;;
     --weights) (( $# >= 2 )) || exit 2; weights=${2:A}; shift;;
     -o) (( $# >= 2 )) || exit 2; dest=${2:a};shift;;
     *) print -u2 "unknown option $1";exit 2;;
   esac
   shift
 done
+if [[ -n "$instrument" ]];then
+  [[ $backend != gpu && $jit == 0 && $sme == 0 && $system_runtime == 0 && -z $cross && $lto == 0 ]] || {
+    print -u2 'source observation uses a single-threaded native CPU program';exit 2; }
+  backend=cpu
+  use_cache=0
+  if [[ $instrument == profile ]];then
+    [[ -n "$dest" && ! -e "$dest" && ! -L "$dest" ]] || { print -u2 'fpp profile needs a new output file';exit 2; }
+    export FPP_PROFILE_OUTPUT="$dest"
+    dest=''
+  else
+    debug=1
+  fi
+fi
+ptx_target=''
+if [[ $mode == ptx ]];then
+  ptx_target=${cross:-sm_80}
+  case "$ptx_target" in
+    sm_70|sm_75|sm_80|sm_86|sm_89|sm_90|sm_100|sm_120) ;;
+    *) print -ru2 -- "unsupported PTX target: $ptx_target";exit 2;;
+  esac
+  cross=''
+fi
+if [[ $mode == wasm ]];then
+  [[ -n $cross ]] || cross=wasm32
+  [[ $cross == wasm32 || $cross == wasm32-simd ]] || { print -u2 'wasm needs a WebAssembly target';exit 2; }
+  [[ -n $dest ]] || dest=${src:r}.wasm
+fi
+if [[ -n $cross ]];then
+  [[ ( $mode == object || $mode == wasm ) && $sme == 0 && $jit == 0 ]] || exit 2
+  source "$here/src/cross.sh"
+fi
+if (( science || use_accelerate ));then
+  [[ ( $mode == build || $mode == run || $mode == check ) && $sme == 0 && $backend != gpu ]] || {
+    print -u2 'fpp: science and Accelerate require CPU build, run or check';exit 2; }
+  [[ $use_accelerate == 0 || $OSTYPE == darwin* ]] || { print -u2 'fpp: Accelerate requires macOS';exit 2; }
+  backend=cpu
+fi
+if (( autodiff ));then
+  [[ ( $mode == build || $mode == run || $mode == check ) && $sme == 0 && $backend != gpu && $system_runtime == 0 ]] || {
+    print -u2 'fpp: autodiff uses a single-owner CPU program'; exit 2; }
+  backend=cpu
+fi
+if (( system_runtime ));then
+  [[ ( $mode == build || $mode == run || $mode == shared || $mode == archive ) && $sme == 0 && $backend != gpu ]] || exit 2
+  backend=cpu
+  export FPLUS_SYSTEM=1
+fi
+if (( $#link_files ));then
+  if [[ -n ${FPP_DENY_UNSAFE:-} ]];then print -ru2 'fpp: --deny-unsafe conflicts with --link';exit 2;fi
+  [[ ( $mode == build || $mode == run || $mode == shared ) && $sme == 0 && $backend != gpu ]] || exit 2
+  backend=cpu
+fi
+if [[ $mode == shared || $mode == archive ]];then
+  [[ -n $dest && ! -L "$dest" && ! -d "$dest" && "$dest" != "$src" ]] || { print -u2 'library build needs -o OUTPUT';exit 2; }
+fi
+if (( stats ));then export FPLUS_STATS=1;else unset FPLUS_STATS;fi
+if (( debug || use_cache ));then
+  [[ $mode == build || $mode == run || ( $mode == check && $debug == 0 ) ]] ||
+    { print -u2 'debug requires run or build, cache requires check, run or build';exit 2; }
+fi
+if (( debug ));then
+  [[ $backend != gpu && $jit == 0 ]] || { print -u2 'debug uses the GNU CPU backend';exit 2; }
+  backend=cpu
+fi
 if (( jit )); then
   [[ ( $mode == build || $mode == run ) && $backend != gpu ]] || exit 2
   backend=cpu
+fi
+if [[ -n "$symbols" ]];then
+  [[ $mode == build && $OSTYPE == darwin* && $incremental == 0 && ! -e "$symbols" && ! -L "$symbols" ]] || {
+    print -u2 'fpp: --symbols requires a fresh output path and a non-incremental macOS build';exit 2; }
+  use_cache=0
 fi
 if (( direct )) && [[ $mode != object ]];then exit 2;fi
 if [[ $mode == hybrid || $mode == adaptive ]];then
@@ -63,34 +296,201 @@ if [[ $mode == hybrid || $mode == adaptive ]];then
 elif [[ -n $weights ]];then exit 2;fi
 if [[ $mode == object && -z $dest ]]; then dest=${src:r}.o; fi
 if [[ $mode == build && -z $dest ]]; then dest=${src:r}; fi
+if [[ -n "$symbols" && "$symbols" == "$dest" ]];then exit 2;fi
 if [[ -n $dest && ( $dest == $src || -d $dest || -L $dest ) ]]; then print -u2 'unsafe output path';exit 2; fi
 if [[ -n $dest && ( $mode == run || $mode == check ) ]]; then print -u2 'unexpected -o';exit 2; fi
+if (( unit_jobs && !incremental ));then
+  print -ru2 'fpp: --jobs requires --incremental or --lto'
+  exit 2
+fi
+if (( incremental ));then
+  [[ ${FPP_BATCH_UNITS:-auto} == (auto|0|1) ]] || { print -ru2 'fpp: FPP_BATCH_UNITS requires auto, 0 or 1';exit 2; }
+  if (( !unit_jobs ));then unit_jobs=1;fi
+  [[ ( $mode == run || $mode == build ) && $jit == 0 && $backend != gpu && $sme == 0 ]] || {
+    print -u2 'fpp: --incremental requires a CPU run or build';exit 2; }
+  (( lto && debug )) && { print -u2 'fpp: --lto conflicts with --debug';exit 2; }
+  backend=units
+  project_cache=$use_cache
+  use_cache=0
+  source "$here/src/units.sh"
+fi
 cache="${FPLUS_BUILD_DIR:-$here/build/v1}"
-mkdir -p "$cache"
+cache=${cache:a}
+[[ -d "$cache" ]] || mkdir -p "$cache"
 tmp=$(mktemp -d "$cache/job.XXXXXXXX")
-trap 'rm -rf -- "$tmp"' EXIT
-exe="$cache/fplus"
-sources=("$here"/src/{tree,parser,lower,llvm,main}.f90)
-for file in "$sources[@]" "$here"/src/*.inc(N); do
-  if [[ ! -x $exe || $file -nt $exe ]]; then
-    "$fc" -O2 -std=f2018 -J "$tmp" "$sources[@]" -o "$tmp/front"
-    mv "$tmp/front" "$exe"
-    break
+trap 'rm -rf -- "$tmp"' EXIT ZERR
+if ((locked));then
+  source "$here/src/packages.sh"
+  fpp_pkg_extract "${src:h}"
+fi
+fpp_prepare_front || exit $?
+if ((autodiff)) && [[ $mode != check ]];then
+  ad_source="$here/src/ml"
+  if ((!debug));then
+    ad_source="$tmp/ml"
+    fpp_stable_support "$ad_source" "$here"/src/ml/{autodiff.F90,*.inc}
   fi
-done
+  ad_flags=(-O3 -fno-fast-math -ffp-contract=off -I"$ad_source")
+  if ((debug));then ad_flags+=(-O0 -g -fcheck=all -ftrapv);fi
+  if [[ $OSTYPE == darwin* ]] && (( autodiff == 1 ));then
+    export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-$(sw_vers -productVersion|cut -d. -f1-2)}
+    ad_flags+=(-DFPP_USE_BLAS)
+    system_libs+=(-Wl,-framework,Accelerate)
+  fi
+  if ((jit));then
+    flang -module-dir "$tmp" "$ad_flags[@]" -c "$ad_source/autodiff.F90" -o "$tmp/autodiff.o"
+  elif ((debug));then
+    "$fc" -J "$tmp" -std=f2018 "$ad_flags[@]" -c "$ad_source/autodiff.F90" -o "$tmp/autodiff.o"
+  else
+    # GNU MATMUL allocation errors can refer to the physical filename.
+    (cd "$ad_source"; "$fc" -J "$tmp" -std=f2018 "$ad_flags[@]" -c autodiff.F90 -o "$tmp/autodiff.o")
+  fi
+  link_files+=("$tmp/autodiff.o")
+fi
+if ((system_runtime));then
+  if [[ $OSTYPE == darwin* ]];then export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-$(sw_vers -productVersion|cut -d. -f1-2)};fi
+  native_opts=(-std=c11 -O3 -fno-fast-math -ffp-contract=off -fPIC -pthread)
+  if ((debug));then native_opts+=(-O0 -g);fi
+  if ((services));then
+    command -v pkg-config >/dev/null || { print -u2 'pkg-config is required by --services';exit 2; }
+    pkg-config --exists openssl sqlite3 libpq || { print -u2 'install the OpenSSL, sqlite3 and libpq development files';exit 2; }
+    native_opts+=(-DFPP_SERVICES ${(z)"$(pkg-config --cflags openssl sqlite3 libpq)"})
+    system_libs=(${(z)"$(pkg-config --libs openssl sqlite3 libpq)"})
+  fi
+  "${CC:-cc}" "$native_opts[@]" -c "$here/src/system/runtime.c" -o "$tmp/systems.o"
+  link_files+=("$tmp/systems.o")
+fi
+if (( science || use_accelerate )) && [[ $mode != check ]];then
+  native_units=()
+  if ((science));then native_units+=(science);fi
+  if ((use_accelerate));then
+    export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-$(sw_vers -productVersion|cut -d. -f1-2)}
+    native_units+=(accelerate)
+    "${CC:-cc}" -std=c11 -O2 -fno-fast-math -ffp-contract=off -c "$here/src/numerics/apple.c" -o "$tmp/apple.o"
+    link_files+=("$tmp/apple.o")
+    system_libs+=(-Wl,-framework,Accelerate)
+  fi
+  science_source="$here/src/numerics"
+  if ((!debug));then
+    science_source="$tmp/numerics"
+    fpp_stable_support "$science_source" "$here"/src/numerics/*.(f90|inc) "$here/src/runtime/band_kernel.inc"
+  fi
+  for module in "$native_units[@]";do
+    # Some minimal Linux toolchains do not install ieee_arithmetic.mod.
+    if [[ $module == science && ( $OSTYPE == linux* || ${FPP_BINARY64_CHECKS:-0} == 1 ) ]];then
+      module=science_binary64
+    fi
+    options_native=(-O3 -fno-fast-math -ffp-contract=off -I"$science_source" -I"$here/src/runtime")
+    if ((jit));then
+      flang -module-dir "$tmp" "$options_native[@]" -c "$science_source/$module.f90" -o "$tmp/$module.o"
+    elif ((debug));then
+      options_native+=(-O0 -g -fcheck=all -ftrapv)
+      "$fc" -J "$tmp" -frecursive -std=f2018 "$options_native[@]" -c "$science_source/$module.f90" -o "$tmp/$module.o"
+    else
+      (cd "$science_source"; "$fc" -J "$tmp" -frecursive -std=f2018 "$options_native[@]" \
+        -c "$module.f90" -o "$tmp/$module.o")
+    fi
+    link_files+=("$tmp/$module.o")
+  done
+fi
 case $mode in
   hybrid|adaptive) "$here/src/tri/build.sh" "$exe" "$src" "$weights" "$dest" "$tmp" "$mode"; exit 0;;
   object) backend=object; if (( direct ));then backend=ir;fi;;
   kernel|ir) backend=$mode;;
-  emit|llvm|check) backend=cpu;;
+  wasm) backend=ir;;
+  ptx|nvvm) backend=nvvm;;
+  shared|archive) backend=shared;;
+  header) backend=header;;
+  emit|llvm) backend=cpu;;
+  check) backend=check;;
 esac
+if [[ -n $cross ]];then backend=ir;fi
+if (( sme ));then
+  [[ $mode == run || $mode == build || $mode == object || $mode == ir ]] || { print -u2 'invalid SME command'; exit 2; }
+  (( direct == 0 && jit == 0 && debug == 0 && use_cache == 0 )) || { print -u2 'SME needs a standalone build'; exit 2; }
+  [[ $backend != gpu ]] || { print -u2 'SME uses CPU matrix instructions'; exit 2; }
+  [[ $OSTYPE == darwin* && $(sysctl -n hw.optional.arm.FEAT_SME 2>/dev/null) == 1 ]] || { print -u2 'Apple SME is required';exit 2; }
+  backend=sme
+  if (( sme == 2 ));then
+    [[ $mode == ir || $mode == object ]] || { print -u2 'strided SME is a library ABI';exit 2; }
+    backend=sme_stride
+  fi
+  if [[ $mode == run || $mode == build ]];then backend=sme_host;fi
+fi
+if [[ $mode == run && $backend == cpu && -n ${FPLUS_CELL:-} && $src == "$FPLUS_CELL" && -f "$src.info" ]]; then
+  backend=session
+fi
+if [[ ( $jit == 1 || $mode == llvm ) && $(uname -m) == (arm64|aarch64) ]];then
+  export FPLUS_FLANG_ARM_ABI=1
+fi
+if [[ $instrument == profile ]];then
+  if [[ $OSTYPE == darwin* ]];then export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-$(sw_vers -productVersion|cut -d. -f1-2)};fi
+  backend=profile
+  "${CC:-cc}" -std=c11 -O2 -c "$here/src/peak.c" -o "$tmp/peak.o"
+  link_files+=("$tmp/peak.o")
+fi
+if [[ $instrument == debug ]];then backend=debugger;fi
+if [[ -n "$instrument" && $incremental == 1 ]];then backend="${backend}_units";fi
 host="$tmp/main.f90"
 device="$tmp/kernels.f90"
-"$exe" "$src" "$backend" "$host" "$device"
+if ((project_cache));then
+  source "$here/src/project_cache.sh"
+  fpp_project_run_front
+  if ((cache_hit));then
+    if [[ $mode == run ]];then
+      "$tmp/app" "${program_args[@]}"
+    else
+      mv "$tmp/app" "$dest"
+    fi
+    exit 0
+  fi
+else
+  "$exe" "$src" "$backend" "$host" "$device"
+fi
+if [[ $backend == session && -e "$device.evaluated" ]];then exit 0;fi
+if [[ -n $cross ]];then
+  fpp_cross_object
+  if [[ $mode == wasm ]];then
+    fpp_wasm
+    mv "$tmp/module.wasm" "$dest"
+  else
+    mv "$tmp/cross.o" "$dest"
+  fi
+  exit 0
+fi
 case $mode in
-  check) "$fc" -fsyntax-only -J "$tmp" "$host";print 'OK';exit 0;;
+  ptx)
+    "$llvm_bin/opt" -mtriple=nvptx64-nvidia-cuda -mcpu="$ptx_target" '-passes=verify,default<O3>,verify' \
+      -S "$host" -o "$tmp/nvidia.ll"
+    ptx_version=ptx86
+    if [[ $ptx_target == sm_120 ]];then ptx_version=ptx87;fi
+    "$llvm_bin/llc" -O3 -mtriple=nvptx64-nvidia-cuda -mcpu="$ptx_target" -mattr="+$ptx_version" \
+      -nvptx-fma-level=0 -fp-contract=off -filetype=asm "$tmp/nvidia.ll" -o "$tmp/device.ptx"
+    host="$tmp/device.ptx";;
+  nvvm)
+    "$llvm_bin/opt" -passes=verify -disable-output "$host";;
+  shared|archive)
+    "$fc" -std=f2018 -O3 -ffp-contract=off -fno-fast-math -fPIC -J "$tmp" -c "$host" -o "$tmp/api.o"
+    if [[ $mode == archive ]];then
+      ar rcs "$tmp/lib.a" "$tmp/api.o" "$link_files[@]"
+      mv -f "$tmp/lib.a" "$dest"
+    else
+      dlflags=(-shared)
+      if [[ $OSTYPE == darwin* ]]; then dlflags=(-dynamiclib "-Wl,-install_name,@rpath/${dest:t}");fi
+      "$fc" "$dlflags[@]" "$tmp/api.o" "$link_files[@]" "$system_libs[@]" -o "$tmp/lib"
+      mv -f "$tmp/lib" "$dest"
+    fi
+    exit 0;;
+  check)
+    if ((!used_only));then
+      source "$here/src/check_inline.sh"
+      fpp_check_inline
+    fi
+    fpp_syntax_check || exit $?
+    if (( json_diags ));then print '[]';else print 'OK';fi
+    exit 0;;
   llvm|object)
-    if ((direct)) || [[ -f "$device.direct" ]];then cp "$host" "$tmp/raw.ll";else llvm_lower "$host" "$tmp/raw.ll";fi
+    if ((direct || sme)) || [[ -f "$device.direct" ]];then cp "$host" "$tmp/raw.ll";else llvm_lower "$host" "$tmp/raw.ll";fi
     llvm_optimize "$tmp/raw.ll" "$tmp/full.ll"
     host="$tmp/full.ll"
     if [[ $mode == object ]];then
@@ -103,7 +503,19 @@ if [[ $mode != build && $mode != run ]]; then
   exit 0
 fi
 flags=(-O3 -fno-fast-math -ffp-contract=off -J "$tmp")
-if [[ -s "$device" ]]; then
+if ((debug));then flags=(-O0 -g -fcheck=all -ftrapv -ffp-contract=off -J "$tmp");fi
+if [[ $backend == sme_host ]]; then
+  export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-27.2}
+  sme_objects=()
+  for ir_src in "$device".*.ll;do
+    llvm_optimize "$ir_src" "$ir_src.opt"
+    llvm_object "$ir_src.opt" "$ir_src.o"
+    sme_objects+=("$ir_src.o")
+  done
+  runtime=$("$llvm_bin/clang" -print-resource-dir)/lib/darwin/libclang_rt.osx.a
+  [[ -f "$runtime" ]] || { print -u2 'missing compiler-rt for SME'; exit 2; }
+  flags+=("$sme_objects[@]" "$runtime")
+elif [[ -s "$device" ]]; then
   export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-27.2}
   if [[ -z ${METAL_BIN:-} ]] && ! xcrun metal --version >/dev/null 2>&1; then
     bins=(/var/run/com.apple.security.cryptexd/mnt/*Metal*/Metal.xctoolchain/usr/bin(N))
@@ -123,14 +535,34 @@ if [[ -s "$device" ]]; then
 elif [[ $backend == auto ]]; then
   "$exe" "$src" cpu "$host" "$device"
 fi
-if (( jit ));then
-  llvm_lower "$host" "$tmp/raw.ll"
+fpp_load_app
+if ((incremental));then
+  fpp_separate_build
+elif ((cache_hit)); then
+  :
+elif (( jit ));then
+  fpp_stable_source "$host" "$tmp/translated.f90"
+  llvm_lower "$tmp/translated.f90" "$tmp/raw.ll"
   llvm_optimize "$tmp/raw.ll" "$tmp/full.ll"
   llvm_object "$tmp/full.ll" "$tmp/full.o"
-  flang "$tmp/full.o" -o "$tmp/app"
+  flang "$tmp/full.o" "$link_files[@]" "$system_libs[@]" -o "$tmp/app"
+elif ((debug)) && [[ $OSTYPE == darwin* ]];then
+  # A single GNU compile/link with -g implicitly builds a .dSYM bundle.
+  # Retain the object until an optional explicit flat symbol export completes.
+  "$fc" "$flags[@]" -c "$host" -o "$tmp/debug.o"
+  "$fc" "$tmp/debug.o" "$link_files[@]" "$system_libs[@]" -o "$tmp/app"
+  if [[ -n "$symbols" ]];then
+    xcrun dsymutil --flat -o "$tmp/app.dwarf" "$tmp/app"
+    (setopt noclobber;cat "$tmp/app.dwarf" > "$symbols")
+  fi
+elif (( !debug )) && [[ ! -s "$device" ]];then
+  # GNU allocation diagnostics can use the physical name even with a line
+  # marker. Compile using a stable basename in the private job directory.
+  (cd "$tmp";"$fc" "$flags[@]" main.f90 "$link_files[@]" "$system_libs[@]" -o app)
 else
-  "$fc" "$flags[@]" "$host" -o "$tmp/app"
+  "$fc" "$flags[@]" "$host" "$link_files[@]" "$system_libs[@]" -o "$tmp/app"
 fi
+if (( !cache_hit ));then fpp_save_app;fi
 if [[ $mode == run ]]; then
   "$tmp/app" "${program_args[@]}"
 else

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F++ · M5 效能與成本</title>
+<style>
+:root{--ink:#112e38;--teal:#007568;--line:#d4dfdc;--quiet:#4e646b;--paper:white;--amber:#984520;--muted:#e8f1ee;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f2;color:var(--ink);font:15px/1.65 system-ui,"PingFang TC",sans-serif}
+main,.wrap{max-width:1160px;margin:auto;padding:0 24px}header{background:#102b35;color:white;padding:26px 0 30px}.top,.split{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.top{font:13px var(--mono);color:#bedcd9;letter-spacing:.04em}.logo{background:#adf2d8;padding:6px 9px;border-radius:7px;font-weight:750;color:#11372e;margin-right:9px}
+h1,h2,h3,p{margin:0}h1{margin:30px 0 8px;font-size:clamp(27px,3.4vw,42px);letter-spacing:-.04em;line-height:1.2}
+header p{font-size:16px;color:#d5e8e6;max-width:55em}h2{font-size:21px;letter-spacing:-.02em}h3{font-size:16px}
+main{padding-bottom:34px}section,.toolbar{margin-top:20px;border:1px solid var(--line);background:var(--paper);border-radius:18px;box-shadow:0 6px 18px #0b362704;padding:22px}
+button,select{font:inherit;max-width:100%;color:var(--ink);background:white;border:1px solid #b5c9c6;border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{background:#edf8f2}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f1ae46;outline-offset:2px}
+select{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:530;min-height:42px}
+label{min-width:0;font-size:13px;color:var(--quiet);font-weight:600}.toolbar{display:grid;grid-template-columns:1.1fr 1.3fr 1fr 1fr;gap:16px}
+.small{font-size:13px;color:var(--quiet)}#note{grid-column:1/-1;color:#34565d;font-size:14px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,32%);gap:18px;margin-top:18px}
+.chart{min-width:0}svg{width:100%;display:block;overflow:visible}svg text{font:12px var(--mono);fill:#465f68}
+#card{background:#eaf4f0;border:1px solid #cde4dc;border-radius:14px;padding:17px;min-width:0;overflow-wrap:anywhere}
+#card h3{font-size:19px;line-height:1.3;margin-top:7px}#card dl{margin:14px 0;display:grid;grid-template-columns:1fr auto;gap:9px 10px;font-size:14px}
+dd{margin:0;font:650 14px/1.65 var(--mono);text-align:right}#links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#links button{font-size:13px;padding:5px 9px}
+.pill{font-weight:650;font-size:13px;color:#075d51}.pill.off{color:#825032}.legend{display:flex;flex-wrap:wrap;gap:5px 16px;margin-bottom:8px;font-size:13px;color:var(--quiet)}
+.legend b{font-size:16px;font-family:var(--mono)}.high{color:#007568}.low{color:#758d9c}.active{color:#bf5427}
+.hint{color:#4c666e;font-size:14px;margin-top:12px}#detail{font-size:14px;border-top:1px solid #c3d9d5;padding-top:12px}
+.chartTitle{font-weight:550;font-size:13px}.axisBottom{text-align:center}.tablewrap{overflow:auto;margin-top:12px;border-radius:8px;max-height:580px}
+table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap}th,td{text-align:right;padding:9px 12px;font:14px/1.6 var(--mono);border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;font:600 13px system-ui;background:#edf4f1;z-index:1}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white}
+th:first-child{z-index:2;background:#edf4f1}td button{padding:3px 6px;text-align:left;font:600 14px system-ui;border:1px solid transparent;background:transparent}
+tr.chosen td{background:#fff1e5;color:#663011}td.yes{color:#00695d;font-weight:650}td.no{color:var(--quiet)}.mono{font-family:var(--mono)}
+#save{color:#00645b;border-color:#a4c5bb;font-size:14px}summary{cursor:pointer;font-weight:650}details{padding:15px 0 0;color:#406068}details p{margin:9px 0}footer{padding-top:18px;color:#60737b;font-size:12px}
+@media(max-width:930px){.toolbar{grid-template-columns:1fr 1fr;gap:11px}.work{grid-template-columns:1fr}.chart{max-width:760px}.work{gap:10px}#card{padding:14px}}
+@media(max-width:540px){main,.wrap{padding-left:12px;padding-right:12px}header{padding:20px 0}header p{font-size:14px}.top{font-size:11px;gap:10px}h1{margin-top:22px}
+section,.toolbar{padding:14px;margin-top:14px;border-radius:13px}.toolbar label:nth-child(-n+2){grid-column:1/-1}select{font-size:14px;padding:6px}h2{font-size:19px}.legend{font-size:12px;gap:3px 8px}.legend b{font-size:14px}
+#card h3{font-size:17px}.small{font-size:12px}td,th{padding:7px}td button{font-size:13px}.split{gap:8px}svg text{font-size:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><span><span class="logo">F++</span> APPLE M5</span><span id="counts"></span></div>
+<h1>速度和成本，怎麼一起看？</h1>
+<p>每個點是一種實測方案。選擇工作負載和兩個指標，再點選圖上的點或表格中的名稱。越靠左下方，這兩項成本越低。</p>
+</div></header>
+<main>
+<div class="toolbar">
+<label>想比較什麼<select id="pair"></select></label>
+<label>工作負載<select id="panel"></select></label>
+<label>橫軸<select id="x"></select></label>
+<label>縱軸<select id="y"></select></label>
+<div id="note"></div>
+</div>
+<section>
+<div class="split"><h2 id="heading"></h2><p class="small" id="leaders"></p></div>
+<div class="work">
+<div class="chart">
+<div class="legend"><span><b class="high">●</b> Pareto 前緣</span><span><b class="low">○</b> 另有全面較佳方案</span><span><b class="active">◆</b> 目前選擇</span></div>
+<div class="chartTitle" id="ylabel"></div>
+<svg id="plot" role="img" aria-label="各方案成本比較"></svg>
+<div class="chartTitle axisBottom" id="xlabel"></div>
+<p class="small" id="explain">前緣依本組全部指標計算。圖上若有重合的點，可從下表逐一選取。</p>
+</div>
+<aside id="card" aria-live="polite">
+<div id="rank" class="pill"></div>
+<h3 id="selected"></h3><dl id="metrics"></dl><p id="detail"></p><div id="links"></div>
+</aside>
+</div>
+</section>
+<section>
+<div class="split"><h2>同一組的全部資料</h2><button id="save">匯出本組 CSV</button></div>
+<p class="hint">依縱軸數值由低至高排序。時間使用中位數，個別最長停頓、位元差異與計數依欄位標示。</p>
+<div class="tablewrap" tabindex="0" aria-label="完整指標，可左右捲動"><table id="table"></table></div>
+<details><summary>這些點如何判斷？</summary>
+<p>如果有另一個方案在本組所有指標都不差，而且至少一項更低，該點就不在 Pareto 前緣。所有判定均使用未經畫面四捨五入的數值。若任一指標不相同且另有指標反向變動，兩者都可能留在前緣。落在前緣不代表通過原始 48 項門檻。</p>
+<p>「需要」或「缺少」等欄位為 0 或 1，分別表示否和是。各組的測量條件不同，請只在同一組內比較。數值接近時要回看逐輪分布，微小差異可能只是波動。部分程式呼叫 Accelerate、外部 Fortran 或其他原生後端。</p>
+<p>這份報告內含所有點，可離線使用。來源包附測量規則、原始數據、計算腳本和雜湊。</p>
+</details>
+</section>
+<footer>F++ 1.4.0-dev　·　Apple M5　·　macOS 27.2.1　·　32 GiB</footer>
+</main>
+<script>
+"use strict"
+const data=__MEASUREMENTS__
+const el=id=>document.getElementById(id)
+const pairs={
+ T01:["靜態與動態","time_us","peak_bytes","同一模型有四種尺寸。靜態版需要事先知道形狀，動態版能從執行期輸入決定。"],
+ T02:["抽象與底層控制","source_bytes","including_setup_us","動態 FP64 陣列，運算 96 次。時間包含初始化。原生對照的程式碼量含 Fortran 來源。"],
+ T03:["安全與速度","artifact_bytes","elapsed_us","外部 Fortran 手動分八路加總。差距同時包含檢查、加總次序、呼叫及最佳化差異。"],
+ T04:["建置與執行","cold_ms","elapsed_us","應用程式從空白快取首次建置，前端已建好。另列快取命中及執行時間。"],
+ T05:["特化與體積","cold_ms","artifact_bytes","同樣 64 個泛型呼叫點，結構型別從 1 到 64 種。最佳化器可合併相同的機器碼。"],
+ T06:["資源管理與延遲","pool_bytes","p999_ns","受管緩衝區各請求 10,000 次，列出保留量、全程序峰值和最長停頓。"],
+ T07:["並行與正確性","inverse_rps_us","p99_us","每輪本機服務使用相同連線數。吞吐倒數越低，代表同樣時間可完成越多請求。"],
+ T08:["可攜與特化","binary_bytes","time_us","這是 M5 同機的結果。SME 需要專用指令，另外幾種平台只做功能驗證。"],
+ T09:["重現性與速度","fp32_bit_mismatches","median_us","每個點包含兩份輸入的 FP32 差異數與最大正規化誤差。2,048 階內用循序對照，更大尺寸用 Accelerate。"],
+ T10:["裝置與能量","explicit_copy_bytes_per_batch","estimated_system_uj_per_image","每秒 100 萬張的整機能量是控制器估計。不限速時間另場測量，顯式複製量依介面估計。"],
+ T11:["相容與演進","mismatch_runs","median_bytes","原始 1.3 共有 16 個程式，分別測十次。這批不需編輯，數值捨入改動另做獨立測試。"],
+ T12:["使用與觀測","trace_bytes","wall_ms","統計與剖析各提供不同資訊。三個缺少欄位均為 0 或 1。總時間包含未快取的建置和執行。"]
+}
+
+const labels={
+ binary_bytes:"執行檔 B",peak_bytes:"峰值 RSS B",requires_known_shape:"需要固定形狀",time_us:"執行 µs",
+ including_setup_us:"含初始化 µs",source_bytes:"原始碼 B",artifact_bytes:"執行檔 B",elapsed_us:"迴圈 µs",
+ uses_unsafe:"需要 unsafe",first_run_ms:"首次執行 ms",hit_ms:"快取命中 ms",miss_ms:"首次建置 ms",repeat_ms:"再次執行 ms",
+ cold_ms:"首次建置 ms",hot_ms:"快取命中 ms",allocations:"實際配置次數",p999_ns:"P99.9 ns",p99_ns:"P99 ns",
+ peak_rss_bytes:"峰值 RSS B",pool_bytes:"池中保留 B",worst_pause_ns:"最長停頓 ns",failures:"錯誤數",
+ inverse_rps_us:"吞吐倒數 µs",p99_us:"P99 µs",rss_mib:"峰值 MiB",requires_sme:"需要 SME",
+ fp32_bit_mismatches:"FP32 差異數",max_normalized:"最大正規化誤差",median_us:"中位時間 µs",
+ estimated_system_uj_per_image:"估計每張 µJ",explicit_copy_bytes_per_batch:"每批搬移 B",
+ late_fraction:"逾時批次比例",unthrottled_us_separate_run:"不限速 µs",changed_files:"更改檔案數",
+ median_bytes:"執行檔中位 B",mismatch_runs:"輸出相異次數",missing_graph:"缺少圖統計",
+ missing_line_time:"缺少逐行時間",missing_memory:"缺少記憶體",trace_bytes:"報告 B",wall_ms:"全部時間 ms"
+}
+const names={indexed:"直接索引",materialized:"分開儲存中間值",tensor:"融合循序",generic:"泛型函式",list:"動態串列",native:"原生 Fortran",callback:"函式回呼",unchanged:"新版直接編譯",preserve:"遷移後編譯",normal:"預設",memory:"時間與記憶體",profile:"逐行時間",stats:"圖統計",mixed:"兩路分工",metal:"純 Metal",fpp:"F++ / GNU",go:"Go",rust:"Rust",debug:"GNU 偵錯",cpu:"GNU",llvm:"LLVM",lto:"F++ / LTO"}
+const describe=s=>names[s]||(/^lane\d+$/.test(s)?s.slice(4)+" 路加總":/^\d+$/.test(s)?s+" 種型別":s.replace(/^cpu-/,"GNU · ").replace(/^debug-/,"偵錯 · ").replace(/^llvm-/,"LLVM · ").replace(/^sme-/,"SME · ").replace(/static$/,"靜態").replace(/dynamic$/,"動態").replace(/pool$/,"重用池").replace(/direct$/,"直接配置"))
+const panelNames={"affine-cpu":"FP64 線性計算 · GNU","affine-llvm":"FP64 線性計算 · LLVM","first-and-warm":"首次與再次執行","versions-both-builds":"全部建置模式","versions-cpu":"特化 · GNU","versions-debug":"特化 · 偵錯","10000-requests":"10,000 次配置","classification-10000":"10,000 張影像","16-legacy-programs":"16 個舊程式","observe-cpu":"GNU · 張量計算"}
+function workload(s){
+ if(panelNames[s])return panelNames[s]
+ const a=s.split('-')
+ if(a[0]==="release")return a[1].toUpperCase()+" 組 · "+a[2]+" · "+a[3]+" 連線"
+ return a[1]+" 階 · "+({matrix:"實數矩陣",ordered:"循序對照",accelerate:"Accelerate 對照"}[a[0]]||s)
+}
+const node=(kind,txt)=>{const one=document.createElement(kind);one.textContent=txt;return one}
+function pick(sel,options,text,initial){
+ el(sel).replaceChildren(...options.map(key=>new Option(text(key),key)))
+ if(options.includes(initial))el(sel).value=initial
+}
+const number=n=>Number.isInteger(n)?n.toLocaleString('en-US'):(Math.abs(n)<.001?n.toExponential(3):n.toLocaleString("en-US",{maximumSignificantDigits:6}))
+const display=(key,value)=>key==="late_fraction"?(value*100).toFixed(4)+"%":number(value)
+const view={name:"",keys:[],all:{},x:"",y:""}
+function loadPair(){
+ const q=el("pair").value
+ const panels=Object.keys(data[q]).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}))
+ pick("panel",panels,workload,q==="T09"?"ordered-2048":q==="T04"?"versions-both-builds":"")
+ el("note").textContent=pairs[q][3]
+ loadData()
+}
+function loadData(){
+ const q=el("pair").value, panel=el("panel").value
+ view.all=data[q][panel]
+ view.keys=Object.keys(Object.values(view.all)[0][0])
+ view.name=view.all.lane8?"lane8":Object.keys(view.all).find(n=>view.all[n][1])
+ const first=panel==="first-and-warm"?["miss_ms","repeat_ms"]:pairs[q].slice(1,3)
+ pick("x",view.keys,k=>labels[k],first[0]);pick("y",view.keys,k=>labels[k],first[1])
+ el("heading").textContent=workload(panel)
+ const rows=Object.values(view.all)
+ el("leaders").textContent=rows.length+" 種方案，"+rows.filter(r=>r[1]).length+" 種位於前緣"
+ refresh()
+}
+function selectName(name){view.name=name;refresh()}
+function refresh(){
+ view.x=el("x").value;view.y=el("y").value
+ const [cost,top,blockers]=view.all[view.name]
+ el("selected").textContent=describe(view.name)
+ el("rank").textContent=top?"位於前緣":"可比較其他方案"
+ el("rank").className="pill"+(top?"":" off")
+ const list=el("metrics");list.replaceChildren()
+ for(const k of view.keys)list.append(node("dt",labels[k]),node("dd",display(k,cost[k])))
+ el("detail").textContent=top?"綜合表中所有指標，沒有其他單一方案全面勝出。":"下列方案在各項指標都不差，至少有一項更好。"
+ el("links").replaceChildren()
+ for(const item of blockers){const btn=node("button",describe(item));btn.onclick=()=>selectName(item);el("links").append(btn)}
+ const heads=[view.y,view.x,...view.keys.filter(k=>k!==view.x&&k!==view.y)]
+ const tab=el("table"),line=document.createElement("tr")
+ tab.replaceChildren()
+ for(const t of ["方案","前緣",...heads.map(k=>labels[k])])line.append(node("th",t))
+ tab.createTHead().append(line)
+ const container=tab.createTBody()
+ view.rows=Object.entries(view.all).sort((a,b)=>a[1][0][view.y]-b[1][0][view.y]||a[1][0][view.x]-b[1][0][view.x])
+ for(const [key,[props,leader]] of view.rows){
+    const row=document.createElement("tr"),btn=node("button",describe(key)),td=node("td","")
+    if(key===view.name)row.className="chosen"
+    btn.onclick=()=>selectName(key);btn.setAttribute("aria-pressed",String(key===view.name))
+    td.append(btn);row.append(td)
+    const yes=node("td",leader?"是":"否");yes.className=leader?"yes":"no";row.append(yes)
+    for(const k of heads)row.append(node("td",display(k,props[k])))
+    container.append(row)
+ }
+ chart()
+}
+function chart(){
+ const svg=el("plot")
+ const w=Math.max(237,Math.round(svg.getBoundingClientRect().width)),h=w<430?268:328
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren()
+ const left=w<430?60:91,right=w-20,bottom=h-33,ceiling=16
+ function mount(kind,attrs,txt=""){
+    const n=document.createElementNS("http://www.w3.org/2000/svg",kind)
+    for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v)
+    if(txt)n.textContent=txt
+    svg.append(n);return n
+ }
+ function short(x){return x===0?"0":Math.abs(x)>=1e5||Math.abs(x)<.001?x.toExponential(2):Number(x.toPrecision(4)).toString()}
+ function scale(k,a,b,vertical){
+   const values=view.rows.map(r=>r[1][0][k])
+   const lo=Math.min(...values),hi=Math.max(...values)
+   const flag=values.every(t=>t===0||t===1)
+   const count=flag?1:vertical?4:w<430?2:4
+   const margin=lo===hi?Math.max(.5,lo*.08):(hi-lo)*.08
+   const first=flag?0:Math.max(0,lo-margin)
+   const last=flag?1:hi+margin
+   const position=value=>a+(value-first)/(last-first)*(b-a)
+   for(let j=0;j<=count;j++){
+     const value=first+(last-first)*j/count,t=position(value)
+     const attrs=vertical?{x1:left,x2:right,y1:t,y2:t}:{x1:t,x2:t,y1:ceiling,y2:bottom}
+     mount("line",{...attrs,stroke:j?"#d9e3e3":"#889d9f","stroke-width":1})
+     const text=vertical?{x:left-9,y:t+4,"text-anchor":"end"}:{x:t,y:bottom+20,"text-anchor":j===count?"end":j?"middle":"start"}
+     mount("text",text,short(value))
+   }
+   return position
+ }
+ const projectX=scale(view.x,left,right,false),projectY=scale(view.y,bottom,ceiling,true)
+ el("xlabel").textContent=labels[view.x]
+ el("ylabel").textContent=labels[view.y]
+ const sorted=[...view.rows].sort((a,b)=>Number(a[0]===view.name)-Number(b[0]===view.name)||a[1][1]-b[1][1])
+ for(const [variant,[v,front]] of sorted){
+    const x=projectX(v[view.x]),y=projectY(v[view.y]), on=view.name===variant
+    const pt=on?mount("path",{d:"M"+x+","+(y-9)+" l9,9 -9,9 -9,-9 z",fill:"#b4481d",stroke:"white","stroke-width":1.5}):
+       mount("circle",{cx:x,cy:y,r:front?6:5,fill:front?"#007568":"#fff",stroke:front?"#fff":"#748895","stroke-width":2})
+    pt.style.cursor="pointer";pt.onclick=()=>selectName(variant)
+    const title=document.createElementNS("http://www.w3.org/2000/svg","title")
+    title.textContent=describe(variant)+" · "+display(view.x,v[view.x])+" / "+display(view.y,v[view.y]);pt.append(title)
+    if(on){
+      const side=x>(left+right)/2?-1:1
+      const text=mount("text",{x:x+side*12,y:Math.max(14,y-10),"text-anchor":side===1?"start":"end",
+          "paint-order":"stroke",stroke:"#fff","stroke-width":4},describe(variant))
+      text.style.fill="#9e3c18";text.style.fontFamily="system-ui";text.style.fontWeight="650"
+      text.style.pointerEvents="none"
+    }
+ }
+ svg.setAttribute("aria-label",labels[view.x]+" 與 "+labels[view.y]+"，各點數值可由下方表格讀取。")
+}
+for(const axis of ["x","y"]){
+ el(axis).onchange=()=>{
+   const other=axis==="x"?"y":"x"
+   if(el(axis).value===el(other).value)el(other).value=view[axis]
+   refresh()
+ }
+}
+el('save').onclick=()=>{
+ const quote=value=>'"'+String(value).replaceAll('"','""')+'"'
+ const rows=[["question","workload","variant","frontier",...view.keys],...view.rows.map(([v,[p,f]])=>
+   [el("pair").value,el("panel").value,v,f,...view.keys.map(k=>p[k])])]
+ const body=rows.map(r=>r.map(quote).join(",")).join("\r\n")+"\r\n"
+ const url=URL.createObjectURL(new Blob([body],{type:"text/csv;charset=utf-8"}))
+ const a=document.createElement("a");a.href=url;a.download=el('pair').value+'-'+el('panel').value+'.csv';a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+const every=Object.values(data).flatMap(g=>Object.values(g))
+el("counts").textContent=Object.keys(data).length+" 組取捨 / "+every.length+" 組比較 / "+every.reduce((n,series)=>n+Object.keys(series).length,0)+" 點"
+pick("pair",Object.keys(data),k=>k+"  "+pairs[k][0],"T02")
+el("pair").onchange=loadPair;el("panel").onchange=loadData;loadPair()
+new ResizeObserver(chart).observe(el("plot").parentElement)
+</script>
+</body>
+</html>

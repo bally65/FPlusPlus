@@ -1,0 +1,4 @@
+soak-pass  11968000  30  11967970  102400  600000235958
+mode=llvm seconds=600 idle_ms=4 burst=128 workers=4
+workload_sha256=a25fddfe6abf3000b0b76426d1afa8a66e23a0adf0765eb939dfc5000600975c
+RSS KiB min 2736, max 3280, medians of first/last 12 samples 3224.0/2768.0

@@ -1,0 +1,14 @@
+PASS debug 12 cases, 4 rejected runtime axes
+PASS cpu 12 cases, 4 rejected runtime axes
+PASS llvm 12 cases, 4 rejected runtime axes
+PASS incremental 12 cases, 4 rejected runtime axes
+PASS lto 12 cases, 4 rejected runtime axes
+PASS rejected 10 invalid expressions
+PASS direct and native interactive reductions
+PASS debug 14688 NumPy value comparisons, 360 shapes, maximum absolute error 4.76837158203125e-07
+PASS cpu 14688 NumPy value comparisons, 360 shapes, maximum absolute error 4.76837158203125e-07
+PASS llvm 14688 NumPy value comparisons, 360 shapes, maximum absolute error 4.76837158203125e-07
+PASS incremental 14688 NumPy value comparisons, 360 shapes, maximum absolute error 4.76837158203125e-07
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: note: see the '-flto' option documentation for more information
+PASS lto 14688 NumPy value comparisons, 360 shapes, maximum absolute error 4.76837158203125e-07

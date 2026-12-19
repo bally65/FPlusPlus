@@ -1,0 +1,4 @@
+soak-pass  11254528  30  11254498  114688          600003318125
+mode=cpu seconds=600 idle_ms=4 burst=128 workers=4
+workload_sha256=a25fddfe6abf3000b0b76426d1afa8a66e23a0adf0765eb939dfc5000600975c
+RSS KiB min 2480, max 3232, medians of first/last 12 samples 3184.0/2688.0

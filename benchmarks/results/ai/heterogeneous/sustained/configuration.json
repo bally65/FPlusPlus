@@ -1,0 +1,217 @@
+{
+  "checkpoint_sha256": "bc21ff94cdaef2e115aa848083d8e65ffafd403aa9765620ac80cb93bd1e4cc1",
+  "plans": {
+    "cpu": [
+      1024,
+      0,
+      0,
+      0,
+      -1
+    ],
+    "metal": [
+      1024,
+      10000,
+      0,
+      0,
+      -1
+    ],
+    "core512": [
+      512,
+      0,
+      10000,
+      0,
+      -1
+    ],
+    "core1024": [
+      1024,
+      0,
+      10000,
+      0,
+      -1
+    ],
+    "core2048": [
+      2048,
+      0,
+      10000,
+      0,
+      -1
+    ],
+    "dual-6656": [
+      512,
+      6656,
+      0,
+      0,
+      50
+    ],
+    "dual-7168": [
+      512,
+      7168,
+      0,
+      0,
+      50
+    ],
+    "fixed-512": [
+      512,
+      6656,
+      512,
+      0,
+      50
+    ],
+    "fixed-512-raw": [
+      512,
+      6656,
+      512,
+      0,
+      -1
+    ],
+    "auto512": [
+      512,
+      -1,
+      0,
+      0,
+      50
+    ],
+    "cached512": [
+      512,
+      -1,
+      0,
+      0,
+      50
+    ]
+  },
+  "trials": 10,
+  "repeats": 1200,
+  "seed": 894201,
+  "512": {
+    "rows": 512,
+    "plan": [
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ]
+    ],
+    "probe_relative_l2": 0.0004677483520936221,
+    "blob_sha256": "b1794e69029f4b0ae37614b5163564ff2a6b36489c2f41270c1ebd968c2ddf27",
+    "checkpoint_sha256": "bc21ff94cdaef2e115aa848083d8e65ffafd403aa9765620ac80cb93bd1e4cc1"
+  },
+  "1024": {
+    "rows": 1024,
+    "plan": [
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ]
+    ],
+    "probe_relative_l2": 0.0004681228019762784,
+    "blob_sha256": "b1794e69029f4b0ae37614b5163564ff2a6b36489c2f41270c1ebd968c2ddf27",
+    "checkpoint_sha256": "bc21ff94cdaef2e115aa848083d8e65ffafd403aa9765620ac80cb93bd1e4cc1"
+  },
+  "2048": {
+    "rows": 2048,
+    "plan": [
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.relu",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.conv",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.transpose",
+        "MLNeuralEngineComputeDevice"
+      ],
+      [
+        "ios18.cast",
+        "MLNeuralEngineComputeDevice"
+      ]
+    ],
+    "probe_relative_l2": 0.00046989950351417065,
+    "blob_sha256": "b1794e69029f4b0ae37614b5163564ff2a6b36489c2f41270c1ebd968c2ddf27",
+    "checkpoint_sha256": "bc21ff94cdaef2e115aa848083d8e65ffafd403aa9765620ac80cb93bd1e4cc1"
+  }
+}

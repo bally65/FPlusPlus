@@ -1,0 +1,12 @@
+unsafe extern def read_status(code: i32) -> i32 = "cpp_status"
+
+def checked(code: i32) -> Result[i32]:
+    status = read_status(code)
+    if status < 0:
+        return err("native rejection")
+    return ok(status)
+
+assert checked(42).value==42
+assert not checked(-1).ok
+assert checked(-1).error=="native rejection"
+print("cpp-boundary-pass")

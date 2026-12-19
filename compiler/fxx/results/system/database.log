@@ -1,0 +1,7 @@
+postgres (PostgreSQL) 16.15 (Homebrew)
+PASS SQLite and PostgreSQL debug 10 connections each
+PASS SQLite and PostgreSQL cpu 10 connections each
+PASS SQLite and PostgreSQL llvm 10 connections each
+PASS SQLite and PostgreSQL incremental 10 connections each
+PASS SQLite and PostgreSQL lto 10 connections each
+PASS temporary cluster shutdown

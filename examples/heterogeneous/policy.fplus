@@ -1,0 +1,79 @@
+import bridge as device
+import schedule as sched
+
+unsafe extern def cached(model: bytes, data: bytes, width: i32, threshold: i32, thermal: i32, staging: i64, transfer: i64, cap: i64) -> i32 = "fpp_v_find"
+unsafe extern def store(index: i32) -> i32 = "fpp_v_store"
+
+def plan_at(i: i32, width: i32) -> device.Split:
+    if i==0:
+        return device.Split(0,0)
+    if i==1:
+        return device.Split(10000,0)
+    if i==2:
+        return device.Split(0,10000)
+    g=i32(5120+512*((i-3)%7))
+    if i>=10:
+        return device.Split(g,width)
+    return device.Split(g,0)
+
+def work(plan: device.Split, width: i32) -> sched.Work:
+    # Input pixels and weights are already resident. Active hidden features
+    # and result rows count as staging. Also account for the input/output
+    # copies required by the fixed-size Core ML provider, including padding.
+    gpu=i64(plan.gpu)
+    core=i64(plan.ane)
+    n=i64(width)
+    moved=gpu*10*4
+    stage=gpu*device.features_per_row()*4
+    if core>0:
+        stage=stage+n*(784+10)*4
+        moved=moved+((core+n-1)//n)*n*784*4+core*10*4
+    return sched.Work(10000-plan.gpu-plan.ane,plan.gpu,plan.ane,stage,moved)
+
+def sample(q: device.Queue, plan: device.Split, margin: f32) -> sched.Profile:
+    clock=device.now()
+    before=device.cpu_nj()
+    for i in range(9):
+        value=device.inference(q,plan,0,margin,0)
+    energy=device.cpu_nj()-before
+    elapsed=device.now()-clock
+    wrong=device.validate(0)
+    return sched.Profile(elapsed//9,energy//9,wrong)
+
+def choose(q: device.Queue, width: i32, limits: sched.Limits, margin: f32, saved: i32) -> device.Split:
+    reference=device.inference(q,device.Split(0,0),0,margin,0)
+    assert device.validate(1)==0
+    if saved>=0 and saved<=16:
+        plan=plan_at(saved,width)
+        if sched.admit(work(plan,width),limits):
+            checked=sample(q,plan,margin)
+            if sched.cost(checked,limits)>0:
+                print("cached",saved,checked.wall_ns,checked.cpu_nj,checked.mismatches)
+                return plan
+    best=i64(-1)
+    index=i32(-1)
+    for j in range(17):
+        i=i32(j)
+        candidate=plan_at(i,width)
+        if candidate.gpu+candidate.ane>10000:
+            continue
+        load=work(candidate,width)
+        if not sched.admit(load,limits):
+            continue
+        warm=device.inference(q,candidate,0,margin,0)
+        a=sample(q,candidate,margin)
+        b=sample(q,candidate,margin)
+        c=sample(q,candidate,margin)
+        cost=sched.median3(a.wall_ns,b.wall_ns,c.wall_ns)
+        energy=sched.median3(a.cpu_nj,b.cpu_nj,c.cpu_nj)
+        errors=a.mismatches+b.mismatches+c.mismatches
+        objective=sched.cost(sched.Profile(cost,energy,errors),limits)
+        print("probe",candidate.gpu,candidate.ane,cost,energy,errors,load.staging,load.transfer)
+        if objective>0 and (index<0 or objective<best):
+            best=objective
+            index=i
+    if index<0:
+        print("No validated plan fits the requested limits")
+    assert index>=0
+    published=store(index)
+    return plan_at(index,width)

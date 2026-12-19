@@ -1,0 +1,4 @@
+client,sha256,passed
+v14/arrays_session.py,90c7efe180c75e0b7e82c8ec1c50323941ae4e97ec46ef85496fb7f84534d594,2
+v14/repl_compare.py,9b8ea56de97124db2965415ba7f0dcc9955f7275231e1f24a02573f6ce87f003,1
+quality/safe_source.py,dac127766c9b92e2e99c2e08772dadab826aeb0575b4ee4f510eabf43eee18ad,3

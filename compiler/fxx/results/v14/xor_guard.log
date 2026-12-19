@@ -1,0 +1,3 @@
+debug 144 matrices 10584 ordered bits 7070 exact rationals
+cpu 144 matrices 10584 ordered bits 7070 exact rationals
+llvm 144 matrices 10584 ordered bits 7070 exact rationals

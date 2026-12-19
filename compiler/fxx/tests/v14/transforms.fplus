@@ -1,0 +1,69 @@
+struct Samples:
+    data: tensor[f64,1]
+    cols: list[i64]
+
+def edit(x: Samples) -> f64:
+    v = x.data
+    c = x.cols
+    c[0] = 0
+    v[0] = 3
+    return f64(c[0])+v[0]
+
+def inspect(x: Samples) -> f64:
+    return x.data[x.cols[0]]
+
+n = int_arg(1,8)
+batch = int_arg(2,37)
+a = f64(arange(n))-5
+b = f64(arange(n,batch))+1
+c = xor_matmul64(a,b)
+e = f64(zeros(n,n))
+for i in range(n):
+    for j in range(n):
+        e[i,j] = a[bit_xor(i64(i),i64(j))]
+assert c == e@b
+assert xor_matmul64(a,a) == e@a
+assert walsh64(walsh64(a)) == f64(n)*a
+assert walsh64(walsh64(b)) == f64(n)*b
+assert walsh64(walsh64(a)**2) / f64(n) == e@a
+assert walsh64(f64([1,2,3,4])) == f64([10,-2,-4,0])
+roots = f64([[1,0],[0,-1]])
+z = f64([[1,0],[2,0],[3,0],[4,0]])
+assert fft_radix2(z,roots) == f64([[10,0],[-2,2],[-2,0],[-2,-2]])
+ptr = list[i64]()
+ptr.append(0)
+ptr.append(2)
+ptr.append(2)
+ptr.append(3)
+col = list[i64]()
+col.append(1)
+col.append(1)
+col.append(0)
+v = f64([2,3,4])
+x = f64([2,7])
+assert csr_mv64(ptr,col,v,x)==f64([35,0,8])
+s = Samples(x,col)
+assert inspect(s)==7
+assert edit(s)==3
+assert inspect(s)==7
+assert s.data[0]==2
+assert col[0]==1
+assert xor_exact_ok64(e,b)
+assert xor_or_ordered64(e,b) == c
+assert not xor_exact_ok64(e,b+f64(0.1))
+assert xor_or_ordered64(e,b+f64(0.1)) == e@(b+f64(0.1))
+if n > 1:
+    e[n-1,n-1] = e[n-1,n-1]+1
+    assert not xor_exact_ok64(e,b)
+    assert xor_or_ordered64(e,b) == e@b
+small = f64(ones(n,3))
+rect = f64(ones(3,4))
+assert not xor_exact_ok64(small,rect)
+assert xor_or_ordered64(small,rect) == small@rect
+rank3 = arange(n,2,3)
+assert rank3[n-1,1,2]==f32(n*6-1)
+rank5 = arange(n,2,1,3,4)
+assert rank5[n-1,1,0,2,3]==f32(n*24-1)
+rank5[n-1,1,0,2,3]=147
+assert rank5[n-1,1,0,2,3]==147
+print("transforms-pass",n,batch)

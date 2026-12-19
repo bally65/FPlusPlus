@@ -1,0 +1,6 @@
+trial,engine,wall_s
+1,cpu,0.247729584
+1,scipy,0.303110209
+1,llvm,0.20533025
+1,debug,0.932812792
+1,native,0.0916595

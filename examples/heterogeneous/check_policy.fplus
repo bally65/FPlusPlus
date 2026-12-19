@@ -1,0 +1,22 @@
+import schedule as s
+a=s.Work(1024,4096,1000,8400,2000)
+b=s.Work(10000,0,0,0,0)
+c=s.Work(0,10000,0,9600,2500)
+assert s.admit(a,s.Limits(8400,2000,0,0))
+assert not s.admit(a,s.Limits(8399,2000,0,0))
+assert not s.admit(a,s.Limits(8400,1999,0,0))
+assert not s.admit(a,s.Limits(9999,9999,0,2))
+assert s.admit(b,s.Limits(0,0,0,3))
+assert s.admit(c,s.Limits(10000,3000,0,2))
+assert not s.admit(c,s.Limits(10000,3000,0,3))
+for done in range(8):
+    assert s.ready(s.writers(a),i32(done))==i32(done==7)
+assert s.ready(s.writers(c),2)
+assert s.ready(s.writers(b),1)
+assert s.median3(901,800,719)==800
+policy=s.Limits(10000,3000,2000,1)
+assert s.cost(s.Profile(400,1700,0),policy)==400
+assert s.cost(s.Profile(400,1700,1),policy)<0
+assert s.cost(s.Profile(400,2001,0),policy)<0
+assert s.cost(s.Profile(400,0,0),policy)<0
+print("policy-pass")

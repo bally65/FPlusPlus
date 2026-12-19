@@ -1,0 +1,17 @@
+# Any rectangular numeric CSV. One binary accepts different row and column counts.
+def center_columns(x: tensor[f64,2]) -> tensor[f64,2]:
+    rows = len(x)
+    columns = dim(x,1)
+    averages = zeros(columns)
+    means = f64(averages)
+    for col in range(columns):
+        means[col] = mean(x[:,col])
+    return x - means
+
+table = csv64(text_arg(1))
+centered = center_columns(table)
+print("shape",len(table), dim(table,1))
+print("first centered row",centered[0])
+print("squared norm",dot(centered,centered))
+if argc() > 1:
+    save_csv(text_arg(2),centered)

@@ -1,0 +1,9 @@
+ FP flags reference invalid, zero, overflow, underflow  T T T T
+ FP flags Accelerate reference invalid, zero, overflow, underflow  T T T T
+ FP flags Accelerate invalid, zero, overflow, underflow  T T T T
+ FP flags Apple-Strassen invalid, zero, overflow, underflow  T T T T
+ FP flags Apple-Winograd invalid, zero, overflow, underflow  T T T T
+ FP flags Accelerate reference invalid, zero, overflow, underflow  T T T T
+ FP flags Accelerate invalid, zero, overflow, underflow  T T T T
+ FP flags Apple-Strassen invalid, zero, overflow, underflow  T T T T
+ FP flags Apple-Winograd invalid, zero, overflow, underflow  T T T T

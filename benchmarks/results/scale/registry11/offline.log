@@ -1,0 +1,13 @@
+PASS verified external archive and all source checksums
+libxc_helpers-7.2.1.fpk
+libxc_helpers-7.2.1.fpk
+PASS 111 modules, two identical packets 87432682f6d18fa11bace150db3426241b71dcfa1f1985562356ca98a5bfdf75
+resolved 2 packages, choices 2
+resolved 2 packages, choices 2
+libxc_helpers 7.2.1 MPL-2.0 87432682f6d18fa11bace150db3426241b71dcfa1f1985562356ca98a5bfdf75
+xc_primitives 1.0.0 MPL-2.0 8f57a9377212e5a59aed1ae4dd4d180102f1c8faeaca0435d1771ed842a3e7c1
+resolved 2 packages, choices 2
+PASS locked and restored both packages without copying unpacked modules into the application
+PASS opt-in native boundary rejected the transitive math declarations
+PASS offline build, verified project cache and 2,115 functions with 28,444 FP64 outputs
+Result SHA-256 6b1bc23c32fdfc03018545bedb13e629d24214483552ea44de92d2eb4e0cb630

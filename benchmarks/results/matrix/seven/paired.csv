@@ -1,0 +1,73 @@
+order,method,trials,first_measured_us,median_us,lo_us,hi_us,gflop_equivalent_per_s,relative_to_apple,ratio_lo,ratio_hi,relative_to_strict,vs_apple_input1_count,vs_apple_input2_count,fp64_max_input1,fp64_max_input2,projection_data,workspace_note
+64,Accelerate,10,1,0.488159,0.485352,0.492676,1074.0107,1,1,1,,0,0,2.5307e-06,2.91894e-06,dyadic with 3 sign vectors,vendor internal
+64,Apple-Strassen,10,5.5,6.3149415,5.422607,7.798584,83.023414,0.078595709,0.06242364,0.08995544,,3635,3932,4.86554e-06,24.8868,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+64,Apple-Winograd,10,6,5.596924,4.647217,6.189209,93.674311,0.087003559,0.079286868,0.10485953,,2827,3072,4.89738e-06,24.6749,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+64,FPP-SME,10,2,0.3947755,0.393799,0.401367,1328.0662,1.237874,1.2092474,1.2510849,,0,0,2.5307e-06,2.91894e-06,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+64,SME-Strassen,10,6.5,4.680298,4.25415,5.287354,112.02022,0.10491485,0.092071762,0.11581068,,3635,3932,4.86554e-06,24.8868,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+64,SME-Winograd,10,5.5,4.463135,3.643555,5.968506,117.47079,0.11241716,0.08164606,0.13560575,,2827,3072,4.89738e-06,24.6749,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+128,Accelerate,10,5,3.3994755,3.262238,4.302448,1233.8092,1,1,1,,0,0,5.69897e-06,6.11293e-06,dyadic with 3 sign vectors,vendor internal
+128,Apple-Strassen,10,17,17.4257,16.597902,17.896853,240.69645,0.20345435,0.18471526,0.24972771,,15009,15829,8.21992e-06,50.2965,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+128,Apple-Winograd,10,15,15.204546,14.395105,17.606643,275.85856,0.22254653,0.20947464,0.27442136,,11636,12288,1.38927e-05,51.1747,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+128,FPP-SME,10,5,3.333042,3.206294,3.966783,1258.4012,1.0220701,0.96400608,1.1115029,,0,0,5.69897e-06,6.11293e-06,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+128,SME-Strassen,10,17.5,17.321678,16.159091,17.685315,242.1419,0.19509524,0.18454634,0.25173898,,15009,15829,8.21992e-06,50.2965,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+128,SME-Winograd,10,14,15.142482,14.314685,15.465035,276.98919,0.22643019,0.21320372,0.28448382,,11636,12288,1.38927e-05,51.1747,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+256,Accelerate,10,26,20.887324,20.802817,21.169014,1606.4496,1,1,1,,0,0,1.25112e-05,1.46973e-05,dyadic with 3 sign vectors,vendor internal
+256,Apple-Strassen,10,67.5,54.978873,54.84507,55.774648,610.31501,0.37982379,0.37525252,0.38109912,,61903,63956,1.87059e-05,74.2484,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+256,Apple-Winograd,10,58,56.760563,55.239437,57.943662,591.15749,0.36954432,0.35932203,0.37888831,,47153,49152,3.00604e-05,110.45,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+256,FPP-SME,10,26.5,20.739437,20.704225,20.774648,1617.9047,1.0067951,1.0020339,1.0210598,,0,0,1.25112e-05,1.46973e-05,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+256,SME-Strassen,10,61.5,56.014084,55.352113,56.549296,599.03562,0.37042644,0.36848761,0.38286581,,61903,63956,1.87059e-05,74.2484,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+256,SME-Winograd,10,58.5,56.746479,56.211268,57.676056,591.30422,0.36745866,0.36604709,0.37112886,,47153,49152,3.00604e-05,110.45,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+512,Accelerate,10,174,164.75,163.125,167.875,1629.3503,1,1,1,,0,0,2.33909e-05,2.20791e-05,dyadic with 3 sign vectors,vendor internal
+512,Apple-Strassen,10,313.5,272.3125,269.125,276.25,985.76252,0.60671828,0.59109496,0.61945701,,251548,257455,2.97672e-05,105.27,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+512,Apple-Winograd,10,254,255.5,252.625,259.625,1050.628,0.64641177,0.63124697,0.65912374,,191008,196608,4.30281e-05,135.74,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+512,FPP-SME,10,169,158,156.75,161.375,1698.9586,1.0424632,1.0203284,1.0606061,,0,0,2.33909e-05,2.20791e-05,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+512,SME-Strassen,10,275,269.25,266,273,996.97477,0.61533415,0.60427311,0.62568556,,251548,257455,2.97672e-05,105.27,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+512,SME-Winograd,10,248,252.625,251.125,257.25,1062.5847,0.65092009,0.63994169,0.67082917,,191008,196608,4.30281e-05,135.74,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+768,Accelerate,10,478.5,474.75,467,482,1908.3089,1,1,1,,0,0,4.14299e-05,2.85586e-05,dyadic with 3 sign vectors,vendor internal
+768,Apple-Strassen,10,779.5,685,680.5,694,1322.5835,0.69070597,0.6847906,0.69511306,,570100,580966,3.22936e-05,161.752,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+768,Apple-Winograd,10,667,657.5,650.5,660.5,1377.9006,0.72147123,0.70928463,0.73141123,,431891,442368,7.73731e-05,144.152,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+768,FPP-SME,10,475,471.25,467.5,479,1922.482,1.0037201,0.99254526,1.0116773,,0,0,4.14299e-05,2.85586e-05,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+768,SME-Strassen,10,687.5,685.25,675.5,693,1322.1009,0.69360326,0.68069666,0.70007262,,570100,580966,3.22936e-05,161.752,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+768,SME-Winograd,10,657.5,658.5,651.5,666,1375.8081,0.71877378,0.7065053,0.72526636,,431891,442368,7.73731e-05,144.152,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+1024,Accelerate,10,1343,1292,1256,1394,1662.139,1,1,1,,0,0,6.36045e-05,4.47918e-05,dyadic with 3 sign vectors,vendor internal
+1024,Apple-Strassen,10,1844.5,1646.5,1598,1801,1304.2719,0.78781768,0.74295775,0.81299816,,1017995,1034570,6.30113e-05,154.177,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+1024,Apple-Winograd,10,1666,1588.5,1538,1669,1351.894,0.82145108,0.78353088,0.85109114,,770460,786431,6.88442e-05,201.772,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+1024,FPP-SME,10,1563,1275.5,1257,1359,1683.6406,1.0221279,0.97515528,1.0967742,,0,0,6.36045e-05,4.47918e-05,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+1024,SME-Strassen,10,1764.5,1642.5,1586,1902,1307.4482,0.78101132,0.67823344,0.82866242,,1017995,1034570,6.30113e-05,154.177,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+1024,SME-Winograd,10,1740,1594.5,1532,1898,1346.8069,0.81538322,0.69441903,0.83333333,,770460,786431,6.88442e-05,201.772,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+1536,Accelerate,10,4384,4310.5,4205,4585,1681.4192,1,1,1,,0,0,6.95007e-05,5.50192e-05,dyadic with 3 sign vectors,vendor internal
+1536,Apple-Strassen,10,5852,5401.5,5244,5547,1341.8046,0.79880982,0.77854798,0.8708452,,2303104,2333010,7.01119e-05,222.936,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+1536,Apple-Winograd,10,5194.5,5121,4992,5232,1415.3012,0.8527268,0.81449893,0.8871904,,1739945,1769472,0.000102835,294.125,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+1536,FPP-SME,10,4695,4748.5,4646,4813,1526.3256,0.91577139,0.87989119,0.96101446,,0,0,6.95007e-05,5.50192e-05,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+1536,SME-Strassen,10,5225,5314.5,5201,5593,1363.7703,0.81300678,0.76108597,0.83002122,,2303104,2333010,7.01119e-05,222.936,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+1536,SME-Winograd,10,5048.5,5161.5,4900,5425,1404.1959,0.83434179,0.79299539,0.93571429,,1739945,1769472,0.000102835,294.125,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+2048,Accelerate,10,9674,9618.5,9498,10671,1786.1277,1,1,1,,0,0,6.88845e-05,7.95196e-05,dyadic with 3 sign vectors,vendor internal
+2048,Apple-Strassen,10,14930,13497,12931,14920,1272.8658,0.72990016,0.63404826,0.74831697,,4108880,4153380,0.000111616,287.337,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+2048,Apple-Winograd,10,13962.5,13426.5,11670,15576,1279.5493,0.72157662,0.61209553,0.84610111,,3100446,3145728,0.000156393,375.489,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+2048,FPP-SME,10,10659,10478,10317,10951,1639.6134,0.92077734,0.90604782,0.94778268,,0,0,6.88845e-05,7.95196e-05,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+2048,SME-Strassen,10,12649.5,12102.5,11778,12540,1419.5306,0.79239036,0.7622807,0.83834267,,4108880,4153380,0.000111616,287.337,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+2048,SME-Winograd,10,11535,11738.5,11352,12088,1463.5489,0.82005366,0.79222621,0.8595804,,3100446,3145728,0.000156393,375.489,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+3072,Accelerate,10,34152,34120.5,33862,36207,1699.332,1,1,1,,0,0,0.000124817,0.00016036,dyadic with 3 sign vectors,vendor internal
+3072,Apple-Strassen,10,39413.5,37739.5,37404,38782,1536.3759,0.90341124,0.88567468,0.93360322,,9278445,9360118,0.000170463,427.767,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+3072,Apple-Winograd,10,37429.5,36794.5,36061,40292,1575.8349,0.92866345,0.89676907,0.94552724,,6994209,7077888,0.000241075,480.353,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+3072,FPP-SME,10,38817.5,38629.5,38379,39238,1500.9787,0.88877459,0.86897455,0.90993251,,0,0,0.000124817,0.00016036,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+3072,SME-Strassen,10,41005.5,40603,40071,42405,1428.024,0.84278846,0.82656182,0.85748004,,9278445,9360118,0.000170463,427.767,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+3072,SME-Winograd,10,39981,39336,38080,42304,1474.0202,0.86374886,0.84336693,0.8989681,,6994209,7077888,0.000241075,480.353,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+4096,Accelerate,10,80814,81376,80403,84633,1688.9372,1,1,1,,0,0,0.000139394,0.000263799,dyadic with 3 sign vectors,vendor internal
+4096,Apple-Strassen,10,85222.5,82334,81751,91914,1669.2855,0.9844261,0.92078465,0.99446657,,16533893,16657345,0.000228954,462.469,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+4096,Apple-Winograd,10,81213,79924,79066,82487,1719.6206,1.0142077,1.0022791,1.02141,,12453648,12582912,0.000286975,569.746,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+4096,FPP-SME,10,94298,94000.5,93559,96561,1462.1087,0.86280367,0.84003219,0.88531947,,0,0,0.000139394,0.000263799,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+4096,SME-Strassen,10,89329,88307.5,87886,91612,1556.3678,0.9166773,0.90025424,0.92452744,,16533893,16657345,0.000228954,462.469,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+4096,SME-Winograd,10,86416.5,86317,85445,95149,1592.2582,0.94019273,0.88947861,0.94575116,,12453648,12582912,0.000286975,569.746,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+6144,Accelerate,10,270623.5,273277.5,271428,330301,1697.3826,1,1,1,,0,0,0.000281433,0.000157211,dyadic with 3 sign vectors,vendor internal
+6144,Apple-Strassen,10,280729.5,272263,270781,276784,1703.7073,1.0008122,0.99477148,1.0899556,,37299764,37524908,0.000319647,610.764,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+6144,Apple-Winograd,10,272316,268117,265899,313988,1730.0524,1.0197603,0.94580829,1.1201317,,28073802,28311552,0.000361084,781.974,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+6144,FPP-SME,10,318746.5,318381.5,316569,334596,1456.9203,0.85478795,0.83893995,0.91558217,,0,0,0.000281433,0.000157211,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+6144,SME-Strassen,10,306289.5,304613.5,302165,305871,1522.7706,0.89755632,0.8907506,1.0900843,,37299764,37524908,0.000319647,610.764,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+6144,SME-Winograd,10,298418.5,298970.5,296289,302695,1551.5125,0.91682205,0.90973718,1.1099644,,28073802,28311552,0.000361084,781.974,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+8192,Accelerate,10,700437.5,726036,663809,843889,1514.4037,1,1,1,,0,0,0.0002512,0.00034762,dyadic with 3 sign vectors,vendor internal
+8192,Apple-Strassen,10,692943.5,714357,617803,775508,1539.1627,1.0119923,0.94196721,1.2045696,,66421019,66759274,0.000434194,641.847,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+8192,Apple-Winograd,10,657899.5,755930.5,606206,779067,1454.5142,1.028966,0.88537379,1.1804865,,49965547,50331648,0.000705951,1463,dyadic with 3 sign vectors,three reusable quadrants and BLAS
+8192,FPP-SME,10,826859,814642.5,755570,890627,1349.6861,0.89421618,0.84729684,0.98188243,,0,0,0.0002512,0.00034762,dyadic with 3 sign vectors,panels included; inputT preparation reported separately
+8192,SME-Strassen,10,767097,797127,734826,1007427,1379.3431,0.85376364,0.79218671,1.0139502,,66421019,66759274,0.000434194,641.847,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels
+8192,SME-Winograd,10,749555.5,753119,723645,883147,1459.9441,0.92990402,0.81742698,1.0177007,,49965547,50331648,0.000705951,1463,dyadic with 3 sign vectors,three reusable quadrants with SME subkernels

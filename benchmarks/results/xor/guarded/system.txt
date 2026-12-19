@@ -1,0 +1,8 @@
+Apple M5
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+F++ 1.4.0-dev (Fortran compiler, language preview)
+GNU Fortran (Homebrew GCC 16.2.0) 16.2.0
+Homebrew flang version 23.1.7
+OMP_NUM_THREADS=system VECLIB_MAXIMUM_THREADS=system trials=10

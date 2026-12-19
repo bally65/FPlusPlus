@@ -1,0 +1,11 @@
+PASS session 1 requests 25 full sync, JSON, aliases, UTF-16 and rename
+PASS session 2 requests 25 full sync, JSON, aliases, UTF-16 and rename
+PASS session 3 requests 25 full sync, JSON, aliases, UTF-16 and rename
+PASS session 4 requests 25 full sync, JSON, aliases, UTF-16 and rename
+PASS session 5 requests 25 full sync, JSON, aliases, UTF-16 and rename
+PASS session 6 requests 25 full sync, JSON, aliases, UTF-16 and rename
+PASS session 7 requests 25 full sync, JSON, aliases, UTF-16 and rename
+PASS session 8 requests 25 full sync, JSON, aliases, UTF-16 and rename
+PASS session 9 requests 25 full sync, JSON, aliases, UTF-16 and rename
+PASS session 10 requests 25 full sync, JSON, aliases, UTF-16 and rename
+lookup roundtrips 120 median_ms 0.22 max_ms 0.338

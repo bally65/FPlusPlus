@@ -1,0 +1,68 @@
+# Long-lived workers alternate traffic bursts with short idle periods.
+# A round exercises checked arithmetic, dynamic text, the pool, and channels.
+import threads as t
+import memory as m
+from system_status import handles, payload_count, clock_ns
+
+def consume(w: t.Work) -> i64:
+    incoming=t.Channel(w.inbox)
+    replies=t.Channel(w.outbox)
+    seen=i64(0)
+    while 1:
+        r=t.receive(incoming,10000)
+        if not r.ok:
+            if r.error=="closed":
+                break
+            return -1
+        key=r.value
+        item=m.allocate_buffer(64*shl(i64(1),key%10),64,1).value
+        view=m.borrow(item,0,item.length).value
+        assert m.read_byte(view,item.length-1).value==0
+        assert m.write_byte(view,item.length-1,key%256).ok
+        assert m.read_byte(view,item.length-1).value==key%256
+        assert m.release_buffer(item).ok
+        assert not m.read_byte(view,0).ok
+        s="queue-"+str(key)
+        assert i64(s[6:])==key
+        assert t.send(replies,key,10000).ok
+        seen=seen+1
+    return seen
+
+duration=int_arg(1,60)
+assert duration>=1 and duration<=86400
+requests=t.channel(32).value
+replies=t.channel(128).value
+ids=list[i64]()
+for i in range(4):
+    worker=t.spawn(consume,t.Work(requests.handle,replies.handle,0,i64(i))).value
+    ids.append(worker.handle)
+expected=handles()
+assert expected==6
+start=clock_ns()
+stop=start+duration*1000000000
+n=i64(0)
+while clock_ns()<stop:
+    for j in range(128):
+        assert t.send(requests,n+i64(j),5000).ok
+    received=set[str]()
+    for j in range(128):
+        v=t.receive(replies,5000).value
+        assert v>=n and v<n+128
+        received.add(str(v))
+    assert len(received)==128
+    n=n+128
+    assert handles()==expected
+    assert m.allocation_stats().live_bytes==0
+    assert payload_count()==0
+    assert t.delay(40).ok
+assert t.close(requests).ok
+sum_jobs=i64(0)
+for id in ids:
+    sum_jobs=sum_jobs+t.join(t.Task(id),10000).value
+assert n==sum_jobs
+assert t.drop_channel(requests).ok and t.drop_channel(replies).ok
+assert m.clear_pool()>=0
+summary=m.allocation_stats()
+assert summary.requests==n and summary.live_bytes==0 and summary.retained_bytes==0
+assert handles()==0 and payload_count()==0
+print("soak-pass",n,summary.allocations,summary.pool_hits,summary.peak_bytes,clock_ns()-start)

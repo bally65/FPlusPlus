@@ -1,0 +1,24 @@
+cpu 1 F++ integer overflow at line 3
+cpu 2 F++ integer overflow at line 5
+cpu 3 F++ integer overflow at line 7
+cpu 4 F++ integer overflow at line 9
+cpu 5 F++ integer overflow at line 11
+cpu 6 F++ integer overflow at line 13
+cpu 7 F++ shift count out of range at line 15
+cpu 8 F++ integer division by zero at line 17
+cpu 9 F++ fractional integer conversion at line 19
+cpu 10 F++ integer overflow at line 21
+cpu 11 F++ integer overflow at line 23
+cpu 12 F++ fractional integer conversion at line 25
+llvm 1 F++ integer overflow at line 3
+llvm 2 F++ integer overflow at line 5
+llvm 3 F++ integer overflow at line 7
+llvm 4 F++ integer overflow at line 9
+llvm 5 F++ integer overflow at line 11
+llvm 6 F++ integer overflow at line 13
+llvm 7 F++ shift count out of range at line 15
+llvm 8 F++ integer division by zero at line 17
+llvm 9 F++ fractional integer conversion at line 19
+llvm 10 F++ integer overflow at line 21
+llvm 11 F++ integer overflow at line 23
+llvm 12 F++ fractional integer conversion at line 25

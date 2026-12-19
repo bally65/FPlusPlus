@@ -1,0 +1,4 @@
+x=input(100,784)
+w=input(784,512)
+b=input(512)
+export(relu(x@w+b))

@@ -1,0 +1,21 @@
+counts=dict[str,i64]()
+first=dict[str,i64]()
+label=""
+row=i64(0)
+for c in read_text(text_arg(1)):
+    if c==chr(10):
+        if not has(counts,label):
+            counts[label]=i64(0)
+            first[label]=row
+        counts[label]=counts[label]+1
+        label=""
+        row=row+1
+    else:
+        label=label+c
+winner=""
+best=i64(0)
+for key in counts:
+    if counts[key]>best:
+        best=counts[key]
+        winner=key
+print(len(counts),best,first[winner],len(winner))

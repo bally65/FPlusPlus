@@ -1,0 +1,10 @@
+PASS cpu C object and C++ library, 10 each, 2 rejected strings
+PASS debug C object and C++ library, 10 each, 2 rejected strings
+PASS incremental C object and C++ library, 10 each, 2 rejected strings
+PASS lto C object and C++ library, 10 each, 2 rejected strings
+PASS llvm C object and C++ library, 10 each, 2 rejected strings
+PASS consumer header, linked a, 10 calls
+PASS consumer header, linked dylib, 10 calls
+PASS cpp header, linked a, 10 calls
+PASS cpp header, linked dylib, 10 calls
+PASS rejected 7 malformed or incompatible declarations and pointer uses

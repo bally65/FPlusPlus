@@ -96,7 +96,8 @@ contains
     end if
   end function
 
-  subroutine cache_prepare(dir)
+  subroutine cache_prepare(dir,assets)
+    character(*),optional,intent(in)::assets(:)
     character(*),intent(in)::dir
     character(32),parameter::devices(*)=[character(32)::'hw.model','machdep.cpu.brand_string','kern.osversion', &
         'hw.ncpu','hw.memsize','hw.cpufamily']
@@ -124,6 +125,18 @@ contains
       if(rc<0.or.rc>1)return
       if(rc==0)h=hash(h//trim(env(j))//'='//value(:l))
     end do
+    if(present(assets))then
+      ! Separate namespaces, shared platform identity and atomic record format.
+      if(size(assets)==0.or.len_trim(dir)==0)return
+      h=hash(h//trim(dir))
+      do j=1,size(assets)
+        part=filehash(trim(assets(j)))
+        if(part=='')return
+        h=hash(h//part)
+      end do
+      fingerprint=h
+      return
+    end if
     ! Include actual executable and backend artifacts. Never trust a stale manifest alone.
     part=filehash(dir//'/fxauto')
     if(part=='')return

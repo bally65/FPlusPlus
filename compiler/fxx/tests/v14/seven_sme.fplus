@@ -1,0 +1,12 @@
+# Exercise the seven SME leaf calls on matrices with nontrivial parent strides.
+a = reshape(arange(64*96), 64, 96) / 1024
+b = ones(96,128) / 2
+expected = a @ b
+assert strassen(a,b) == expected
+assert winograd(a,b) == expected
+assert scaled_strassen(a,b) == expected
+assert scaled_winograd(a,b) == expected
+assert winograd(transpose(b),transpose(a)) == transpose(expected)
+# Accumulate in FP64. The FP32 order loses low bits on this dataset.
+assert sum(f64(expected)) == 1179456
+print("seven-sme-pass")

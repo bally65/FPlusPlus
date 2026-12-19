@@ -1,0 +1,22 @@
+a=csv64(text_arg(1))
+n=len(a)
+visited=zeros(n)
+count=0
+peak=i64(0)
+for i in range(n):
+    if visited[i]:
+        continue
+    count=count+1
+    q=list[i64]()
+    q.append(i64(i))
+    visited[i]=1
+    head=i64(0)
+    while head<len(q):
+        u=q[head]
+        head=head+1
+        for v in range(n):
+            if a[u,v] and not visited[v]:
+                visited[v]=1
+                q.append(i64(v))
+    peak=max(peak,len(q))
+print(count,peak)

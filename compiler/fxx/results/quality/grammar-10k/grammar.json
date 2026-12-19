@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "accepted_accepted": 5000,
+    "arity_FPP1000": 500,
+    "bad_module_FPP1302": 500,
+    "loop_control_FPP1000": 500,
+    "parameter_FPP1000": 500,
+    "return_type_FPP1201": 500,
+    "unclosed_FPP1000": 500,
+    "uninitialized_FPP1101": 500,
+    "unknown_FPP1101": 500,
+    "unsigned_FPP1000": 500,
+    "wrong_rank_FPP1000": 500
+  },
+  "distinct": 9683,
+  "elapsed_ns": 37914398250,
+  "first": 42000,
+  "negative": 5000,
+  "positive": 5000,
+  "seeds": 5000,
+  "source_sha256": "3dd2c09eb2c5f5195b2d9c475344f1de2a7a5e73c56d9d75b42132d0dbfde630"
+}

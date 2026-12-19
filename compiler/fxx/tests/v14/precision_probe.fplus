@@ -1,0 +1,6 @@
+# Compare direct negative literal and negation after FP64 construction.
+x = f64(-0.995)
+y = -f64(0.995)
+print("inside", x)
+print("outside", y)
+print("difference", abs(x-y))

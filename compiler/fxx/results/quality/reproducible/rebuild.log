@@ -1,0 +1,12 @@
+completed 1 pairs with differences so far 0
+completed 2 pairs with differences so far 0
+completed 3 pairs with differences so far 0
+completed 4 pairs with differences so far 0
+completed 5 pairs with differences so far 0
+completed 6 pairs with differences so far 0
+completed 7 pairs with differences so far 0
+completed 8 pairs with differences so far 0
+completed 9 pairs with differences so far 0
+completed 10 pairs with differences so far 0
+distinct whole executables by application {'classify': 1, 'observations-cpu': 1, 'observations-llvm': 1, 'power': 1, 'qwen': 1, 'qwen-bf16': 1, 'science-cpu': 1, 'science-llvm': 1, 'train-cpu': 1, 'train-llvm': 1}
+PASS 100 pairs, 200 applications, 20 independent build roots, zero output file differences

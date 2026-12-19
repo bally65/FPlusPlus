@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>F++ · M5 效能實測</title>
+<style>
+:root{--ink:#112f36;--ink2:#345157;--muted:#546b70;--line:#d7e0df;--paper:#f5f8f6;--dark:#063e3a;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+h1,h2,p,ul{margin:0}button,select{font:inherit;color:inherit}button,select,a{touch-action:manipulation}
+button,select{border-radius:8px;cursor:pointer;border:1px solid #b8c9c6;background:white;padding:8px 13px;font-size:14px}
+button:hover,select:hover{border-color:#00695b}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ac5100;outline-offset:4px}
+a{font-size:14px;color:#09654f;font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+header,main,footer{width:min(1080px,91%);margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 0}
+header strong{font:800 27px/1 var(--mono);letter-spacing:-.07em}
+header span{padding-left:12px;margin-left:16px;border-left:1px solid #afc0b9;font:600 13px/1.4 var(--mono);letter-spacing:.01em}
+.head{padding:27px 34px 30px;border-radius:18px;background:var(--ink);color:#fbfffd;display:flex;justify-content:space-between;align-items:center;gap:22px}
+.head small{color:#94dbca;font:600 12px/1.4 var(--mono);letter-spacing:.1em}
+h1{font-size:clamp(27px,3.6vw,40px);line-height:1.26;margin:7px 0 9px;letter-spacing:-.015em}
+.head p{font-size:14px;color:#c8dddb;max-width:680px}
+.chip{width:92px;aspect-ratio:1;flex-shrink:0;color:#a9f4dd;display:grid;place-items:center;border:1px solid #609588;border-radius:13px;box-shadow:inset 0 0 0 6px #234c4d;font:bold 34px var(--mono);letter-spacing:-.06em}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:20px 0}
+nav button{font-size:15px;text-align:left;line-height:1.6;padding:11px 17px;font-weight:600;background:none;border-color:transparent}
+nav button small{font:600 11px var(--mono);display:block;color:var(--muted);margin-bottom:4px}
+nav button[aria-pressed=true]{background:#07594e;color:white}nav button[aria-pressed=true] small{color:#afebd9}
+article{border:1px solid var(--line);border-radius:15px;background:white;padding:26px 34px 14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h2{letter-spacing:-.01em;font-size:24px}
+#explain{font-size:15px;color:var(--ink2);max-width:860px;margin:10px 0 20px}
+.switch{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:9px}
+.keys,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.legend{justify-content:space-between;padding:12px 0;border-block:1px solid var(--line);font-size:14px}
+.key{display:inline-flex;align-items:center;gap:7px;color:var(--ink2);font-weight:550}
+.swatch{width:10px;height:10px;border-radius:3px;background:var(--tone)}
+.s0{--tone:#007968}.s1{--tone:#385db0}.s2{--tone:#ad5413}
+.unit{color:var(--muted);font-size:13px}
+.result{display:grid;grid-template-columns:minmax(190px,30%) auto;align-items:center;gap:16px;border-bottom:1px solid #e2e9e7;padding:14px 0}
+.result:last-child{border-bottom:0}
+.name{font-size:15px;font-weight:650;line-height:1.45}
+.note{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.series{display:grid;gap:4px}
+.trackrow{display:grid;grid-template-columns:1fr 76px 146px;gap:12px;align-items:center;min-height:21px}
+.track{position:relative;display:flex;align-items:center;height:20px}
+.rail{width:100%;height:10px;background:#eef3f1;border-radius:3px}
+.fill{height:100%;border-radius:3px;background:var(--tone);opacity:.83}
+.range{position:absolute;height:12px;border-inline:2px solid var(--ink);display:flex;align-items:center}
+.range:before{content:"";height:2px;background:var(--ink);width:100%}
+.line{position:absolute;inset-block:0;width:1px;background:#324748}
+.value{font:600 14px/1.5 var(--mono);text-align:right;color:var(--tone)}
+.bounds{color:var(--muted);font:12px/1.5 var(--mono);text-align:right}
+.subfoot{display:flex;gap:16px;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);padding:18px 0 22px}
+.subfoot a{flex-shrink:0}
+footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;padding:20px 0 36px}
+[hidden]{display:none!important}.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:790px){
+nav{grid-template-columns:repeat(3,1fr)}
+nav button{font-size:14px;padding:7px 9px;display:flex;gap:8px;align-items:baseline}
+.head,article{padding:18px 21px}
+.result{grid-template-columns:1fr;gap:7px}
+.label{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
+.note{margin:0}.chip{width:72px;font-size:26px}
+}
+@media(max-width:535px){
+header span,.chip{display:none}
+header{padding:17px 0}.head{padding:21px 18px}article{padding:16px}
+nav{margin:14px 0;gap:5px}nav button{justify-content:center;gap:5px;white-space:nowrap;font-size:13px;padding:8px 2px}
+nav button small{font-size:10px}h2{font-size:20px}
+.bar{gap:8px}.switch{width:100%;justify-content:space-between}.switch select{font-size:16px;padding:6px 8px;flex:1;min-width:0}
+#explain{font-size:14px;margin:11px 0 14px}.legend{gap:5px;font-size:13px}
+.trackrow{grid-template-columns:minmax(50px,1fr) 61px 102px;gap:7px}
+.value{font-size:13px}.bounds{font-size:11px}
+.name{font-size:14px}.note{font-size:12px}.subfoot{display:block;padding:14px 4px}.subfoot a{display:inline-block;margin-top:7px}
+}
+@media(max-width:359px){nav button small{display:none}.bounds{display:none}.trackrow{grid-template-columns:1fr 60px}}
+@media print{button,select,.head,.switch,nav{display:none}.result{break-inside:avoid}body{background:white}.track{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div><strong>F++</strong><span>1.4 · PREVIEW 12</span></div><a href="checklist.html">回到 48 項驗收 ↗</a></header>
+<main>
+<div class="head"><div><small>APPLE SILICON　/　32 GiB　/　macOS</small>
+<h1>同一台 M5，逐項看效能</h1><p>切換工作負載和批次。直線標示與對照相同的位置，橫線兩端是統計區間。建置時間以秒表示。</p></div><div class="chip" aria-hidden="true">M5</div></div>
+<nav id="choices" aria-label="工作負載"></nav>
+<article aria-labelledby="heading">
+<div class="bar"><h2 id="heading" aria-live="polite"></h2><label class="switch">資料組<select id="round" aria-label="實測資料組"></select></label></div>
+<p id="explain"></p>
+<div class="legend"><div id="legend" class="keys"></div><div class="unit" id="axis"></div></div>
+<div id="results"></div>
+</article>
+<div class="subfoot"><p id="foot"></p><a id="source" href="../benchmarks/verification12.md">查看原始表格 ↗</a></div>
+<noscript>互動圖需要啟用 JavaScript。完整數字可從頁尾的驗收報告查閱。</noscript>
+</main>
+<footer><a href="../benchmarks/verification12.md">複測條件</a><a href="FPlusPlus_General_Language_Review.md">完整驗收報告</a><a href="../benchmarks/results/tradeoffs/explorer.html">12 組取捨</a><a href="../benchmarks/results/ai/heterogeneous/wide/trace/index.html">三路時間軸</a></footer>
+<script>
+"use strict";
+const tests=[{"title":"原生運算","key":"B02","panels":[{"label":"預覽版 12 複測","headline":"九個原生運算核心","description":"每項與同機最快的受測 C++ 或 Rust 實作比較。數值越高越快。1.00 倍代表與對照相同。整體挑戰值為 0.90 倍。","series":["GNU","LLVM"],"data":[{"name":"九項幾何平均","note":"每題取較快的合格對照","values":[[1.0097228798614437,0.9978744466127556,1.025294305891203],[1.019161239545295,1.013778942898784,1.0265614752811991]]},{"name":"逐元素融合 · FP32","note":"Clang","values":[[1.0007940709370038,0.9929577464788732,1.045219638242894],[0.9984191206910826,0.9794264339152119,1.002770083102493]]},{"name":"有序內積 · FP32","note":"Clang","values":[[0.942693320232276,0.9271296596846721,0.9637883033022709],[0.993155666407184,0.9880564603795383,1.0142909517206782]]},{"name":"逐元素 · FP64","note":"Clang","values":[[1.008128563159317,0.9117647058823528,1.0551035565390743],[1.0005195527455801,0.9898778303664921,1.0474158293029874]]},{"name":"矩陣 128² · FP32","note":"Clang-alt","values":[[0.9659803012810558,0.9618908021392851,0.9670208859043529],[0.999809596534581,0.997719498972214,1.0038037270442142]]},{"name":"矩陣 96² · FP64","note":"GCC-alt","values":[[1.0006662717784096,0.9977836872352215,1.0017801514915106],[0.9698600518358971,0.9681720426721425,0.9711331317535545]]},{"name":"矩陣 31 × 47 × 35","note":"Rust","values":[[1.0496296296296297,1.0473022912047303,1.051186943620178],[1.0007062146892656,0.9985905567300917,1.002824858757062]]},{"name":"批次矩陣乘法","note":"Rust","values":[[1.0497448964285714,1.047740292346521,1.0510855673313335],[1.000303950638298,0.9987864072803752,1.001215067316474]]},{"name":"偏置與 ReLU","note":"GCC","values":[[0.9984530828840604,0.9958677553992215,1.0031088182486512],[1.1102397193265756,1.0580503722264143,1.2268694730696637]]},{"name":"轉置與加法","note":"Clang","values":[[1.0897436057144416,1.0874200493905735,1.0961537742850123],[1.0882960237824713,1.082802658147057,1.0897436057144416]]}],"source":"../benchmarks/results/language/series12/strongest.csv","units":"倍","interval":"十次排序第 2 到第 9 筆","direction":1},{"label":"前一批實測","headline":"九個原生運算核心","description":"每項與同機最快的受測 C++ 或 Rust 實作比較。數值越高越快。1.00 倍代表與對照相同。整體挑戰值為 0.90 倍。","series":["GNU","LLVM"],"data":[{"name":"九項幾何平均","note":"每題取較快的合格對照","values":[[1.0122890058773737,0.9941832657874295,1.0353328985464356],[1.0100053847506887,0.9933085397036507,1.031401534276768]]},{"name":"逐元素融合 · FP32","note":"Clang","values":[[0.9933993708205676,0.969989281886388,1.0097024579560154],[0.983689458316535,0.9476439790575916,1.0026483050847457]]},{"name":"有序內積 · FP32","note":"Clang","values":[[0.9494497675180269,0.9168630114217304,0.9545454556390978],[1.0019755529207413,0.980561557080237,1.01363962728317]]},{"name":"逐元素 · FP64","note":"Rust","values":[[1.0242655748122176,0.8914870289600995,1.2376367598239877],[0.9474427152170242,0.8631057650547195,1.1684166170958985]]},{"name":"矩陣 128² · FP32","note":"Clang-tile","values":[[0.9636840505659682,0.9580445083791057,0.9687154954039432],[0.9992389649546854,0.9969616405625581,1.0019054874992739]]},{"name":"矩陣 96² · FP64","note":"GCC-alt","values":[[0.9995553639419981,0.9951456310679612,1.0017777779568198],[0.9683153975299611,0.9644995729440544,0.9719827591234393]]},{"name":"矩陣 31 × 47 × 35","note":"Rust","values":[[1.0489070093073058,1.0424597364568082,1.0504825538233111],[1.0007062146892656,0.9985905567300917,1.004940014114326]]},{"name":"批次矩陣乘法","note":"Rust","values":[[1.0513887965162172,1.0490758445620025,1.0587109109502832],[1.0018248172206308,0.9963811807048765,1.0085106382978724]]},{"name":"偏置與 ReLU","note":"GCC","values":[[1.0010341305750974,0.9938524394047299,1.0102986711286421],[1.053894098625426,1.0377754491911002,1.1811505561314117]]},{"name":"轉置與加法","note":"Clang","values":[[1.0907139756446713,1.082802658147057,1.0961537742850123],[1.090616438721868,1.0897436057144416,1.0961537742850123]]}],"source":"../benchmarks/results/language/series2/strongest.csv","units":"倍","interval":"十次排序第 2 到第 9 筆","direction":1}]},{"title":"科學計算","key":"B03","panels":[{"label":"預覽版 12 複測","headline":"五類科學計算","description":"使用含手寫三對角計算的對照。要求綜合達 0.90 倍且兩類達 1.10 倍。十輪中同時通過的次數，GNU 為 10，LLVM 為 10。矩陣與 FFT 共用 Accelerate。","series":["GNU","LLVM"],"data":[{"name":"五類綜合","note":"單輪最低值 1.031 / 0.989","values":[[1.0446154891031278,1.033402340806956,1.066929967884156],[1.0192459596209913,1.0018739978056215,1.045487402083756]]},{"name":"矩陣乘法","note":"單輪最低值 0.909 / 0.830","values":[[0.9142892404103213,0.9102883817286966,0.924008298991923],[0.9140542096448879,0.9045124486648098,0.921400779683836]]},{"name":"傅立葉轉換","note":"單輪最低值 1.201 / 1.171","values":[[1.2072217265888887,1.201047483973367,1.2264570320648334],[1.1774357165945266,1.1737545454864626,1.184710316151693]]},{"name":"稀疏矩陣","note":"單輪最低值 0.941 / 0.971","values":[[1.0363675082157862,0.9809497035597161,1.0874698293531366],[1.0893835883907674,1.0611916813333875,1.1399240713548175]]},{"name":"線性求解器","note":"單輪最低值 0.811 / 0.775","values":[[0.8232094456281518,0.8144360852316381,0.8240891834500701],[0.7952337341595261,0.7904053528432579,0.8013167962543348]]},{"name":"振動模擬","note":"單輪最低值 1.293 / 1.152","values":[[1.3224414029700104,1.3129266327978473,1.3511506342370339],[1.1736618406821369,1.1524837637003558,1.1918063620267938]]}],"source":"../benchmarks/results/scientific/series12/summary.csv","units":"倍","interval":"十次排序第 2 到第 9 筆","direction":1},{"label":"前一批實測","headline":"五類科學計算","description":"使用含手寫三對角計算的對照。要求綜合達 0.90 倍且兩類達 1.10 倍。十輪中同時通過的次數，GNU 為 10，LLVM 為 9。矩陣與 FFT 共用 Accelerate。","series":["GNU","LLVM"],"data":[{"name":"五類綜合","note":"單輪最低值 1.022 / 0.865","values":[[1.0363247396615942,1.0247306676869377,1.0482601089907873],[1.0150848405485866,0.9961926863649516,1.0361738731307217]]},{"name":"矩陣乘法","note":"單輪最低值 0.882 / 0.879","values":[[0.9146929431874807,0.9103380137140669,0.9199931547903949],[0.9124918257976806,0.9014687283313096,0.9251022220905867]]},{"name":"傅立葉轉換","note":"單輪最低值 1.190 / 1.162","values":[[1.204968974358296,1.1952341641878856,1.211375391286835],[1.1766396071604996,1.171002353057772,1.1843362455505009]]},{"name":"稀疏矩陣","note":"單輪最低值 0.960 / 0.968","values":[[0.9939064251141192,0.9867170637054353,1.0222865021983407],[1.060624981059021,1.0099213495345274,1.1870628102564103]]},{"name":"線性求解器","note":"單輪最低值 0.806 / 0.783","values":[[0.8182684993854125,0.8139509017561812,0.8286306758180506],[0.7963161293315895,0.7888548260261424,0.8015808246259565]]},{"name":"振動模擬","note":"單輪最低值 1.285 / 0.539","values":[[1.319208005209805,1.3000108125197962,1.3312959394955526],[1.1757530033259829,1.1700528060685562,1.1832246816409875]]}],"source":"../benchmarks/results/scientific/series2/summary.csv","units":"倍","interval":"十次排序第 2 到第 9 筆","direction":1}]},{"title":"Qwen3","key":"B04","panels":[{"label":"預覽版 12 複測","headline":"Qwen3 與 mlx-lm","description":"圖中 F++ 的 BF16 路徑共用 MLX，逐 token 一致 180/180。原生混合精度一致 80/180，未列入等品質速度圖。各組峰值 footprint 比最高 1.021。最差單輪 RSS 比為 0.950。提示處理 95% 區間 1.0995～1.1029 倍。區間橫跨 1.10 倍，無法確認穩定快 10%。","series":["提示處理","解碼"],"data":[{"name":"18 組幾何平均","note":"同一權重、批次 1，每組十次","values":[[1.100693,1.0994859,1.1028838],[1.0026497,1.0015448,1.0032179]]},{"name":"0.6B · 天空","note":"25 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.1546444,1.151978,1.1618689],[0.9903141,0.9869984,0.9967043]]},{"name":"0.6B · 河流","note":"27 個輸入 token · BF16 一致 10/10 · 原生最早第 45 個 token 不同","values":[[1.1491139,1.1414431,1.151957],[1.006093,1.0025627,1.0092467]]},{"name":"0.6B · 程式設計","note":"23 個輸入 token · BF16 一致 10/10 · 原生最早第 29 個 token 不同","values":[[1.1506574,1.1425292,1.1564302],[1.0072933,1.005405,1.0100972]]},{"name":"0.6B · 計數","note":"32 個輸入 token · BF16 一致 10/10 · 原生最早第 10 個 token 不同","values":[[1.1724481,1.1674952,1.1820544],[0.9794083,0.9743041,0.9815677]]},{"name":"0.6B · 抄寫","note":"145 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.0756179,1.0722272,1.0785435],[0.9913211,0.9858657,0.9934334]]},{"name":"0.6B · 觀測報告","note":"1485 個輸入 token · BF16 一致 10/10 · 原生最早第 5 個 token 不同","values":[[1.021299,1.0131856,1.0273649],[1.0195907,1.0146239,1.0201283]]},{"name":"1.7B · 天空","note":"25 個輸入 token · BF16 一致 10/10 · 原生最早第 11 個 token 不同","values":[[1.0995886,1.0947422,1.1018923],[1.0053617,1.0032829,1.0075026]]},{"name":"1.7B · 河流","note":"27 個輸入 token · BF16 一致 10/10 · 原生最早第 58 個 token 不同","values":[[1.1015023,1.0963381,1.1074041],[1.0057158,1.0045975,1.0075187]]},{"name":"1.7B · 程式設計","note":"23 個輸入 token · BF16 一致 10/10 · 原生最早第 57 個 token 不同","values":[[1.0962697,1.0904316,1.1013327],[1.0054811,1.0045235,1.0071643]]},{"name":"1.7B · 計數","note":"32 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.1059272,1.1024835,1.1128786],[1.0056211,1.0049053,1.0070181]]},{"name":"1.7B · 抄寫","note":"145 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.0480513,1.045229,1.0614366],[1.0050636,1.0019787,1.0083351]]},{"name":"1.7B · 觀測報告","note":"1485 個輸入 token · BF16 一致 10/10 · 原生最早第 67 個 token 不同","values":[[1.010531,1.0081081,1.0120334],[1.0115439,1.0036492,1.0156185]]},{"name":"8B · 天空","note":"25 個輸入 token · BF16 一致 10/10 · 原生最早第 50 個 token 不同","values":[[1.1413061,1.1374071,1.1475606],[0.9932158,0.9911793,0.9946476]]},{"name":"8B · 河流","note":"27 個輸入 token · BF16 一致 10/10 · 原生最早第 17 個 token 不同","values":[[1.1428409,1.1376555,1.1477731],[1.0041298,1.0029813,1.0061191]]},{"name":"8B · 程式設計","note":"23 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.1449209,1.1393811,1.1515902],[1.0045582,1.0007138,1.0059878]]},{"name":"8B · 計數","note":"32 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.1389615,1.1358636,1.1466763],[1.0027611,0.9990983,1.0051994]]},{"name":"8B · 抄寫","note":"145 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.0725651,1.0673975,1.0790931],[1.0044708,1.0025513,1.0057313]]},{"name":"8B · 觀測報告","note":"1485 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.0079575,1.0011084,1.016968],[1.0064397,1.0029947,1.009002]]}],"source":"../benchmarks/results/ai/qwen12/cases.csv","units":"倍","interval":"配對重抽樣 95% 區間","direction":1},{"label":"前一批實測","headline":"Qwen3 與 mlx-lm","description":"圖中 F++ 的 BF16 路徑共用 MLX，逐 token 一致 180/180。原生混合精度一致 80/180，未列入等品質速度圖。各組峰值 footprint 比最高 1.022。最差單輪 RSS 比為 1.436。提示處理 95% 區間 1.1010～1.1077 倍。","series":["提示處理","解碼"],"data":[{"name":"18 組幾何平均","note":"同一權重、批次 1，每組十次","values":[[1.1039309,1.1009956,1.1077003],[1.0034122,1.0015112,1.0058542]]},{"name":"0.6B · 天空","note":"25 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.1575376,1.1535592,1.1657736],[0.9922989,0.9831003,0.9987999]]},{"name":"0.6B · 河流","note":"27 個輸入 token · BF16 一致 10/10 · 原生最早第 45 個 token 不同","values":[[1.144486,1.1301704,1.150848],[1.0098601,1.0000973,1.029259]]},{"name":"0.6B · 程式設計","note":"23 個輸入 token · BF16 一致 10/10 · 原生最早第 29 個 token 不同","values":[[1.1674502,1.147282,1.1799544],[1.006974,1.0049796,1.012306]]},{"name":"0.6B · 計數","note":"32 個輸入 token · BF16 一致 10/10 · 原生最早第 10 個 token 不同","values":[[1.1856235,1.1730132,1.1981889],[0.9805602,0.970901,0.9840152]]},{"name":"0.6B · 抄寫","note":"145 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.0745407,1.0720614,1.0810782],[0.988043,0.9684341,0.9927704]]},{"name":"0.6B · 觀測報告","note":"1485 個輸入 token · BF16 一致 10/10 · 原生最早第 5 個 token 不同","values":[[1.0176009,1.0151141,1.0216081],[1.0157999,1.0127196,1.0202663]]},{"name":"1.7B · 天空","note":"25 個輸入 token · BF16 一致 10/10 · 原生最早第 11 個 token 不同","values":[[1.1028697,1.0911478,1.106212],[1.0028799,0.9954553,1.0084925]]},{"name":"1.7B · 河流","note":"27 個輸入 token · BF16 一致 10/10 · 原生最早第 58 個 token 不同","values":[[1.0994076,1.0947603,1.1219191],[1.008253,1.0025819,1.0129252]]},{"name":"1.7B · 程式設計","note":"23 個輸入 token · BF16 一致 10/10 · 原生最早第 57 個 token 不同","values":[[1.0983979,1.0728014,1.106475],[1.0048398,1.0011086,1.013239]]},{"name":"1.7B · 計數","note":"32 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.1025341,1.0917779,1.109725],[1.0078083,1.0038833,1.0109136]]},{"name":"1.7B · 抄寫","note":"145 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.0590478,1.0528269,1.0651964],[1.0111432,1.0090628,1.0175072]]},{"name":"1.7B · 觀測報告","note":"1485 個輸入 token · BF16 一致 10/10 · 原生最早第 67 個 token 不同","values":[[1.0085314,1.0014059,1.0127417],[1.0120813,1.0040228,1.0220792]]},{"name":"8B · 天空","note":"25 個輸入 token · BF16 一致 10/10 · 原生最早第 50 個 token 不同","values":[[1.1514514,1.1406977,1.1652368],[0.9944542,0.9923192,1.0067989]]},{"name":"8B · 河流","note":"27 個輸入 token · BF16 一致 10/10 · 原生最早第 17 個 token 不同","values":[[1.1445428,1.1413729,1.1526786],[1.0036199,1.0019128,1.0099933]]},{"name":"8B · 程式設計","note":"23 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.1489897,1.1388144,1.1639289],[1.0041872,0.9981335,1.012674]]},{"name":"8B · 計數","note":"32 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.1409763,1.1339049,1.1632055],[1.003072,0.9967554,1.0107843]]},{"name":"8B · 抄寫","note":"145 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.0752578,1.0678907,1.1074283],[1.009542,1.0023958,1.0235611]]},{"name":"8B · 觀測報告","note":"1485 個輸入 token · BF16 一致 10/10 · 原生全同","values":[[1.0148457,1.0087,1.0241241],[1.006704,1.0015922,1.0119958]]}],"source":"../benchmarks/results/ai/qwen/cases.csv","units":"倍","interval":"配對重抽樣 95% 區間","direction":1}]},{"title":"MNIST","key":"B05","panels":[{"label":"預覽版 12 複測","headline":"手寫數字分類與 PyTorch","description":"每個種子分別選訓練及推論最快的合格 PyTorch 設定。比較十組相同初值。F++ 的 CPU 路徑使用 Accelerate。訓練要求步速比不低於 0.90，且每組都通過品質條件。","series":["訓練步速","推論吞吐"],"data":[{"name":"GNU","note":"正確率 97.89% · 品質通過 10/10","values":[[1.45126901,1.43885819,1.46293796],[1.16790993,1.15996267,1.17209252]]},{"name":"LLVM","note":"正確率 97.89% · 品質通過 10/10","values":[[1.31169834,1.30930649,1.32044193],[1.0062038,1.00135845,1.01153068]]}],"source":"../benchmarks/results/ai/vision12/summary.csv","units":"倍","interval":"配對重抽樣 95% 區間","direction":1},{"label":"前一批實測","headline":"手寫數字分類與 PyTorch","description":"每個種子分別選訓練及推論最快的合格 PyTorch 設定。比較十組相同初值。F++ 的 CPU 路徑使用 Accelerate。訓練要求步速比不低於 0.90，且每組都通過品質條件。","series":["訓練步速","推論吞吐"],"data":[{"name":"GNU","note":"正確率 97.89% · 品質通過 10/10","values":[[1.44728732,1.43595401,1.45852914],[1.17223432,1.15840595,1.20137801]]},{"name":"LLVM","note":"正確率 97.89% · 品質通過 10/10","values":[[1.31274968,1.3072861,1.31990325],[1.00680809,0.99131029,1.03790049]]}],"source":"../benchmarks/results/ai/vision/summary.csv","units":"倍","interval":"配對重抽樣 95% 區間","direction":1}]},{"title":"服務測試","key":"B06","panels":[{"label":"第二批 · 吞吐量","headline":"本機服務吞吐量","description":"Go 與 Rust 分別取各情境中位數較佳者。吞吐比越大越好，門檻為 0.90。每組的兩項條件都符合才算通過。","series":["GNU","LLVM","LTO"],"data":[{"name":"健康檢查 · 1 連線","note":"對照 Rust · 每種十次","values":[[1.0080804420359728,0.9932111258889956,1.0403969263466513],[1.0117503049569248,0.9964410621703259,1.0369404827735702],[1.0163382107024073,0.9999268604218882,1.037858651266721]]},{"name":"資料查詢 · 1 連線","note":"對照 Rust · 每種十次","values":[[0.9501178310532546,0.9429309163181859,0.9815482983963528],[0.8473354411013336,0.8326474419529952,0.8515039443010283],[0.9529599035043798,0.9324564851492968,0.9732120194407102]]},{"name":"健康檢查 · 16 連線","note":"對照 Rust · 每種十次","values":[[1.016035327140373,1.0050904935879206,1.0394828135670384],[0.9348242823133666,0.8579303428667074,0.9556267617825074],[1.005776110117754,0.9849160607569674,1.035547882690006]]},{"name":"資料查詢 · 16 連線","note":"對照 Rust · 每種十次","values":[[0.9618194663192392,0.9559296616726172,0.9884812482143982],[0.8280783067975559,0.8017998541074874,0.840507109244755],[0.9718427978846399,0.9624480604657444,0.9952965720912843]]},{"name":"健康檢查 · 64 連線","note":"對照 Rust · 每種十次","values":[[1.0142583747365994,0.9979501654400269,1.0323443426411731],[0.9305678965153477,0.8955093288305893,0.9473764065368742],[1.0035496963820827,0.9703748521878351,1.0179298389404494]]},{"name":"資料查詢 · 64 連線","note":"對照 Rust · 每種十次","values":[[0.9766158623923681,0.9122827231455225,1.0178203998451727],[0.831517129711938,0.8219112529804548,0.8393752458019766],[0.9674034332121146,0.9366987850858819,1.0145390148674507]]}],"source":"../benchmarks/results/service/release-b/summary.csv","units":"倍","interval":"十次排序第 2 到第 9 筆","direction":1},{"label":"第二批 · P99","headline":"本機服務第 99 百分位延遲","description":"Go 與 Rust 分別取各情境中位數較佳者。P99 為 F++ 延遲除以對照延遲，越小越好，門檻為 1.10。每組的兩項條件都符合才算通過。","series":["GNU","LLVM","LTO"],"data":[{"name":"健康檢查 · 1 連線","note":"對照 Rust · 每種十次","values":[[0.9465683392834979,0.6234897351101798,1.0498453248178823],[1.0462824551651853,0.6306216216216216,1.1839354576821595],[0.9377372131664197,0.6248649356602599,0.9683377308707125]]},{"name":"資料查詢 · 1 連線","note":"對照 Rust · 每種十次","values":[[1.0506480639364502,0.9951456310679612,1.1945583756345177],[1.134412483205219,1.1076923076923078,1.2318375634517766],[1.0425914270211611,1.0098774247292632,1.0923192708115566]]},{"name":"健康檢查 · 16 連線","note":"對照 Rust · 每種十次","values":[[0.9829950721757397,0.9199906198931547,1.0504291205372742],[0.9593782588046678,0.9262614714818179,1.1434758064516128],[1.0040513754324163,0.9096138766955643,1.062505859391646]]},{"name":"資料查詢 · 16 連線","note":"對照 Rust · 每種十次","values":[[0.9987604004163847,0.934134091734237,1.076099173553719],[1.0616475109563321,0.9955902819799105,1.1022604951560817],[0.9966074374722904,0.9379336840702206,1.049951028403526]]},{"name":"健康檢查 · 64 連線","note":"對照 Rust · 每種十次","values":[[1.0091379196685604,0.945201911216779,1.0287648054145515],[1.094147379231286,1.0190648941762195,1.4763957295373664],[1.0504500333458564,0.9232806327138818,1.0963458044976808]]},{"name":"資料查詢 · 64 連線","note":"對照 Rust · 每種十次","values":[[1.0919848163610735,0.927592506540545,1.2058749841799534],[1.1928490011592523,1.0539165510391315,1.2763792065867468],[1.019772665946402,0.8363510589156212,1.187128366561735]]}],"source":"../benchmarks/results/service/release-b/summary.csv","units":"倍","interval":"十次排序第 2 到第 9 筆","direction":-1},{"label":"第一批 · 吞吐量","headline":"本機服務吞吐量","description":"Go 與 Rust 分別取各情境中位數較佳者。吞吐比越大越好，門檻為 0.90。每組的兩項條件都符合才算通過。","series":["GNU","LLVM","LTO"],"data":[{"name":"健康檢查 · 1 連線","note":"對照 Rust · 每種十次","values":[[1.0095639468487578,1.0047630444477815,1.015246328365848],[1.0128479121874197,1.0001596703559357,1.0206038692007307],[1.007652416970243,0.9998171925394467,1.0155080601632174]]},{"name":"資料查詢 · 1 連線","note":"對照 Rust · 每種十次","values":[[0.9535946103582992,0.9446816632450237,0.9847593040534468],[0.851416908313039,0.8369868008308678,0.8635192868731436],[0.948389072339273,0.9357430740838111,0.9692490115981003]]},{"name":"健康檢查 · 16 連線","note":"對照 Rust · 每種十次","values":[[1.0102956697162577,0.9873362141488962,1.0332448255785844],[0.933641799546868,0.9184439055399023,0.9494827214736652],[1.0170965347519303,0.9854547277677584,1.026608326697906]]},{"name":"資料查詢 · 16 連線","note":"對照 Rust · 每種十次","values":[[0.9739494490078837,0.9302158953128422,0.9849295960268127],[0.8279457710372526,0.7964491752198783,0.8385754570548574],[0.9622162779184245,0.9316906481996956,0.984154324876882]]},{"name":"健康檢查 · 64 連線","note":"對照 Rust · 每種十次","values":[[1.0108430678052591,0.993723460029856,1.042405032441476],[0.9382091724347851,0.9249965171534742,0.9505511184267096],[1.0209028595676934,1.0048233939155595,1.0289263313996597]]},{"name":"資料查詢 · 64 連線","note":"對照 Rust · 每種十次","values":[[0.9741612607509802,0.9559088842319748,0.9813951198700384],[0.8337954847893314,0.8228091557706199,0.8364057614138768],[0.979940934546421,0.9582167346072703,0.9941960812730045]]}],"source":"../benchmarks/results/service/release-a/summary.csv","units":"倍","interval":"十次排序第 2 到第 9 筆","direction":1},{"label":"第一批 · P99","headline":"本機服務第 99 百分位延遲","description":"Go 與 Rust 分別取各情境中位數較佳者。P99 為 F++ 延遲除以對照延遲，越小越好，門檻為 1.10。每組的兩項條件都符合才算通過。","series":["GNU","LLVM","LTO"],"data":[{"name":"健康檢查 · 1 連線","note":"對照 Rust · 每種十次","values":[[0.9596726033274334,0.9399539214745127,1.006048289543717],[1.0529399387129723,0.9865232842571652,1.10625],[0.9892837765191514,0.9442008584483315,1.0636704119850187]]},{"name":"資料查詢 · 1 連線","note":"對照 Rust · 每種十次","values":[[1.0376623034817523,1.0049261083743843,1.1000165521807497],[1.1217374909354605,1.0988224711750758,1.1577885723695043],[1.0494733362161426,1.0,1.101832512315271]]},{"name":"健康檢查 · 16 連線","note":"對照 Rust · 每種十次","values":[[0.9915261214893624,0.895369417886966,1.0505130799248446],[1.0042554804697517,0.9067256515879482,1.096083246618106],[0.9847514535123796,0.9145966961152124,1.0969981129095279]]},{"name":"資料查詢 · 16 連線","note":"對照 Rust · 每種十次","values":[[1.001039980582703,0.9163372549019607,1.0352086422719102],[1.1407087264949007,1.0184281407035176,1.2214973543234626],[0.9994751198849781,0.9120941176470588,1.1118714546481456]]},{"name":"健康檢查 · 64 連線","note":"對照 Rust · 每種十次","values":[[0.9993307463302146,0.8856860725993803,1.1906633000868954],[1.0944300351277523,0.9759549966909331,1.1776202416096386],[0.985775963847996,0.8916978823108034,1.002342967616171]]},{"name":"資料查詢 · 64 連線","note":"對照 Rust · 每種十次","values":[[0.9970524357601316,0.9344722424634981,1.2262624704167688],[1.180508596289893,1.0591295512277732,1.3475283112175689],[0.9985544873852255,0.8856303134882209,1.063020892166884]]}],"source":"../benchmarks/results/service/release-a/summary.csv","units":"倍","interval":"十次排序第 2 到第 9 筆","direction":-1}]},{"title":"重建時間","key":"B07","panels":[{"label":"預覽版 12 複測","headline":"20 萬行工程的重建時間","description":"用相同的 F++ 編譯器和四個編譯工作，測量兩種模組核對流程。無整個程式快取。每輪修改同步套用到 C++。這裡比較兩種 F++ 建置時間，數值越低越好。","series":["逐檔核對","批次核對"],"data":[{"name":"未改動","note":"重用 114 / 114 個單元","values":[[6.263877083,6.216617333,6.276883916],[5.995551979,5.935014875,6.042569125]]},{"name":"單一模組變更","note":"重用 113 / 114 個單元","values":[[9.6181811665,9.582369209,9.673571667],[9.330933271,9.290140417,9.473315208]]}],"source":"../benchmarks/results/scale/paired12/summary.csv","units":"秒","interval":"十次排序第 2 到第 9 筆","direction":-1},{"label":"調整路徑前","headline":"20 萬行工程的重建時間","description":"用相同的 F++ 編譯器和四個編譯工作，測量兩種模組核對流程。無整個程式快取。每輪修改同步套用到 C++。這裡比較兩種 F++ 建置時間，數值越低越好。","series":["逐檔核對","批次核對"],"data":[{"name":"未改動","note":"重用 114 / 114 個單元","values":[[6.298713875,6.249711,6.372524916],[6.0073451460000005,5.939011042,6.041832583]]},{"name":"單一模組變更","note":"重用 113 / 114 個單元","values":[[9.66370425,9.632302084,9.696972083],[9.372650667,9.319216083,9.451489333]]}],"source":"../benchmarks/results/scale/paired12/before-path-update/summary.csv","units":"秒","interval":"十次排序第 2 到第 9 筆","direction":-1}]}];
+const get=id=>document.getElementById(id);
+function node(tag,cls,value){
+ const x=document.createElement(tag);
+ if(cls)x.className=cls;
+ if(value!==undefined)x.textContent=value;
+ return x;
+}
+let current=0;
+function render(){
+ const p=tests[current].panels[get("round").selectedIndex];
+ const ratio=p.units==="倍";
+ const places=3;
+ const num=x=>x.toFixed(places);
+ get("heading").textContent=p.headline;
+ get("explain").textContent=p.description;
+ get("source").href=p.source;
+ get("legend").replaceChildren();
+ p.series.forEach((s,k)=>{
+   const entry=node("span","key s"+k);
+   entry.append(node("i","swatch"),document.createTextNode(s));
+   get("legend").append(entry);
+ });
+ const maxValue=Math.max(ratio?1:0,...p.data.flatMap(r=>r.values.map(a=>a[2])));
+ const cap=Math.ceil(maxValue*(ratio?10:1)) / (ratio?10:1);
+ const pct=x=>String(x*100/cap)+"%";
+ get("axis").textContent="0 – "+cap+" "+p.units+"　"+(p.direction===1?"越大越好":"越小越好");
+ const results=get("results");results.replaceChildren();
+ p.data.forEach(item=>{
+   const card=node("div","result"),label=node("div","label"),series=node("div","series");
+   label.append(node("div","name",item.name),node("div","note",item.note));
+   item.values.forEach(([v,low,high],i)=>{
+     const row=node("div","trackrow s"+i),track=node("div","track"),rail=node("div","rail");
+     const fill=node("div","fill"),range=node("div","range");
+     fill.style.width=pct(v);range.style.left=pct(low);range.style.width=pct(high-low);
+     rail.append(fill);track.append(rail,range);
+     if(ratio){const line=node("div","line");line.style.left=pct(1);track.append(line);}
+     track.setAttribute("aria-hidden","true");
+     row.append(node("span","skip",p.series[i]),track,node("div","value",num(v)+(ratio?"×":" s")),
+                node("div","bounds",num(low)+" – "+num(high)));
+     series.append(row);
+   });
+   card.append(label,series);
+   results.append(card);
+ });
+ get("foot").textContent=p.interval+"。"+(ratio?"基準線為 1.00 倍。":"時間包含轉譯、物件核對及建置。");
+}
+function choose(i){
+ current=i;
+ Array.from(get("choices").children).forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
+ const r=get("round");r.replaceChildren();
+ tests[i].panels.forEach(p=>r.append(node("option","",p.label)));
+ r.selectedIndex=0;render();
+}
+tests.forEach((test,i)=>{
+ const b=node("button");b.type="button";b.append(node("small","",test.key),document.createTextNode(test.title));
+ b.onclick=()=>choose(i);get("choices").append(b);
+});
+get("round").onchange=render;
+choose(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Velocity Verlet time integration for a unit string with fixed ends.
+# Every interior displacement and velocity participates in each step.
+unsafe extern def record(seed: tensor[f64,1], capacity: tensor[f64,2], dt: f64, omega: f64) -> tensor[f64,2] like capacity = "fpp_verlet64"
+
+def history(n: i64, dt: f64, steps: i64) -> tensor[f64,2]:
+    assert n>=3 and steps>=8
+    dx=f64(1)/f64(n+1)
+    assert dt>0 and dt<dx
+    pi=f64(3.1415926535897932384626433832795)
+    seed=sin(pi*dx*(1+f64(arange(n))))
+    omega=2*sin(pi*dx/2)/dx
+    return record(seed,f64(zeros(steps,4)),dt,omega)

@@ -1,0 +1,8 @@
+identifier FPP_MAX_IDENTIFIER 255 rejected 512 accepted
+signature FPP_MAX_PARAMS 128 rejected 160 accepted
+fields FPP_MAX_FIELDS 256 rejected 320 accepted
+control FPP_MAX_NESTING 20 rejected 64 accepted
+power FPP_MAX_POWER 16 rejected 64 accepted
+axes FPP_MAX_RANK 256 rejected 512 accepted
+abi FPP_MAX_PARAMS 32 rejected 64 accepted
+70 records, 70 functions, symbol and type table growth passed

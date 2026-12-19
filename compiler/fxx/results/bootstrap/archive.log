@@ -1,0 +1,33 @@
+F++ standalone sources copied to <WORK>/kit-11/FPlusPlus-Self-1.4.0
+LICENSE: OK
+KIT.md: OK
+self.sh: OK
+scanner.fplus: OK
+seed.fplus: OK
+stage0.f90: OK
+runtime.f90: OK
+summary.fplus: OK
+migrate.fplus: OK
+b75b5391102b46f049434aa305510ac50dbde49f702a6ffa47c8340680ec280e  FPlusPlus-Self-1.4.0.zip
+LICENSE: OK
+KIT.md: OK
+self.sh: OK
+scanner.fplus: OK
+seed.fplus: OK
+stage0.f90: OK
+runtime.f90: OK
+summary.fplus: OK
+migrate.fplus: OK
+PASS standalone seed, two regenerated translations match the supplied stage 0
+OK (self-hosted scalar subset)
+print((-f64(0.995)))
+LICENSE: OK
+KIT.md: OK
+self.sh: OK
+scanner.fplus: OK
+seed.fplus: OK
+stage0.f90: OK
+runtime.f90: OK
+summary.fplus: OK
+migrate.fplus: OK
+PASS clean independent archive and all example commands

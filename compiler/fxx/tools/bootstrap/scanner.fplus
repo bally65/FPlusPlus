@@ -1,0 +1,98 @@
+# Lexical helpers, string literal emission and expression delimiters.
+def strip(text: str) -> str:
+    a=i64(0)
+    b=len(text)
+    while a<b:
+        if ord(text[a])>32:
+            break
+        a=a+1
+    while b>a:
+        if ord(text[b-1])>32:
+            break
+        b=b-1
+    return text[a:b]
+
+def prefix(s: str, token: str) -> i64:
+    if len(s)<len(token):
+        return 0
+    if s[:len(token)]==token:
+        return 1
+    return 0
+
+def letter(c: str) -> i64:
+    n=ord(c)
+    if n>=97 and n<=122:
+        return 1
+    if n==95:
+        return 1
+    return 0
+
+def digit(c: str) -> i64:
+    n=ord(c)
+    if n>=48 and n<=57:
+        return 1
+    return 0
+
+def valid(id: str) -> i64:
+    if len(id)==0 or len(id)>52:
+        return 0
+    if letter(id[0])==0:
+        return 0
+    for i in range(1,len(id)):
+        if letter(id[i])==0 and digit(id[i])==0:
+            return 0
+    return 1
+
+def encoded(text: str) -> str:
+    quote=chr(39)
+    out=quote
+    i=i64(0)
+    while i<len(text):
+        c=text[i]
+        assert ord(c)>=32
+        if ord(c)>=127:
+            out=out+quote+"//fx_chr("+str(ord(c))+"_8)//"+quote
+        else:
+            if c==quote:
+                out=out+quote
+            out=out+c
+        i=i+1
+    return out+quote
+
+def note(text: str) -> str:
+    q=""
+    i=i64(0)
+    while i<len(text):
+        c=text[i]
+        if len(q)>0:
+            if c==q:
+                q=""
+        elif c==chr(34) or c==chr(39):
+            q=c
+        elif c=="#":
+            return text[:i]
+        i=i+1
+    assert q==""
+    return text
+
+def top(text: str, token: str) -> i64:
+    level=i64(0)
+    q=""
+    i=i64(0)
+    while i<len(text):
+        c=text[i]
+        if len(q)>0:
+            if c==q:
+                q=""
+        elif c==chr(34) or c==chr(39):
+            q=c
+        elif level==0 and c==token:
+            return i
+        elif c=="(" or c=="[":
+            level=level+1
+        elif c==")" or c=="]":
+            level=level-1
+            assert level>=0
+        i=i+1
+    assert level==0 and q==""
+    return -1

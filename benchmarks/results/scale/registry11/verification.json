@@ -1,0 +1,14 @@
+{
+  "values": 284440,
+  "bit_exact": 284440,
+  "within_tolerance": 0,
+  "both_nonfinite": 0,
+  "mismatch": 0,
+  "different_class": 0,
+  "fully_finite_helpers": 2115,
+  "functions_per_trial": 2115,
+  "trials": 10,
+  "verified_assignments": 157326,
+  "abs_limit": 1e-12,
+  "relative_limit": 1e-10
+}

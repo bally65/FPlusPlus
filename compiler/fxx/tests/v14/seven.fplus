@@ -1,0 +1,33 @@
+# One level of Strassen and Winograd, including odd dimensions and thin edges.
+m = int_arg(1, 33)
+k = int_arg(2, 19)
+n = int_arg(3, 17)
+a = arange(m,k) / 16
+b = ones(k,n)
+ordered = a @ b
+assert strassen(a,b) == ordered
+assert winograd(a,b) == ordered
+assert scaled_strassen(a,b) == ordered
+assert scaled_winograd(a,b) == ordered
+p = f64(a)
+q = f64(b)
+assert strassen(p,q) == p @ q
+assert winograd(p,q) == p @ q
+assert scaled_strassen(p,q) == p @ q
+assert scaled_winograd(p,q) == p @ q
+
+# Inner scaling preserves each product while avoiding cancellation across scales.
+h = 4096.0
+u = 1 / h
+x = [[h,u],[h,u]]
+y = [[u,u],[h,h]]
+assert x @ y == 2
+assert scaled_winograd(x,y) == 2
+assert scaled_strassen(x,y) == 2
+hh = f64(268435456)
+uu = 1 / hh
+xx = [[hh,uu],[hh,uu]]
+yy = [[uu,uu],[hh,hh]]
+assert scaled_winograd(xx,yy) == 2
+assert scaled_strassen(xx,yy) == 2
+print("seven-pass")

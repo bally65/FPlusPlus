@@ -1,3 +1,5 @@
+> **1.4 development preview** · See the [current syntax and limits](compiler/fxx/LANGUAGE.md) and [new benchmark](benchmarks/language/README.md). The material below documents 1.3.
+
 # From a table to a native executable
 
 [Home](README.md) · [繁體中文](GUIDE.zh-TW.md) · [CLI](CLI.md) · [Language](compiler/fxx/LANGUAGE.md) · [Math](compiler/fxx/MATH.md)

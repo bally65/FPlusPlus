@@ -1,3 +1,32 @@
+> **1.4 development preview** · See the [current syntax and limits](compiler/fxx/LANGUAGE.md) and [new benchmark](benchmarks/language/README.md). The material below documents 1.3.
+
+[1.4 project tools and build modes](docs/toolchain.md)
+
+## Verified host tools and cached checks
+
+The [tool guide](docs/cache.zh-TW.md) explains a shared-directory upgrade issue corrected in preview 12. The earlier compiler could reuse a tool from 1.3 when its timestamp was more recent. The current driver verifies inputs and executable bytes separately. Each F++ invocation rechecks language rules, imports and the selected native boundary. `check --cache` can reuse a previous silent Fortran syntax check for identical generated text and compiler identity.
+
+```sh
+./fpp compiler-path
+./fpp check examples/observations.fplus --cache --deny-unsafe --stats
+./fpp check examples/observations.fplus --cache --deny-unsafe --stats
+```
+
+## Standalone scalar compiler and evidence checks
+
+```sh
+work=$(mktemp -d)
+./fpp self verify
+./fpp self kit "$work/kit"
+./fpp self check compiler/fxx/tools/bootstrap/summary.fplus
+./fpp self build compiler/fxx/tools/bootstrap/summary.fplus -o "$work/summary"
+printf '1\n2\n3\n4\n5\n' > "$work/values.txt"
+"$work/summary" "$work/values.txt"
+python3 -B tools/report/verify.py
+```
+
+The [standalone kit](compiler/fxx/tools/bootstrap/KIT.md) requires ordinary shell tools, zsh and GNU Fortran. `./fpp migrate SOURCE -o NEW --self` uses it to build the migration program, then validates the result with the full compiler. Add `--preserve-1.3` to preserve the older rounding. `./fpp check SOURCE --deny-unsafe` rejects explicit native interfaces. The offline audit uses measurements bundled in the source tree. It does not retrain models, execute device tests or upload files.
+
 # Project tools
 
 [Home](README.md) · [繁體中文](CLI.zh-TW.md) · [Language guide](GUIDE.md)

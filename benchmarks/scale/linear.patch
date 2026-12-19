@@ -1,0 +1,158 @@
+--- a/callable.inc
++++ b/callable.inc
+@@ -77,4 +76,0 @@
+-    j=bound_slot(id,.false.)
+-    if(j>0)then
+-      k=binding(j);return
+-    end if
+@@ -81,0 +78,7 @@
++    do j=nb,1,-1
++      if(owner(ln)>1.and.j<=scope)cycle
++      if(level>0.and.j>globals.and.j<=scope)cycle
++      if(names(j)==id)then
++        k=binding(j);return
++      end if
++    end do
+--- a/container_parser.inc
++++ b/container_parser.inc
+@@ -23,6 +23,8 @@
+-    j=bound_slot(id,.false.)
+-    if(j>0)then
+-      k=binding(j);return
+-    end if
+-    k=0
+-    call fail('undefined variable '//id,1101)
++    do j=nb,1,-1
++      if(owner(ln)>1.and.j<=scope)cycle
++      if(level>0.and.j>globals.and.j<=scope)cycle
++      if(names(j)==id)then
++        k=binding(j);return
++      end if
++    end do
++    k=0;call fail('undefined variable '//id,1101)
+--- a/ffi_parser.inc
++++ b/ffi_parser.inc
+@@ -56 +55,0 @@
+-      call push_name(fn_names,id,owner(ln))
+--- a/loops.inc
++++ b/loops.inc
+@@ -119 +118,0 @@
+-      call rewind_locals(loop%base)
+--- a/modules.inc
++++ b/modules.inc
+@@ -57 +57 @@
+-    integer h,code
++    integer h
+@@ -59,9 +59,4 @@
+-    if(nspace==0)return
+-    code=key_code(id,who)
+-    h=module_aliases%heads(iand(code,ubound(module_aliases%heads,1)))
+-    do while(h>0)
+-      if(module_aliases%codes(h)==code.and.namespaces(h)%owner==who)then
+-        if(namespaces(h)%alias==id)then
+-          file=namespaces(h)%file
+-          return
+-        end if
++    do h=nspace,1,-1
++      if(namespaces(h)%owner==who.and.namespaces(h)%alias==id)then
++        file=namespaces(h)%file
++        return
+@@ -69 +63,0 @@
+-      h=module_aliases%previous(h)
+@@ -84 +78 @@
+-    integer h,q,file,code
++    integer h,q,file
+@@ -88 +82,4 @@
+-      f=declared_function(id(q+2:),file)
++      do f=1,nf
++        if(functions(f)%unit_id==file.and.functions(f)%name==id(q+2:))return
++      end do
++      f=0
+@@ -91,10 +88,6 @@
+-    f=declared_function(id,who)
+-    if(f/=0.or.nlinks==0)return
+-    code=key_code(id,who)
+-    h=imported_names%heads(iand(code,ubound(imported_names%heads,1)))
+-    do while(h>0)
+-      if(imported_names%codes(h)==code.and.linkowner(h)==who)then
+-        if(linkname(h)==id)then
+-          f=links(h)
+-          return
+-        end if
++    do f=1,nf
++      if(functions(f)%unit_id==who.and.functions(f)%name==id)return
++    end do
++    do h=1,nlinks
++      if(linkowner(h)==who.and.linkname(h)==id)then
++        f=links(h);return
+@@ -102 +94,0 @@
+-      h=imported_names%previous(h)
+@@ -103,0 +96 @@
++    f=0
+@@ -174 +166,0 @@
+-      call push_name(module_aliases,fun,me)
+@@ -185 +176,0 @@
+-      call push_name(imported_names,fun,me)
+--- a/parser.f90
++++ b/parser.f90
+@@ -40,5 +39,0 @@
+-  type symbol_index
+-    integer::used=0
+-    integer,allocatable::heads(:),previous(:),codes(:)
+-  end type
+-  type(symbol_index)::fn_names,module_aliases,imported_names,local_names
+@@ -46 +40,0 @@
+-  include 'name_index.inc'
+@@ -87 +81 @@
+-    if(.not.name_start(next()))call fail('expected name')
++    if(index(letters,next())==0)call fail('expected name')
+@@ -90 +84 @@
+-      if(.not.name_part(line(ln)%text(idx:idx)))exit
++      if(index(letters//digits,line(ln)%text(idx:idx))==0)exit
+@@ -107,4 +101,5 @@
+-    j=bound_slot(id,.true.)
+-    if(j>0)then
+-      binding(j)=val;return
+-    end if
++    do j=nb,scope+1,-1
++      if(names(j)==id)then
++        binding(j)=val;return
++      end if
++    end do
+@@ -192 +187 @@
+-      if(name_part(line(ln)%text(after:after)))return
++      if(index(letters//digits,line(ln)%text(after:after))>0)return
+@@ -499 +493,0 @@
+-    call rewind_locals(base)
+@@ -566 +559,0 @@
+-          call push_name(fn_names,name,owner(i))
+@@ -644 +636,0 @@
+-      call rewind_locals(0)
+--- a/procedures.inc
++++ b/procedures.inc
+@@ -196 +195,0 @@
+-        call rewind_locals(0)
+--- a/record_parser.inc
++++ b/record_parser.inc
+@@ -53 +52,0 @@
+-      call push_name(fn_names,name,owner(at))
+--- a/statements.inc
++++ b/statements.inc
+@@ -209 +209 @@
+-    call rewind_locals(base);nb=base;binding(:base)=old
++    nb=base;binding(:base)=old
+@@ -243 +243 @@
+-        ret=return_slot(level);call rewind_locals(base);nb=base;binding(:base)=old
++        ret=return_slot(level);nb=base;binding(:base)=old
+@@ -245 +244,0 @@
+-        call rewind_locals(base)
+@@ -255 +254 @@
+-    call rewind_locals(base);nb=base;binding(:base)=old
++    nb=base;binding(:base)=old
+--- a/symbols.inc
++++ b/symbols.inc
+@@ -6,4 +5,0 @@
+-    call expand_index(fn_names)
+-    call expand_index(local_names)
+-    call expand_index(module_aliases)
+-    call expand_index(imported_names)

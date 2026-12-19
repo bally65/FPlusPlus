@@ -1,0 +1,6 @@
+HOST_IR map.fplus 10 12610 823add341bc33e9d5d752ff59ad4ca8a217aeef5b1d05e68f378c7620ec6dfee
+HOST_IR matrix.fplus 10 3230 259ef06731357d9a56799f18b00cafa9ef88fd7a480b1d1e5e34248a492be24a
+HOST_IR matrix64.fplus 10 3770 5370f4807d3ffd536966de5eee76e8b4c7d14457c02e257ea71e033cd0952443
+HOST_IR single.fplus 10 10 cbebd0c9ce1c53640bd0a3109c96982af9e1b0cbd74ef5d58b363ba9462251e3
+HOST_IR step.fplus 10 2550 6432966b9f7a079d3f69d845efdb37b155b4e1a91464106ff18fa1cd775ba7d4
+PASS 40 PTX emissions, 2 rejections, 50 host IR launches and guards

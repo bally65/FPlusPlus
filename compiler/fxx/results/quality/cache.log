@@ -1,0 +1,6 @@
+PASS live args, equal-size equal-mtime edit, budget, error location, damage, symlink and removal
+PASS added and removed standard library shadow
+geometry-1.1.0.fpk
+distances-1.0.1.fpk
+resolved 2 packages, choices 2
+PASS lock and vendored content checked even on project hit

@@ -77,7 +77,10 @@ negative 'print(1); stop' 'unexpected text'
 negative $'def f(x):\n    return f(x)\nprint(f(1))' 'recursive'
 negative $'def f(x):\n  return x\nprint(f(1))' 'indent block'
 negative $'def bad(x,x):\n    return x\nprint(bad(3,1))' 'duplicate parameter'
-negative $'for i in range(257):\n    print(i)' 'unrolled'
+negative $'for i in range(4.5):\n    print(i)' 'integers'
+# Large ranges execute without compile-time unrolling.
+print -r -- $'n = 0\nfor i in range(257):\n    n = n + 1\nprint(n)' > "$d/runtime-range.fplus"
+positive "$d/runtime-range.fplus" '257'
 negative "print(ones(3)" 'expected )'
 echo 'PASS 18 invalid programs'
 $f build samples/quick.fplus --cpu -o "$d/native demo"

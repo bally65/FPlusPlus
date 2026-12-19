@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "instrumented_frontend": {
+    "minimum_executable_line_percent": 90,
+    "minimum_function_percent": 85,
+    "minimum_taken_branch_percent": 50,
+    "minimum_distinct_translation_files": 50,
+    "minimum_successful_programs": 100
+  },
+  "grammar": {
+    "full_seed_count": 5000,
+    "full_executable_batches": 10,
+    "allow_wrong_answers": 0,
+    "allow_uncontrolled_exits": 0,
+    "require_source_diagnostics": true
+  },
+  "scope": "Instrumented five-unit compiler and statically included Fortran sources only. Excludes emitted programs and libraries, which have independent behavioral tests."
+}

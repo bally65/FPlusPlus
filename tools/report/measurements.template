@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>F++ · M5 效能實測</title>
+<style>
+:root{--ink:#112f36;--ink2:#345157;--muted:#546b70;--line:#d7e0df;--paper:#f5f8f6;--dark:#063e3a;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+h1,h2,p,ul{margin:0}button,select{font:inherit;color:inherit}button,select,a{touch-action:manipulation}
+button,select{border-radius:8px;cursor:pointer;border:1px solid #b8c9c6;background:white;padding:8px 13px;font-size:14px}
+button:hover,select:hover{border-color:#00695b}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ac5100;outline-offset:4px}
+a{font-size:14px;color:#09654f;font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+header,main,footer{width:min(1080px,91%);margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 0}
+header strong{font:800 27px/1 var(--mono);letter-spacing:-.07em}
+header span{padding-left:12px;margin-left:16px;border-left:1px solid #afc0b9;font:600 13px/1.4 var(--mono);letter-spacing:.01em}
+.head{padding:27px 34px 30px;border-radius:18px;background:var(--ink);color:#fbfffd;display:flex;justify-content:space-between;align-items:center;gap:22px}
+.head small{color:#94dbca;font:600 12px/1.4 var(--mono);letter-spacing:.1em}
+h1{font-size:clamp(27px,3.6vw,40px);line-height:1.26;margin:7px 0 9px;letter-spacing:-.015em}
+.head p{font-size:14px;color:#c8dddb;max-width:680px}
+.chip{width:92px;aspect-ratio:1;flex-shrink:0;color:#a9f4dd;display:grid;place-items:center;border:1px solid #609588;border-radius:13px;box-shadow:inset 0 0 0 6px #234c4d;font:bold 34px var(--mono);letter-spacing:-.06em}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:20px 0}
+nav button{font-size:15px;text-align:left;line-height:1.6;padding:11px 17px;font-weight:600;background:none;border-color:transparent}
+nav button small{font:600 11px var(--mono);display:block;color:var(--muted);margin-bottom:4px}
+nav button[aria-pressed=true]{background:#07594e;color:white}nav button[aria-pressed=true] small{color:#afebd9}
+article{border:1px solid var(--line);border-radius:15px;background:white;padding:26px 34px 14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h2{letter-spacing:-.01em;font-size:24px}
+#explain{font-size:15px;color:var(--ink2);max-width:860px;margin:10px 0 20px}
+.switch{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:9px}
+.keys,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.legend{justify-content:space-between;padding:12px 0;border-block:1px solid var(--line);font-size:14px}
+.key{display:inline-flex;align-items:center;gap:7px;color:var(--ink2);font-weight:550}
+.swatch{width:10px;height:10px;border-radius:3px;background:var(--tone)}
+.s0{--tone:#007968}.s1{--tone:#385db0}.s2{--tone:#ad5413}
+.unit{color:var(--muted);font-size:13px}
+.result{display:grid;grid-template-columns:minmax(190px,30%) auto;align-items:center;gap:16px;border-bottom:1px solid #e2e9e7;padding:14px 0}
+.result:last-child{border-bottom:0}
+.name{font-size:15px;font-weight:650;line-height:1.45}
+.note{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.series{display:grid;gap:4px}
+.trackrow{display:grid;grid-template-columns:1fr 76px 146px;gap:12px;align-items:center;min-height:21px}
+.track{position:relative;display:flex;align-items:center;height:20px}
+.rail{width:100%;height:10px;background:#eef3f1;border-radius:3px}
+.fill{height:100%;border-radius:3px;background:var(--tone);opacity:.83}
+.range{position:absolute;height:12px;border-inline:2px solid var(--ink);display:flex;align-items:center}
+.range:before{content:"";height:2px;background:var(--ink);width:100%}
+.line{position:absolute;inset-block:0;width:1px;background:#324748}
+.value{font:600 14px/1.5 var(--mono);text-align:right;color:var(--tone)}
+.bounds{color:var(--muted);font:12px/1.5 var(--mono);text-align:right}
+.subfoot{display:flex;gap:16px;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);padding:18px 0 22px}
+.subfoot a{flex-shrink:0}
+footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;padding:20px 0 36px}
+[hidden]{display:none!important}.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:790px){
+nav{grid-template-columns:repeat(3,1fr)}
+nav button{font-size:14px;padding:7px 9px;display:flex;gap:8px;align-items:baseline}
+.head,article{padding:18px 21px}
+.result{grid-template-columns:1fr;gap:7px}
+.label{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
+.note{margin:0}.chip{width:72px;font-size:26px}
+}
+@media(max-width:535px){
+header span,.chip{display:none}
+header{padding:17px 0}.head{padding:21px 18px}article{padding:16px}
+nav{margin:14px 0;gap:5px}nav button{justify-content:center;gap:5px;white-space:nowrap;font-size:13px;padding:8px 2px}
+nav button small{font-size:10px}h2{font-size:20px}
+.bar{gap:8px}.switch{width:100%;justify-content:space-between}.switch select{font-size:16px;padding:6px 8px;flex:1;min-width:0}
+#explain{font-size:14px;margin:11px 0 14px}.legend{gap:5px;font-size:13px}
+.trackrow{grid-template-columns:minmax(50px,1fr) 61px 102px;gap:7px}
+.value{font-size:13px}.bounds{font-size:11px}
+.name{font-size:14px}.note{font-size:12px}.subfoot{display:block;padding:14px 4px}.subfoot a{display:inline-block;margin-top:7px}
+}
+@media(max-width:359px){nav button small{display:none}.bounds{display:none}.trackrow{grid-template-columns:1fr 60px}}
+@media print{button,select,.head,.switch,nav{display:none}.result{break-inside:avoid}body{background:white}.track{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div><strong>F++</strong><span>1.4 · PREVIEW 12</span></div><a href="checklist.html">回到 48 項驗收 ↗</a></header>
+<main>
+<div class="head"><div><small>APPLE SILICON　/　32 GiB　/　macOS</small>
+<h1>同一台 M5，逐項看效能</h1><p>切換工作負載和批次。直線標示與對照相同的位置，橫線兩端是統計區間。建置時間以秒表示。</p></div><div class="chip" aria-hidden="true">M5</div></div>
+<nav id="choices" aria-label="工作負載"></nav>
+<article aria-labelledby="heading">
+<div class="bar"><h2 id="heading" aria-live="polite"></h2><label class="switch">資料組<select id="round" aria-label="實測資料組"></select></label></div>
+<p id="explain"></p>
+<div class="legend"><div id="legend" class="keys"></div><div class="unit" id="axis"></div></div>
+<div id="results"></div>
+</article>
+<div class="subfoot"><p id="foot"></p><a id="source" href="../benchmarks/verification12.md">查看原始表格 ↗</a></div>
+<noscript>互動圖需要啟用 JavaScript。完整數字可從頁尾的驗收報告查閱。</noscript>
+</main>
+<footer><a href="../benchmarks/verification12.md">複測條件</a><a href="FPlusPlus_General_Language_Review.md">完整驗收報告</a><a href="../benchmarks/results/tradeoffs/explorer.html">12 組取捨</a><a href="../benchmarks/results/ai/heterogeneous/wide/trace/index.html">三路時間軸</a></footer>
+<script>
+"use strict";
+const tests=%%MEASUREMENTS%%;
+const get=id=>document.getElementById(id);
+function node(tag,cls,value){
+ const x=document.createElement(tag);
+ if(cls)x.className=cls;
+ if(value!==undefined)x.textContent=value;
+ return x;
+}
+let current=0;
+function render(){
+ const p=tests[current].panels[get("round").selectedIndex];
+ const ratio=p.units==="倍";
+ const places=3;
+ const num=x=>x.toFixed(places);
+ get("heading").textContent=p.headline;
+ get("explain").textContent=p.description;
+ get("source").href=p.source;
+ get("legend").replaceChildren();
+ p.series.forEach((s,k)=>{
+   const entry=node("span","key s"+k);
+   entry.append(node("i","swatch"),document.createTextNode(s));
+   get("legend").append(entry);
+ });
+ const maxValue=Math.max(ratio?1:0,...p.data.flatMap(r=>r.values.map(a=>a[2])));
+ const cap=Math.ceil(maxValue*(ratio?10:1)) / (ratio?10:1);
+ const pct=x=>String(x*100/cap)+"%";
+ get("axis").textContent="0 – "+cap+" "+p.units+"　"+(p.direction===1?"越大越好":"越小越好");
+ const results=get("results");results.replaceChildren();
+ p.data.forEach(item=>{
+   const card=node("div","result"),label=node("div","label"),series=node("div","series");
+   label.append(node("div","name",item.name),node("div","note",item.note));
+   item.values.forEach(([v,low,high],i)=>{
+     const row=node("div","trackrow s"+i),track=node("div","track"),rail=node("div","rail");
+     const fill=node("div","fill"),range=node("div","range");
+     fill.style.width=pct(v);range.style.left=pct(low);range.style.width=pct(high-low);
+     rail.append(fill);track.append(rail,range);
+     if(ratio){const line=node("div","line");line.style.left=pct(1);track.append(line);}
+     track.setAttribute("aria-hidden","true");
+     row.append(node("span","skip",p.series[i]),track,node("div","value",num(v)+(ratio?"×":" s")),
+                node("div","bounds",num(low)+" – "+num(high)));
+     series.append(row);
+   });
+   card.append(label,series);
+   results.append(card);
+ });
+ get("foot").textContent=p.interval+"。"+(ratio?"基準線為 1.00 倍。":"時間包含轉譯、物件核對及建置。");
+}
+function choose(i){
+ current=i;
+ Array.from(get("choices").children).forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
+ const r=get("round");r.replaceChildren();
+ tests[i].panels.forEach(p=>r.append(node("option","",p.label)));
+ r.selectedIndex=0;render();
+}
+tests.forEach((test,i)=>{
+ const b=node("button");b.type="button";b.append(node("small","",test.key),document.createTextNode(test.title));
+ b.onclick=()=>choose(i);get("choices").append(b);
+});
+get("round").onchange=render;
+choose(0);
+</script>
+</body>
+</html>

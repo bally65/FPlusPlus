@@ -1,0 +1,63 @@
+# Same compiled code, different sizes selected at runtime.
+def add_first(x: tensor[f64,2], d: f64) -> tensor[f64,2]:
+    x[0,0] = x[0,0] + d
+    return x
+
+def rowsum(x: tensor[f32, 2]) -> f32:
+    total = f32(0)
+    for i in range(len(x)):
+        total = total + sum(x[i,:])
+    return total
+
+m = int_arg(1, 3)
+n = int_arg(2, 5)
+batch = int_arg(3, 2)
+a = arange(m,n)
+assert rank(a) == 2
+assert len(a) == m and size(a) == m*n
+assert dim(a,1) == n
+assert a[m-1,n-1] == f32(m*n-1)
+assert a[m-1][n-1] == a[m-1,n-1]
+assert transpose(a)[n-1,m-1] == a[m-1,n-1]
+assert a[::-1,::-1][0,0] == a[m-1,n-1]
+assert a[0:m:2,0:n:2][0,0] == 0
+assert dim(a[:,::2],1) == (n+1)//2
+assert a[:,n-1] == a[:,::-1][:,0]
+assert reshape(flatten(a),m,n) == a
+assert rowsum(a) == sum(a)
+assert rowsum(ones(2,3)) == 6
+b = dynamic([1, 2, 3])
+assert (b @ b) == 14
+assert dot(b,[3,2,1]) == 10
+c = ones(n,3)
+assert c @ b == 6
+assert dim(a@c,0) == m
+assert (a @ c)[0,0] == sum(a[0])
+assert flatten(a+1)[0] == 1
+assert a + zeros(1,n) == a
+assert max(a, 1)[0,0] == 1
+assert argmax(a) == f64(m*n-1)
+assert abs(sum(softmax(a))-f32(m)) < 1e-4
+assert sigmoid(zeros(n)) == 0.5
+assert abs(norm(ones(n))-sqrt(f32(n))) < 1e-5
+assert variance(ones(m,n)) == 0
+assert isfinite(f64(a))
+r = f64(a)
+copy = r
+copy[m-1,n-1] = f64(-0.995)
+assert copy[m-1,n-1] == f64(-0.995)
+assert r[0,0] == 0
+changed = add_first(r, 42)
+assert changed[0,0] == 42
+assert r[0,0] == 0
+x = ones(batch,1,m,4)
+y = ones(1,2,4,n)
+z = x @ y
+assert rank(z)==4 and size(z)==batch*2*m*n
+assert z == 4
+assert z[batch-1,1,m-1,n-1] == 4
+assert z[0,0,:,:] == 4
+assert transpose(z)[0,0,0,0] == 4
+assert arange(n)[::-1][n-1] == 0
+assert sum(b*2.0) == 12
+print("dynamic-pass")

@@ -1,0 +1,73 @@
+{
+  "verified_implementations": 580,
+  "fpp_values": 3290520,
+  "matching_values_per_backend": 1645260,
+  "maximum_error": 9.663381206337363e-13,
+  "general_cpu": {
+    "medians": {
+      "matrix": 0.9067988723095157,
+      "fourier": 1.1833409306690514,
+      "sparse": 7.967902183131084,
+      "solvers": 0.9311435476077241,
+      "simulation": 1.3209692188282305,
+      "overall": 1.606291946181865
+    },
+    "at_least_ten_percent": [
+      "fourier",
+      "sparse",
+      "simulation"
+    ],
+    "passed": true,
+    "both_in_same_trial": 10
+  },
+  "general_llvm": {
+    "medians": {
+      "matrix": 0.8715877039960964,
+      "fourier": 1.1528938115161753,
+      "sparse": 8.633104749318917,
+      "solvers": 0.9306410550485676,
+      "simulation": 1.1493437073974468,
+      "overall": 1.5499943631216826
+    },
+    "at_least_ten_percent": [
+      "fourier",
+      "sparse",
+      "simulation"
+    ],
+    "passed": true,
+    "both_in_same_trial": 10
+  },
+  "stencil_cpu": {
+    "medians": {
+      "matrix": 0.9067988723095157,
+      "fourier": 1.1833409306690514,
+      "sparse": 1.069199264978582,
+      "solvers": 0.8017045281145093,
+      "simulation": 1.3209692188282305,
+      "overall": 1.0404972690239251
+    },
+    "at_least_ten_percent": [
+      "fourier",
+      "simulation"
+    ],
+    "passed": true,
+    "both_in_same_trial": 10
+  },
+  "stencil_llvm": {
+    "medians": {
+      "matrix": 0.8715877039960964,
+      "fourier": 1.1528938115161753,
+      "sparse": 1.1488608844820085,
+      "solvers": 0.8020308138524614,
+      "simulation": 1.1493437073974468,
+      "overall": 1.006941404304547
+    },
+    "at_least_ten_percent": [
+      "fourier",
+      "sparse",
+      "simulation"
+    ],
+    "passed": true,
+    "both_in_same_trial": 10
+  }
+}

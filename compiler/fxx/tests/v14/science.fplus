@@ -1,0 +1,76 @@
+import linalg as la
+import banded as band
+import stringsim as string
+
+n=int_arg(1,31)
+assert n>0 and n<=512
+source=la.poisson1d(n)
+packed=band.prepare(source)
+assert packed.ok
+a=packed.value
+assert len(a.coefficients)==3 and dim(a.coefficients,1)==1
+b=sin(f64(arange(n))+f64(0.375))
+exact=la.multiply_csr(source,b)
+assert max(abs(band.multiply(a,b)-exact))==0
+assert max(abs(band.row_product(a.coefficients,b)-exact))==0
+factor=band.factor_spd(a)
+assert factor.ok
+x=band.solve(factor.value,b)
+assert band.residual(a,x,b)==norm(band.multiply(a,x)-b)
+assert norm(la.multiply_csr(source,x)-b)<=1e-10*norm(b)
+iterative=band.conjugate(a,b,1e-10,3*n)
+assert norm(la.multiply_csr(source,iterative)-b)<=1e-10*norm(b)
+assert max(abs(x-iterative))<1e-7
+
+values=source.values
+values[0]=f64(3)
+variable=la.CSR(n,n,source.offsets,source.indices,values)
+adaptive=band.prepare(variable)
+assert adaptive.ok
+if n>1:
+    assert dim(adaptive.value.coefficients,1)==n
+assert max(abs(band.multiply(adaptive.value,b)-la.multiply_csr(variable,b)))==0
+p=band.factor_spd(adaptive.value)
+assert p.ok
+restored=band.solve(p.value,b)
+assert norm(la.multiply_csr(variable,restored)-b)<=1e-10*norm(b)
+
+offsets=list[i64]()
+offsets.append(0)
+offsets.append(2)
+columns=list[i64]()
+columns.append(0)
+columns.append(0)
+duplicate=la.CSR(1,1,offsets,columns,f64(ones(i64(2))))
+invalid=band.prepare(duplicate)
+assert not invalid.ok
+assert la.multiply_csr(duplicate,f64(ones(i64(1))))[0]==2
+asym=f64(zeros(3,i64(1)))
+asym[0,0]=1
+asym[1,0]=3
+bad=band.factor_spd(band.Tridiagonal(3,asym))
+assert not bad.ok
+asym[1,0]=-1
+negative=band.factor_spd(band.Tridiagonal(1,asym))
+assert not negative.ok
+
+# A cyclic row shift forces pivot swaps crossing the panel boundaries.
+m=f64(zeros(n,n))
+for i in range(n):
+    row=(i64(i)+1)%n
+    for j in range(n):
+        m[row,j]=sin(f64(i+2)*f64(j+3))/f64(n)
+    m[row,i]=m[row,i]+3
+rhs=m@b
+solved=band.dense(m,rhs)
+assert max(abs(solved-b))<1e-12
+if n<=83:
+    direct=la.solve_dense(m,rhs)
+    assert direct.ok
+    assert max(abs(direct.x-solved))==0
+if n>=3:
+    dt=f64(0.5)/f64(n+1)
+    series=string.history(n,dt,33)
+    assert len(series)==33 and dim(series,1)==4
+    assert abs(series[0,3])<=1e-14
+print("science-ok",n)

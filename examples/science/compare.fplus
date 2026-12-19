@@ -1,0 +1,94 @@
+# Numerical workloads for compare.py. Input, warm-up, and file I/O are untimed.
+from fourier import fourier, fourier_plan
+from linalg import valid_csr, poisson1d, multiply_csr, solve_cg, solve_dense
+from vibration import vibrate
+
+repeats = int_arg(1,1)
+assert repeats >= 1
+
+x = csv64("power.csv")
+begin_power = monotime()
+plan_power = fourier_plan(len(x),0)
+setup_power = monotime()-begin_power
+print("prepare_power",setup_power,1,0)
+y = fourier(plan_power,x)
+count = repeats*32
+total = f64(0)
+start = monotime()
+for j in range(count):
+    y = fourier(plan_power,x)
+    total = total + y[0,0]
+elapsed = monotime()-start
+print("fft", elapsed, count, total)
+save_csv("fft.out", y)
+
+z = csv64("prime.csv")
+begin_prime = monotime()
+plan_prime = fourier_plan(len(z),0)
+setup_prime = monotime()-begin_prime
+print("prepare_prime",setup_prime,1,0)
+w = fourier(plan_prime,z)
+reps = repeats*8
+s = f64(0)
+beg = monotime()
+for k in range(reps):
+    w = fourier(plan_prime,z)
+    s = s + w[0,0]
+end = monotime()-beg
+print("bluestein", end, reps, s)
+save_csv("bluestein.out", w)
+
+u = csv64("spmv.csv")[:,0]
+matrix = poisson1d(len(u))
+assert valid_csr(matrix)
+product = multiply_csr(matrix,u)
+times = repeats*48
+t = f64(0)
+tic = monotime()
+for iteration in range(times):
+    product = multiply_csr(matrix,u)
+    t = t + product[0]
+toc = monotime()-tic
+print("spmv", toc, times, t)
+save_csv("spmv.out",product)
+
+b = csv64("b.csv")[:,0]
+a = poisson1d(len(b))
+conjugate = solve_cg(a,b,f64(1e-10),3*len(b))
+assert conjugate.ok
+r = repeats*3
+v = f64(0)
+t0 = monotime()
+for iteration2 in range(r):
+    conjugate = solve_cg(a,b,f64(1e-10),3*len(b))
+    v = v + conjugate.residual
+t1 = monotime()-t0
+assert conjugate.ok
+print("cg", t1, r, v)
+save_csv("cg.out", conjugate.x)
+
+dense = csv64("dense.csv")
+rhs = csv64("rhs.csv")[:,0]
+pivot = solve_dense(dense,rhs)
+assert pivot.ok
+d = repeats*6
+acc = f64(0)
+t2 = monotime()
+for iteration3 in range(d):
+    pivot = solve_dense(dense,rhs)
+    acc = acc + pivot.residual
+t3 = monotime()-t2
+assert pivot.ok
+print("dense",t3,d,acc)
+save_csv("dense.out",pivot.x)
+
+out = vibrate(31,f64(0.015625),2048)
+extra = f64(0)
+t4 = monotime()
+for iteration4 in range(repeats):
+    out = vibrate(31,f64(0.015625),2048)
+    extra = extra + out.energy_error
+t5 = monotime()-t4
+print("wave",t5,repeats,extra)
+assert abs(out.measured_hz-f64(0.5)) < f64(1e-12)
+save_csv("wave.out",out.samples)

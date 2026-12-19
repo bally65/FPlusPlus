@@ -1,0 +1,4 @@
+# An unaligned tail and a nontrivial scalar expression for a bare Cortex-M4.
+left = input(67)
+right = input(67)
+export((left+right)*(left-right)+0.125)

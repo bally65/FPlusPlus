@@ -1,0 +1,9 @@
+{
+  "timing_signature": "6ff772d969610ffa160fc35fcc41ce5b28a641a9d0aac078f4d715be55afe47a",
+  "programs": 36,
+  "twenty_inputs_rechecked": true,
+  "tasks": 12,
+  "cases": 240,
+  "attempts": 36,
+  "strict_gate_verified": false
+}

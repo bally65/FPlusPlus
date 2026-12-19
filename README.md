@@ -6,9 +6,38 @@
 
 </div>
 
-# F++ · A numerical language built in Fortran
+# F++ 1.4 development preview 12
 
-Write fixed-shape array programs with indentation, functions and `@` for matrix multiplication. F++ infers shapes and precision, then compiles the program to native code. The CPU path needs **zsh and gfortran**. The compiler, LLVM IR generator and device scheduler are written in Fortran.
+Use indentation, functions and `@` to express data processing and matrix products. F++ infers shape and precision and compiles programs to native code. The main compiler, LLVM IR generator and device scheduler use Fortran. A separate scalar compiler written in F++ can rebuild itself.
+
+**[Interactive checklist](docs/checklist.html)　·　[48-goal review](docs/FPlusPlus_General_Language_Review.md)　·　[M5 benchmark explorer](docs/measurements.html)　·　[12 tradeoffs on M5](benchmarks/results/tradeoffs/explorer.html)　·　[Device timeline](benchmarks/results/ai/heterogeneous/wide/trace/index.html)**
+
+45 criteria met their stated test scope and 3 remain partial. The M5 passed [38 test groups](compiler/fxx/results/v14/acceptance.log). Other hosts used emulation or translation. Hardware validation on NVIDIA, persistent publisher identity and independent review remain open. This is a local preview. The public release link above and historical measurements still refer to 1.3.
+
+**Upgrading from 1.3**　Preview 12 separates tools by content when sharing a build directory. Use [the updated CLI](CLI.md) for cached syntax checks, module reuse and tool locations. The [reproducibility tests](docs/reproducible.zh-TW.md) compare entire executable files across independent build roots.
+
+## Run an example
+
+On macOS with zsh and GNU Fortran, run these commands from the extracted source directory. The [program](examples/observations.fplus) reads four [JSON observations](examples/observations.json), counts station names in Chinese, calculates channel averages of 4, 8 and 12, and prints exact integer identifiers above 2⁵³.
+
+```sh
+./fpp run examples/observations.fplus --cpu --deny-unsafe -- examples/observations.json
+./fpp self verify
+```
+
+The [M5 walkthrough](FPlusPlus-Preview.command) adds dynamic CSV input, a coefficient check, a matrix product and an optional fused implementation on supported SME systems. With Python 3.12 or newer, run `python3 -B tools/report/verify.py` to audit the recorded results offline without fetching weights or training models. The [Windows guide](compiler/fxx/tools/windows/README.md) covers native toolchains.
+
+| Topic | Documentation and examples |
+|---|---|
+| Language | [Syntax](compiler/fxx/LANGUAGE.md) · [Generic functions](compiler/fxx/LANGUAGE.md#typed-functions-checked-propagation-and-modules) · [Exact i64 loops](compiler/fxx/tests/v14/range64.fplus) · [JSON parser](compiler/fxx/stdlib/json.fplus) · [JSON round trip](examples/json_roundtrip.fplus) |
+| Tooling | [Self-hosting subset](compiler/fxx/tools/bootstrap/README.md) · [Developer tools](docs/toolchain.md) · [Offline packages](examples/local_packages/README.md) · [Two-package Libxc project](examples/libxc_package/README.md) |
+| Computing | [Eight scientific tests](benchmarks/scientific/README.md) · [Trial results](benchmarks/results/scientific/series2) · [Matrix experiments](benchmarks/matrix/README.md) · [Science example](examples/science/README.md) · [XOR](benchmarks/xor/README.md) |
+| AI | [Packed tensors and reverse mode](docs/ai.zh-TW.md) · [Qwen3](examples/qwen/README.md) · [MNIST](examples/vision/README.md) · [Scheduling and energy](examples/heterogeneous/README.md) · [M5 records](benchmarks/results/ai) · [PTX](examples/cuda/README.md) · [NVIDIA host verification](examples/cuda/vision/README.md) |
+| Systems | [Memory and concurrency](docs/runtime.md) · [Threaded scanner](examples/workers/README.md) · [HTTP and TLS](examples/server/README.md) · [C and C++](examples/interop/README.md) · [Tensor ABI](examples/interop/use_tensor.fplus) · [WebAssembly](examples/waves/README.md) |
+| Performance | [C++ and Rust](benchmarks/language/README.md) · [Go and Rust services](benchmarks/service/README.md) · [24 paired programming tasks](benchmarks/development/README.md) · [Large builds](benchmarks/scale/README.md) |
+| Deployment | [Platform matrix](docs/platforms.zh-TW.md) · [Local CI](ci/README.md) · [Release verification](tools/release/README.md) · [Compatibility](docs/compatibility.md) |
+
+## Fixed-shape example
 
 ```python
 def energy(x):
@@ -26,8 +55,6 @@ print(energy([3, 4]))
 On the tested Apple Silicon Mac, install GNU Fortran with `brew install gcc` if needed. Run these commands from a writable directory.
 
 ```sh
-git clone https://github.com/bally65/FPlusPlus.git
-cd FPlusPlus
 ./fpp doctor
 ./fpp compiler/fxx/samples/quick.fplus
 ```
@@ -44,7 +71,7 @@ Expect rows `22 28` and `49 64`, then `91` and `25`. Try `./fpp repl`, or run `.
 | `fpp object` | A C ABI kernel for a host program. Try the [spacing-ratio kernel](research/spectra/native/gap.fplus). |
 | `fpp adaptive` | For supported fixed-matrix products, time CPU, Metal and Core ML partitions, check the outputs, and reuse the chosen schedule. Core ML decides device placement. |
 
-[Language and limits](compiler/fxx/LANGUAGE.md) · [CLI and installation](CLI.md) · [Fortran compiler source](compiler/fxx/src) · [11 suites passed on M5](VALIDATION.md)
+[Language and limits](compiler/fxx/LANGUAGE.md) · [CLI and installation](CLI.md) · [Fortran compiler source](compiler/fxx/src) · [38 preview suites passed on M5](VALIDATION.md)
 
 ## Apple M5 · Same inputs, two runs
 

@@ -1,0 +1,63 @@
+def divide(a: f64,b: f64) -> Result[f64]:
+    if b==0:
+        return err("division by zero")
+    return ok(a/b)
+
+def persist(name: str, values: list[i64]) -> i32:
+    write_text(name,str(values[0]))
+    return 1
+
+def check_order(name: str) -> i32:
+    assert file_exists(name)
+    assert read_text(name)=="41"
+    return 1
+
+def compute(name: str, b: f64) -> Result[str]:
+    xs = list[i64]()
+    xs.append(41)
+    defer check_order(name)
+    defer persist(name,xs)
+    xs[0] = 77
+    number = try(divide(f64(84),b))
+    if number==42:
+        return ok("forty-two")
+    return err("unexpected quotient")
+
+def values(n: i64) -> Result[tensor[f64,1]]:
+    if n<1:
+        return err("empty")
+    return ok(f64(arange(n)))
+
+def total(n: i64) -> Result[f64]:
+    return ok(sum(try(values(n))))
+
+def split(n: i64) -> Result[list[i64]]:
+    if n<0:
+        return err("negative")
+    items = list[i64]()
+    for i in range(n):
+        items.append(i64(i))
+    return ok(items)
+
+def final_item(n: i64) -> Result[i64]:
+    vals = try(split(n))
+    if not vals:
+        return err("nothing")
+    return ok(vals[-1])
+
+path = text_arg(1)
+a = compute(path+"-a",f64(2))
+b = compute(path+"-b",f64(0))
+c = compute(path+"-c",f64(3))
+assert a.ok and a.value=="forty-two"
+assert not b.ok and b.error=="division by zero"
+assert not c.ok and c.error=="unexpected quotient"
+assert read_text(path+"-a")=="41"
+assert read_text(path+"-b")=="41"
+assert read_text(path+"-c")=="41"
+assert total(10).value==45
+assert total(0).error=="empty"
+assert final_item(8).value==7
+assert final_item(-1).error=="negative"
+assert final_item(0).error=="nothing"
+print("result-pass")

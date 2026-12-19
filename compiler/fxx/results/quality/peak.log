@@ -1,0 +1,5 @@
+PASS peak.fplus --debug 30 cases
+PASS peak.fplus --cpu 30 cases
+PASS peak.fplus --incremental --jobs 3 30 cases
+PASS peak.fplus --lto 30 cases
+PASS peak.fplus --llvm 30 cases

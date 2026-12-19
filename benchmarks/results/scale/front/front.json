@@ -1,0 +1,27 @@
+{
+  "trials": 10,
+  "first_version": "before",
+  "median_ratio": 1.4681829069814576,
+  "minimum": 1.4324622760065702,
+  "same_tree": "b93e95fbe5ef4f58a6aa154535caa9851390d0e6f17bfa9859a369fbd214c5ad",
+  "flags": {
+    "FPP_MAX_MODULES": "1024",
+    "FPP_MAX_NODES": "10000000",
+    "FPP_MAX_STEPS": "8000000",
+    "FPP_MAX_LINE_BYTES": "1048576",
+    "FPP_MAX_ELEMENTS": "268435456",
+    "FPP_MAX_RANK": "256"
+  },
+  "order2": 1.4440969874753544,
+  "order9": 1.4894582424709129,
+  "before": {
+    "binary_sha256": "3a48a8b0c0e2d5b9b2dfb30680bd99322835c829963ded9e9f95df044978dfc2",
+    "median_s": 6.8767393965,
+    "maximum_bytes": 2004746240
+  },
+  "after": {
+    "binary_sha256": "e39742adfcfbb39713de29d1a1cacf5299d8fb692b44c8e26bb581b1fff6eeed",
+    "median_s": 4.6989166455,
+    "maximum_bytes": 2004779008
+  }
+}

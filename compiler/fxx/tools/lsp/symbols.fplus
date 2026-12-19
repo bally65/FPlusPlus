@@ -1,0 +1,174 @@
+import tokens as tok
+
+# Parallel columns keep the language server independent of the editor.
+# A spelling may have a local edit key and a different definition key.
+struct Index:
+    uris: list[str]
+    rows: list[i64]
+    starts: list[i64]
+    ends: list[i64]
+    words: list[str]
+    keys: list[str]
+    targets: list[str]
+    kinds: list[i64]
+    snippets: list[str]
+    scopes: list[str]
+    context: dict[str,str]
+    modules: dict[str,str]
+
+def build(docs: dict[str,str]) -> Index:
+    uris=list[str]()
+    rows=list[i64]()
+    starts=list[i64]()
+    ends=list[i64]()
+    words=list[str]()
+    keys=list[str]()
+    targets=list[str]()
+    kinds=list[i64]()
+    snippets=list[str]()
+    contexts=list[str]()
+    context=dict[str,str]()
+    aliases=dict[str,str]()
+    modules=dict[str,str]()
+    local=set[str]()
+    sep=chr(31)
+    for uri in docs:
+        lines=tok.source_lines(docs[uri])
+        root=uri+sep
+        scope=root
+        record_scope=i32(0)
+        for r in range(len(lines)):
+            line=lines[r]
+            row=tok.split(line)
+            tokens=row.words
+            n=len(tokens)
+            if n and row.starts[0]==0:
+                scope=root
+                record_scope=i32(0)
+            context[root+str(i64(r))]=scope
+            if not n:
+                continue
+            first=tokens[0]
+            func=i64(-1)
+            if first=="def" and n>=2:
+                func=i64(1)
+            if first=="unsafe" and n>=4 and tokens[2]=="def":
+                func=i64(3)
+            if func>=0:
+                scope=root+tokens[func]+sep
+            if first=="struct" or first=="enum" or first=="cstruct" or first=="interface":
+                record_scope=i32(1)
+            context[root+str(i64(r))]=scope
+            parens=i64(0)
+            brackets=i64(0)
+            for item in range(n):
+                i=i64(item)
+                name=tokens[i]
+                previous=""
+                next=""
+                if i>0:
+                    previous=tokens[i-1]
+                if i+1<n:
+                    next=tokens[i+1]
+                if name=="(":
+                    parens=parens+1
+                if name==")":
+                    parens=parens-1
+                if name=="[":
+                    brackets=brackets+1
+                if name=="]":
+                    brackets=brackets-1
+                if not tok.identifier(name) or tok.reserved(name):
+                    continue
+                key=root+name
+                target=""
+                kind=i64(0)
+                if first=="import":
+                    if i==1:
+                        if next=="as":
+                            continue
+                        modules[key]=tok.sibling(uri,name)
+                        kind=i64(2)
+                    elif previous=="as":
+                        modules[key]=tok.sibling(uri,tokens[1])
+                        kind=i64(2)
+                    else:
+                        continue
+                elif first=="from":
+                    if i<3 or tokens[2]!="import":
+                        continue
+                    base=tok.sibling(uri,tokens[1])+sep
+                    if previous=="as":
+                        target=base+tokens[i-2]
+                        aliases[key]=target
+                        kind=i64(13)
+                    else:
+                        target=base+name
+                        if next!="as":
+                            aliases[key]=target
+                        key=target
+                elif i==func:
+                    kind=i64(12)
+                elif i==1 and record_scope:
+                    if first=="enum":
+                        kind=i64(10)
+                    elif first=="interface":
+                        kind=i64(11)
+                    else:
+                        kind=i64(23)
+                elif record_scope and row.starts[0]>0:
+                    # Field names need receiver type inference. Avoid a lexical rename.
+                    continue
+                elif previous==".":
+                    if i<2 or not has(modules,root+tokens[i-2]):
+                        continue
+                    key=modules[root+tokens[i-2]]+sep+name
+                elif (func>=0 and parens==1 and brackets==0 and (previous=="(" or previous==",")) or (first=="for" and i==1):
+                    key=scope+name
+                    if not has(local,key):
+                        kind=i64(13)
+                        local.add(key)
+                elif i==0 and next=="=":
+                    key=scope+name
+                    if not has(local,key):
+                        kind=i64(13)
+                        local.add(key)
+                elif has(local,scope+name):
+                    key=scope+name
+                elif has(aliases,key):
+                    target=aliases[key]
+                    if not has(local,key):
+                        # An explicit local alias remains a distinct edit target.
+                        key=target
+                if first=="from" and previous=="as":
+                    local.add(key)
+                if not target:
+                    target=key
+                    if has(aliases,key):
+                        target=aliases[key]
+                uris.append(uri)
+                rows.append(i64(r))
+                starts.append(row.starts[i])
+                ends.append(row.stops[i])
+                words.append(name)
+                keys.append(key)
+                targets.append(target)
+                kinds.append(kind)
+                if kind:
+                    snippets.append(line)
+                else:
+                    snippets.append("")
+                contexts.append(scope)
+    return Index(uris,rows,starts,ends,words,keys,targets,kinds,snippets,contexts,context,modules)
+
+def at(index: Index, uri: str, row: i64, col: i64) -> i64:
+    for i in range(len(index.words)):
+        if index.uris[i]==uri and index.rows[i]==row and index.starts[i]<=col and index.ends[i]>=col:
+            return i64(i)
+    return -1
+
+def definition(index: Index, key: str) -> i64:
+    for i in range(len(index.keys)):
+        if index.keys[i]==key and index.kinds[i]:
+            return i64(i)
+    return -1

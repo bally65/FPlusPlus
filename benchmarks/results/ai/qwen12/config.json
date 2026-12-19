@@ -1,0 +1,41 @@
+{
+  "trials": 10,
+  "limit": 96,
+  "methods": [
+    "mlx",
+    "bf16",
+    "native"
+  ],
+  "models": [
+    "0.6",
+    "1.7",
+    "8"
+  ],
+  "prompts": [
+    "sky",
+    "river",
+    "code",
+    "count",
+    "copy",
+    "report"
+  ],
+  "seed": 347871,
+  "mlx": "0.31.2",
+  "mlx-lm": "0.29.1",
+  "transformers": "4.53.3",
+  "python": "3.12.15",
+  "pins": {
+    "0.6": [
+      "73e3e38d981303bc594367cd910ea6eb48349da8",
+      "392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2"
+    ],
+    "1.7": [
+      "3b1b1768f8f8cf8351c712464f906e86c2b8269e",
+      "0e86d9677e519323849eac1bc272caae88567a481ff188c431f70be543d9995f"
+    ],
+    "8": [
+      "545dc4251c05440727734bcd94334791f6ab0192",
+      "f2d29621aab300336ad645567ff38c42aac755513006ef4e8a579cf7ef5256d8"
+    ]
+  }
+}

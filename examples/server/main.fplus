@@ -1,0 +1,105 @@
+# Loopback-only catalogue. Each request gets at most one outstanding response.
+import network as net
+import database as db
+from http import request, response, Request
+from json import json_quote
+from system_status import handles, payload_count, clock_ns
+
+def populate(c: db.Connection) -> Result[i64]:
+    empty=list[str]()
+    created=try(db.execute(c,"CREATE TEMPORARY TABLE items(id TEXT PRIMARY KEY, label TEXT NOT NULL)",empty))
+    inserted=i64(0)
+    if c.driver==1:
+        sql="INSERT INTO items VALUES(?1,?2)"
+    else:
+        sql="INSERT INTO items VALUES($1,$2)"
+    args=list[str]()
+    args.append("")
+    args.append("")
+    started=try(db.execute(c,"BEGIN",empty))
+    while inserted<128:
+        args[0]=str(inserted)
+        args[1]="item-"+str(inserted)
+        if inserted==0:
+            args[1]="弦振動"
+        done=try(db.execute(c,sql,args))
+        inserted=inserted+1
+    committed=try(db.execute(c,"COMMIT",empty))
+    return ok(inserted)
+
+def route(q: Request, c: db.Connection) -> bytes:
+    if q.status!=200:
+        return response(q.status,'{"ok":false}',1)
+    if q.path=="/health":
+        return response(200,'{"ok":true}',q.close)
+    if q.path=="/payload":
+        return response(200,'"'+("a"*12000)+'"',q.close)
+    if byte_len(q.path)>7 and byte_len(q.path)<=10 and q.path[:7]=="/items/":
+        key=q.path[7:]
+        key_bytes=bytes(key)
+        for ch in key_bytes:
+            if ch<48 or ch>57:
+                return response(400,'{"ok":false}',q.close)
+        if c.driver==1:
+            sql="SELECT json_object('id',id,'label',label) FROM items WHERE id=?1"
+        else:
+            sql="SELECT label FROM items WHERE id=$1"
+        r=db.single(c,sql,key)
+        if r.ok:
+            if c.driver==1:
+                return response(200,str(r.value),q.close)
+            body='{"id":"'+key+'","label":'+json_quote(str(r.value))+'}'
+            return response(200,body,q.close)
+        if r.error!="no row":
+            return response(503,'{"ok":false}',1)
+    return response(404,'{"ok":false}',q.close)
+
+def serve(ready: str, target: i64, cap: i64, idle: i64, cert: str, key: str) -> Result[str]:
+    if text_arg(7,"sqlite")=="pg":
+        connection=try(db.postgres(text_arg(8),"postgres","fpp_test",i32(int_arg(9))))
+    else:
+        connection=try(db.sqlite(":memory:"))
+    defer db.close(connection)
+    inserted=try(populate(connection))
+    s=try(net.listen(0,cap,idle,cert,key))
+    defer net.release(s)
+    number=try(net.port(s))
+    write_text(ready,str(number))
+    served=i64(0)
+    stopping=i32(0)
+    failed=i64(0)
+    healthy=response(200,'{"ok":true}',0)
+    signal=ready+".stop"
+    start=clock_ns()
+    while 1:
+        event=try(net.poll(s,100))
+        if event.kind==5:
+            break
+        if event.kind==1:
+            q=request(event.frame)
+            if q.status==200 and not q.close and q.path=="/health":
+                status=net.respond(s,event.token,healthy,0)
+            else:
+                status=net.respond(s,event.token,route(q,connection),q.close)
+            if not status.ok:
+                failed=failed+1
+            served=served+1
+        if not stopping:
+            reached=target>0 and served>=target
+            if reached or ((event.kind==0 or bit_and(served,127)==0) and file_exists(signal)):
+                ended=try(net.stop(s))
+                stopping=i32(1)
+    elapsed=clock_ns()-start
+    summary='{"served":'+str(served)+',"failed":'+str(failed)+',"elapsed_ns":'+str(elapsed)
+    summary=summary+',"peak_clients":'+str(try(net.metric(s,2)))+',"accepted":'+str(try(net.metric(s,3)))
+    summary=summary+',"completed":'+str(try(net.metric(s,4)))+',"timeouts":'+str(try(net.metric(s,5)))
+    summary=summary+',"oversize":'+str(try(net.metric(s,6)))+',"tls_failed":'+str(try(net.metric(s,7)))
+    summary=summary+',"stalls":'+str(try(net.metric(s,8)))+',"queued":'+str(try(net.metric(s,9)))
+    return ok(summary+',"peak_buffered":'+str(try(net.metric(s,10)))+'}')
+
+answer=serve(text_arg(1),int_arg(2,0),int_arg(3,256),int_arg(4,1500),text_arg(5,""),text_arg(6,""))
+if not answer.ok:
+    print(answer.error)
+    assert answer.ok
+assert handles()==0 and payload_count()==0
+print(answer.value)

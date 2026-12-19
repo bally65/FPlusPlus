@@ -1,0 +1,108 @@
+TOOLCHAIN_READY
+Guest aarch64
+wine-11.21
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: failed to start L"\\??\\C:\\windows\\sysarm32\\rundll32.exe": c0000135
+F++ 1.4.0-dev (Windows CPU preview)
+BEGIN windows native translation
+OK (front end)
+PASS PE compiler main byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler control byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler integers byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler recursive byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler tensor_paths byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler fields byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler axis byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler lanes byte comparison after CRLF normalization
+OK (front end)
+PASS PE compiler range64 byte comparison after CRLF normalization
+PASS existing output, undefined name and unsafe declaration rejected
+control-pass
+PASS PE application control
+integers-pass
+PASS PE application integers
+recursion-pass
+PASS PE application recursive
+fields-pass
+enumerate-pass
+default-pass
+PASS PE application fields
+PASS 10 JSON, recursion, UTF8 and matrix trials and 10 tensor paths and reductions
+PASS typed i64 loop above the exact FP64 integer range
+PASS Windows compiler, Fortran provider, link and execution inside guest
+F++ 1.4.0-dev (Windows CPU preview)
+OK (front end)
+PASS Windows translation main
+OK (front end)
+PASS Windows translation control
+OK (front end)
+PASS Windows translation integers
+OK (front end)
+PASS Windows translation recursive
+OK (front end)
+PASS Windows translation tensor_paths
+OK (front end)
+PASS Windows translation fields
+OK (front end)
+PASS Windows translation axis
+OK (front end)
+PASS Windows translation lanes
+OK (front end)
+PASS Windows translation range64
+PASS negative controls and existing output unchanged
+ 1
+path-ok  1  13
+lanes-pass  1
+axis-pass  1  11
+ 1
+path-ok  2  13
+lanes-pass  2
+axis-pass  2  11
+ 2
+path-ok  3  13
+lanes-pass  3
+axis-pass  3  11
+ 3
+path-ok  4  13
+lanes-pass  4
+axis-pass  4  11
+ 5
+path-ok  5  13
+lanes-pass  5
+axis-pass  5  11
+ 8
+path-ok  6  13
+lanes-pass  6
+axis-pass  6  11
+ 13
+path-ok  7  13
+lanes-pass  7
+axis-pass  7  11
+ 21
+path-ok  8  13
+lanes-pass  8
+axis-pass  8  11
+ 34
+path-ok  9  13
+lanes-pass  9
+axis-pass  9  11
+ 55
+path-ok  10  13
+lanes-pass  10
+axis-pass  10  11
+PASS Windows batch, native compiler provider, linked executable and test cases
+Building standalone compiler
+PASS starter regenerated the F++ compiler
+PASS standalone F++ byte comparison across generations
+PASS statistics program built by the regenerated F++ compiler
+PASS checked native batch artifacts and compiler built from F++
+SUITE_EXIT=0

@@ -1,0 +1,43 @@
+import streams as fs
+from system_status import payload_count, handles
+
+base = text_arg(1)
+assert handles()==0
+assert not fs.open_read(base+"/no.file").ok
+d=base+"/資料夾"
+assert fs.mkdir(d).ok
+assert fs.mkdir(d).error=="already exists"
+assert fs.kind(d).value==2
+assert bit_and(fs.permissions(d).value,63)==0
+assert not fs.open_read(d).ok
+path = d+"/檔案 甲"
+out = fs.create(path).value
+assert fs.kind(path).value==1
+assert bit_and(fs.permissions(path).value,63)==0
+assert not fs.read(out,1).ok
+assert not fs.create(path).ok
+data = bytes("一"+chr(0)+"🌊"+chr(10))
+assert fs.write(out,data).value==9
+assert fs.write(out,bytes("")).value==0
+assert fs.close(out).ok
+assert not fs.close(out).ok
+assert fs.length(path).value==9
+input=fs.open_read(path).value
+assert fs.read(input,4).value==data[:4]
+assert fs.read(input,20).value==data[4:]
+assert fs.read(input,1).error=="end of stream"
+assert not fs.write(input,bytes("x")).ok
+assert not fs.read(input,0).ok
+assert not fs.read(input,16777217).ok
+assert fs.seek(input,0).value==0
+assert fs.read(input,9).value==data
+assert fs.close(input).ok
+assert not fs.read(input,2).ok
+assert fs.copy_new(path,d+"/copy").value==9
+assert not fs.copy_new(path,d+"/copy").ok
+assert read_bytes(d+"/copy")==data
+names=fs.entries(d).value
+assert len(names)==2
+assert names[0]==bytes("copy") or names[1]==bytes("copy")
+assert handles()==0 and payload_count()==0
+print("file-pass")

@@ -1,0 +1,3 @@
+mode,runs,frames,ane_ns,ane_frames,gpu_ns,gpu_frames,gpu_ane_ns,gpu_ane_frames,three_window_ns,three_window_frames,adjusted_window_ns,adjusted_window_frames,runs_with_overlap,runs_with_adjusted_window,missing_ane,clock_difference_over_2us
+concurrent,10,3600,766399388,3600,6258294234,3600,760592094,3583,755736948,3569,737940134,3565,10,10,0,0
+serial,10,3600,823172726,3600,9497259076,3600,0,0,0,0,0,0,0,0,0,0

@@ -1,0 +1,45 @@
+def factorial(n: i64) -> i64:
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n-1) + fib(n-2)
+
+def gcd(a: i64, b: i64) -> i64:
+    if b == 0:
+        return a
+    return gcd(b, a % b)
+
+def even(n: i32) -> i32:
+    if n == 0:
+        return 1
+    return odd(n - 1)
+
+def odd(n: i32) -> i32:
+    if n == 0:
+        return 0
+    return even(n - 1)
+
+def search(n: i64, stop: i64) -> i64:
+    while n < stop:
+        n = n + 1
+        if n % 11 == 0:
+            return n
+    return -1
+
+def distance(a: f64, b: f64) -> f64:
+    return hypot(a,b)
+
+assert factorial(20) == i64(2432902008176640000)
+assert fib(18) == 2584
+assert gcd(i64(9007199254740993), 3) == 3
+assert gcd(54,24) == 6
+assert even(110) and odd(115)
+assert not even(3)
+assert search(5, 18) == 11
+assert search(5,8) == -1
+assert distance(3,4) == 5
+print("recursion-pass")

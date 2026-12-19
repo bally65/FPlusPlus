@@ -1,0 +1,16 @@
+x=csv64(text_arg(1))[:,0]
+count=i64(0)
+length=i64(0)
+best=i64(0)
+start=i64(-1)
+for i in range(len(x)):
+    if x[i]>10:
+        if length==0:
+            count=count+1
+        length=length+1
+        if length>best:
+            best=length
+            start=i64(i)+1-length
+    else:
+        length=i64(0)
+print(count,best,start)

@@ -1,0 +1,93 @@
+import tokens as tok
+import process as proc
+from json import json_parse,json_quote
+
+unsafe extern def incoming() -> str = "fpp_rpc_receive"
+unsafe extern def write_packet(buffer: bytes) -> i32 = "fpp_rpc_send"
+unsafe extern def unlink(path: str) -> i32 = "unlink"
+unsafe extern def exit_server(code: i32) -> void = "exit"
+
+def send(payload: str) -> i32:
+    return write_packet(bytes(payload))
+
+def reply(id: str, payload: str) -> i32:
+    return send('{"jsonrpc":"2.0","id":'+id+',"result":'+payload+'}')
+
+def failure(id: str, code: i32, msg: str) -> i32:
+    return send('{"jsonrpc":"2.0","id":'+id+',"error":{"code":'+str(code)+',"message":'+json_quote(msg)+'}}')
+
+def capabilities() -> str:
+    general='"positionEncoding":"utf-16","textDocumentSync":{"openClose":true,"change":1}'
+    symbols='"definitionProvider":true,"referencesProvider":true,"hoverProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true'
+    edit='"renameProvider":{"prepareProvider":true},"completionProvider":{"triggerCharacters":["."]}'
+    return '{"capabilities":{'+general+','+symbols+','+edit+'},"serverInfo":{"name":"F++","version":"1.4.0-dev"}}'
+
+def publish(uri: str, data: str) -> i32:
+    return send('{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":'+json_quote(uri)+',"diagnostics":['+data+']}}')
+
+def diagnostic(line: i64, column: i64, name: str, message: str) -> str:
+    start='{"line":'+str(line)+',"character":'+str(column)+'}'
+    stop='{"line":'+str(line)+',"character":'+str(column+1)+'}'
+    return '{"range":{"start":'+start+',"end":'+stop+'},"severity":1,"source":"F++","code":'+json_quote(name)+',"message":'+json_quote(message)+'}'
+
+def filename(uri: str) -> str:
+    last=i64(-1)
+    index=i64(0)
+    for c in uri:
+        if c=="/":
+            last=index
+        index=index+1
+    name=uri[last+1:]
+    if len(name)>6 and name[len(name)-6:]==".fplus":
+        if tok.identifier(name[:len(name)-6]):
+            return name
+    return "fpp_scratch.fplus"
+
+def diagnose(compiler: str, folder: str, docs: dict[str,str], uri: str) -> i32:
+    # Never use an editor URI as a path. Only mirror sibling modules with
+    # valid identifiers under the private, empty session folder.
+    name=filename(uri)
+    source=folder+"/"+name
+    opened=list[str]()
+    write_text(source,docs[uri])
+    opened.append(source)
+    for other in docs:
+        if uri==other:
+            continue
+        entry=filename(other)
+        if entry=="fpp_scratch.fplus" or name==entry:
+            continue
+        if tok.sibling(uri,entry[:len(entry)-6])!=other:
+            continue
+        file=folder+"/"+entry
+        if not file_exists(file):
+            write_text(file,docs[other])
+            opened.append(file)
+    args=list[str]()
+    args.append("check")
+    args.append(source)
+    args.append("--diagnostics=json")
+    outcome=proc.execute(compiler,args,bytes(""),4194304,12000)
+    for path in opened:
+        removed=unlink(path)
+        assert removed==0
+    if not outcome.ok:
+        return publish(uri,diagnostic(0,0,"FPP-LSP",outcome.error))
+    if outcome.value.exit_code==0:
+        return publish(uri,"")
+    report=json_parse(str(outcome.value.output))
+    values=report.values
+    if not report.ok or not has(values,"/0/message") or not has(values,"/0/line"):
+        return publish(uri,diagnostic(0,0,"FPP-LSP","Compiler check failed without a source diagnostic"))
+    msg=values["/0/message"]
+    number=tok.number(values["/0/line"])-1
+    byte=tok.number(values["/0/byte_column"])-1
+    source_rows=tok.source_lines(docs[uri])
+    if values["/0/file"]!=source:
+        msg="Dependency "+filename(values["/0/file"])+" reports "+msg
+        number=i64(0)
+        byte=i64(0)
+    if number<0 or number>=len(source_rows):
+        number=i64(0)
+    col=tok.column(source_rows[number],byte)
+    return publish(uri,diagnostic(number,col,values["/0/code"],msg))

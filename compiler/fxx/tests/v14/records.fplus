@@ -1,0 +1,44 @@
+enum Category:
+    word
+    number
+    punctuation
+
+struct Span:
+    start: i64
+    stop: i64
+
+struct Token:
+    kind: Category
+    lexeme: str
+    extent: Span
+
+struct Report:
+    valid: i32
+    labels: dict[str, i64]
+    detail: Token
+
+def token(word: str, offset: i64) -> Token:
+    if word == "+":
+        return Token(Category.punctuation, word, Span(offset,offset+1))
+    return Token(Category.word, word, Span(offset,offset+len(word)))
+
+def analyze(text: str) -> Report:
+    values = dict[str, i64]()
+    values["size"] = len(text)
+    return Report(1, values, token(text, 0))
+
+t = token("台灣🙂", 4)
+assert t.kind == Category.word
+assert t.kind != Category.number
+assert t.extent.start == 4
+assert t.extent.stop == 7
+assert t.lexeme == "台灣🙂"
+assert token("+", 2).kind == Category.punctuation
+r = analyze("hello")
+assert r.valid == 1
+assert r.detail.extent.stop == 5
+assert r.labels["size"] == 5
+d = r.labels
+d["size"] = 0
+assert r.labels["size"] == 5
+print("records-pass")

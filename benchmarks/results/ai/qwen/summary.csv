@@ -1,0 +1,4 @@
+method,cases,exact,total,prompt_geomean,prompt_geomean_lo,prompt_geomean_hi,prompt_min,prompt_max,prompt_ci_lowest,decode_geomean,decode_geomean_lo,decode_geomean_hi,decode_min,decode_max,decode_ci_lowest,footprint_max,footprint_max_pair,rss_max,rss_max_pair,eligible,thresholds
+mlx,18,180,180,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0,0
+bf16,18,180,180,1.1039309,1.1009956,1.1077003,1.0085314,1.1856235,1.0014059,1.0034122,1.0015112,1.0058542,0.9805602,1.0157999,0.9684341,1.0216103,1.0341075,0.9495324,1.4362683,1,1
+native,18,80,180,1.459487,1.4467816,1.4679243,1.0164207,2.0127705,1.0105331,0.9967163,0.9944458,1.000033,0.980766,1.0101017,0.9778227,1.0153694,1.0166258,1.02404,1.2462761,0,0

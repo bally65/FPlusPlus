@@ -1,0 +1,5 @@
+PASS qualified break, step, next, finish, backtrace, locals and release output
+PASS focused module breakpoint, no more prompts after EOF and missing source location
+PASS text, collection and tensor inspection, invalid break rejected
+PASS 10 profiles, exact hit counts and output, 5 memory profiles, 10 overwrite guards
+PASS DWARF identity and overwrite guard

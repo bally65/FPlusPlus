@@ -1,0 +1,12 @@
+PASS boundary
+PASS scopes
+PASS cache
+PASS core
+PASS manuals
+PASS differential
+PASS generated
+PASS coverage
+PASS literals
+PASS numerical
+PASS release
+PASS sanitizers

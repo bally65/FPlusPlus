@@ -1,0 +1,5 @@
+a=csv64(text_arg(1))
+x=a[:,0]
+y=a[:,1]
+d=dot(x,y)
+print(d,d/(norm(x)*norm(y)),sum((x-y)**2))

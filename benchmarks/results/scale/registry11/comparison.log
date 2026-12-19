@@ -1,0 +1,12 @@
+101 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+102 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+103 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+104 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+105 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+106 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+107 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+108 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+109 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+110 Counter({'values': 28444, 'bit_exact': 28444}) max scaled 0.0
+{'values': 284440, 'bit_exact': 284440, 'within_tolerance': 0, 'both_nonfinite': 0, 'mismatch': 0, 'different_class': 0, 'fully_finite_helpers': 2115, 'functions_per_trial': 2115, 'trials': 10, 'verified_assignments': 157326, 'abs_limit': 1e-12, 'relative_limit': 1e-10}
+PASS 10 unchanged reference outputs and 284,440 matching C++ values

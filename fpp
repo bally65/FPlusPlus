@@ -15,6 +15,7 @@ F++ project tools
   fpp build [FILE] [-o P]  Project default: build/main
   fpp test [DIR|FILE]      Run test_*.fplus and *_test.fplus
   fpp doctor               Probe CPU compilation and optional backends
+  fpp migrate SOURCE -o NEW [--preserve-1.3] [--self]    Migrate direct negative f64 literals
   fpp --version            Report compiler version
 
 Compiler
@@ -131,9 +132,41 @@ doctor() {
   (( good ))
 }
 
+migrate_source() {
+  local legacy=0 standalone=0 source_file destination stage option
+  [[ $# -ge 3 && $# -le 5 ]] || fail 'usage: fpp migrate SOURCE -o NEW [--preserve-1.3] [--self]'
+  [[ $2 == -o && -f $1 && -n $3 ]] || fail 'expected SOURCE -o NEW'
+  source_file=${1:A}
+  destination=${3:a}
+  shift 3
+  for option in "$@";do
+    case "$option" in
+      --preserve-1.3) (( !legacy )) || fail 'duplicate migration option';legacy=1;;
+      --self) (( !standalone )) || fail 'duplicate migration option';standalone=1;;
+      *) fail 'unknown migration option';;
+    esac
+  done
+  [[ ! -e $destination && ! -L $destination ]] || fail 'migration needs a new destination'
+  # Check the result using the original import directory. Publish only a new
+  # file with a hard link in the same directory, never replace an existing file.
+  stage=$(mktemp -d "${destination:h}/.fpp-migrate.XXXXXXXX")
+  {
+    if (( standalone ));then
+      "$compiler" self run "$top/compiler/fxx/tools/bootstrap/migrate.fplus" -- "$source_file" "$stage/checked.fplus" "$legacy"
+    else
+      "$compiler" run "$top/compiler/fxx/tools/migrate.fplus" --cpu -- "$source_file" "$stage/checked.fplus" "$legacy"
+    fi
+    FPLUS_MODULE_DIR="${source_file:h}" "$compiler" check "$stage/checked.fplus"
+    ln "$stage/checked.fplus" "$destination"
+  } always {
+    rm -rf -- "$stage"
+  }
+}
+
 cmd=${1:-help}
 case "$cmd" in
   help|--help|-h) help_text ;;
+  migrate) shift; migrate_source "$@" ;;
   init) shift; create_project "$@" ;;
   test) shift; project_tests "$@" ;;
   doctor) (( $# == 1 )) || fail 'usage: fpp doctor'; doctor ;;

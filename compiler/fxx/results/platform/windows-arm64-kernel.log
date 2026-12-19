@@ -1,0 +1,11 @@
+TOOLCHAIN_READY
+/usr/bin/wine
+wine-11.21
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: failed to start L"\\??\\C:\\windows\\sysarm32\\rundll32.exe": c0000135
+PASS Windows ARM64 PE 2611200 numeric entries
+negative control 23
+PASS ARM64 negative control
+SUITE_EXIT=0

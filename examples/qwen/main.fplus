@@ -1,0 +1,49 @@
+# Decoder-only, greedy, batch 1. Usage in README.md.
+# 0 or 1 selects whole-prompt or last-token prefill. 2 checks just the BPE.
+unsafe extern def encode(path: bytes, message: bytes) -> i32 = "fpp_q_encode"
+unsafe extern def load_weights(limit: i32) -> i32 = "fpp_q_open"
+unsafe extern def prefill(split: i32) -> i32 = "fpp_q_first"
+unsafe extern def submit(slot: i32, position: i32) -> i32 = "fpp_q_submit"
+unsafe extern def receive(slot: i32) -> i32 = "fpp_q_take"
+unsafe extern def finish(n: i32, mode: i32) -> i32 = "fpp_q_end"
+unsafe extern def now() -> i64 = "fpp_q_ticks"
+
+path=text_arg(1)
+message=text_arg(2)
+limit=i32(int_arg(3,64))
+split=i32(int_arg(4,0))
+display=i32(int_arg(5,1))
+assert split>=0 and split<=2
+assert limit>=1 and limit<=4096
+assert display>=0 and display<=1
+begin=now()
+length=encode(bytes(path),bytes(message))
+assert length>0 and length<=4096
+encoded=now()
+if split==2:
+    assert finish(0,0)==0
+else:
+    layers=load_weights(limit)
+    assert layers==28 or layers==36
+    ready=now()
+    first=prefill(split)
+    decoded=now()
+    slot=i32(0)
+    while slot<limit:
+        if slot+1<limit:
+            queued=submit(slot,length+slot)
+            assert queued==slot+1
+        token=receive(slot)
+        if slot==0:
+            assert token==first
+        slot=slot+1
+        if token==151643 or token==151645:
+            break
+    drained=finish(slot,2)
+    assert drained==slot
+    done=now()
+    printed=finish(slot,display)
+    assert printed==slot
+    if not display:
+        print("timing_ns",encoded-begin,ready-encoded,decoded-ready,done-decoded)
+        print("shape",layers,length,slot)

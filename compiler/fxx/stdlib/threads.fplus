@@ -1,0 +1,101 @@
+from system_status import SystemValue, checked, status_message, handles
+
+# A task owns a joinable thread. The callback gets an immutable copy of Work.
+cstruct Work:
+    inbox: i64
+    outbox: i64
+    context: i64
+    index: i64
+
+struct Task:
+    handle: i64
+
+struct Channel:
+    handle: i64
+
+struct Atomic:
+    handle: i64
+
+struct Mutex:
+    handle: i64
+
+unsafe extern def create_task(f: fn[Work,i64], arg: Work) -> SystemValue = "fpp_task_create"
+unsafe extern def join_task(id: i64, timeout_ms: i64) -> SystemValue = "fpp_task_join"
+unsafe extern def cancel_task(id: i64) -> SystemValue = "fpp_task_cancel"
+unsafe extern def cancelled() -> i32 = "fpp_cancelled"
+unsafe extern def pause(ms: i64) -> SystemValue = "fpp_pause_ms"
+
+unsafe extern def create_channel(capacity: i64) -> SystemValue = "fpp_channel_create"
+unsafe extern def put(id: i64, value: i64, timeout_ms: i64) -> SystemValue = "fpp_channel_send"
+unsafe extern def take(id: i64, timeout_ms: i64) -> SystemValue = "fpp_channel_receive"
+unsafe extern def size_of(id: i64) -> SystemValue = "fpp_channel_count"
+unsafe extern def seal(id: i64) -> SystemValue = "fpp_channel_close"
+unsafe extern def free_channel(id: i64) -> SystemValue = "fpp_channel_drop"
+
+unsafe extern def new_atomic(n: i64) -> SystemValue = "fpp_atomic_create"
+unsafe extern def add_to(id: i64, n: i64) -> SystemValue = "fpp_atomic_add"
+unsafe extern def compare(id: i64, expected: i64, desired: i64) -> SystemValue = "fpp_atomic_swap"
+unsafe extern def free_atomic(id: i64) -> SystemValue = "fpp_atomic_drop"
+unsafe extern def new_mutex() -> SystemValue = "fpp_mutex_create"
+unsafe extern def acquire(id: i64, timeout_ms: i64) -> SystemValue = "fpp_mutex_lock"
+unsafe extern def release(id: i64) -> SystemValue = "fpp_mutex_unlock"
+unsafe extern def free_mutex(id: i64) -> SystemValue = "fpp_mutex_drop"
+
+def spawn(f: fn[Work,i64], arg: Work) -> Result[Task]:
+    id = try(checked(create_task(f,arg)))
+    return ok(Task(id))
+
+def join(t: Task, timeout_ms: i64) -> Result[i64]:
+    return checked(join_task(t.handle,timeout_ms))
+
+def cancel(t: Task) -> Result[i64]:
+    return checked(cancel_task(t.handle))
+
+def delay(ms: i64) -> Result[i64]:
+    return checked(pause(ms))
+
+def channel(capacity: i64) -> Result[Channel]:
+    return ok(Channel(try(checked(create_channel(capacity)))))
+
+def send(q: Channel, value: i64, timeout_ms: i64) -> Result[i64]:
+    return checked(put(q.handle,value,timeout_ms))
+
+def receive(q: Channel, timeout_ms: i64) -> Result[i64]:
+    return checked(take(q.handle,timeout_ms))
+
+def pending(q: Channel) -> Result[i64]:
+    return checked(size_of(q.handle))
+
+def close(q: Channel) -> Result[i64]:
+    return checked(seal(q.handle))
+
+def drop_channel(q: Channel) -> Result[i64]:
+    return checked(free_channel(q.handle))
+
+def atomic(start: i64) -> Result[Atomic]:
+    return ok(Atomic(try(checked(new_atomic(start)))))
+
+# Sequential consistency. Addition returns the value before the update.
+def fetch_add(a: Atomic, delta: i64) -> Result[i64]:
+    return checked(add_to(a.handle,delta))
+
+def current(a: Atomic) -> Result[i64]:
+    return checked(add_to(a.handle,0))
+
+def compare_exchange(a: Atomic, expected: i64, desired: i64) -> Result[i64]:
+    return checked(compare(a.handle,expected,desired))
+
+def drop_atomic(a: Atomic) -> Result[i64]:
+    return checked(free_atomic(a.handle))
+
+def mutex() -> Result[Mutex]:
+    return ok(Mutex(try(checked(new_mutex()))))
+
+def lock(m: Mutex, timeout_ms: i64) -> Result[i64]:
+    return checked(acquire(m.handle,timeout_ms))
+
+def unlock(m: Mutex) -> Result[i64]:
+    return checked(release(m.handle))
+
+def drop_mutex(m: Mutex) -> Result[i64]:
+    return checked(free_mutex(m.handle))

@@ -1,0 +1,11 @@
+total=i64(0)
+empty=0
+width=i64(0)
+for line in read_lines(text_arg(1)):
+    fields=line.split("::")
+    total=total+len(fields)
+    width=max(width,len(fields))
+    for token in fields:
+        if len(token)==0:
+            empty=empty+1
+print(total,empty,width)

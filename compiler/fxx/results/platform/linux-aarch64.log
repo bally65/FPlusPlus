@@ -1,0 +1,142 @@
+GUESTBOOT
+Linux (none) 7.3.9-0-virt #1-Alpine SMP PREEMPT_DYNAMIC 2026-12-15 07:12:22 aarch64 Linux
+( 1/44) Installing ncurses-terminfo-base (6.6_p20261114-r0)
+( 2/44) Installing libncursesw (6.6_p20261114-r0)
+( 3/44) Installing readline (8.3.3-r1)
+( 4/44) Installing bash (5.3.9-r2)
+  Executing bash-5.3.9-r2.post-install
+( 5/44) Installing libgcc (15.2.0-r9)
+( 6/44) Installing jansson (2.15.1-r0)
+( 7/44) Installing libstdc++ (15.2.0-r9)
+( 8/44) Installing zstd-libs (1.6.0-r1)
+( 9/44) Installing binutils (2.45.1-r1)
+(10/44) Installing coreutils-env (9.11-r3)
+(11/44) Installing coreutils-fmt (9.11-r3)
+(12/44) Installing coreutils-sha512sum (9.11-r3)
+(13/44) Installing acl-libs (2.3.2-r1)
+(14/44) Installing libattr (2.5.2-r2)
+(15/44) Installing skalibs-libs (2.16.0.0-r0)
+(16/44) Installing utmps-libs (0.1.3.4-r1)
+(17/44) Installing coreutils (9.11-r3)
+(18/44) Installing libmagic (5.48-r0)
+(19/44) Installing file (5.48-r0)
+(20/44) Installing libstdc++-dev (15.2.0-r9)
+(21/44) Installing libgcc-static (15.2.0-r9)
+(22/44) Installing libgomp (15.2.0-r9)
+(23/44) Installing libatomic (15.2.0-r9)
+(24/44) Installing gmp (6.3.0-r4)
+(25/44) Installing isl26 (0.26-r2)
+(26/44) Installing mpfr4 (4.2.2-r0)
+(27/44) Installing mpc1 (1.3.1-r1)
+(28/44) Installing gcc (15.2.0-r9)
+(29/44) Installing musl-dev (1.2.6-r7)
+(30/44) Installing g++ (15.2.0-r9)
+(31/44) Installing libgfortran (15.2.0-r9)
+(32/44) Installing gfortran (15.2.0-r9)
+(33/44) Installing linux-headers (7.2.1-r0)
+(34/44) Installing make (4.4.1-r4)
+(35/44) Installing openssl (3.5.10-r0)
+(36/44) Installing pkgconf (3.0.11-r0)
+(37/44) Installing openssl-dev (3.5.10-r0)
+(38/44) Installing sqlite (3.54.1-r0)
+(39/44) Installing sqlite-libs (3.54.1-r0)
+(40/44) Installing sqlite-dev (3.54.1-r0)
+(41/44) Installing libcap2 (2.78-r1)
+(42/44) Installing zsh (5.9.2-r0)
+  Executing zsh-5.9.2-r0.post-install
+(43/44) Installing gcc-zsh-completion (5.9.2-r0)
+(44/44) Installing apk-tools-zsh-completion (3.0.12-r0)
+Executing busybox-1.38.0-r9.trigger
+OK: 318.1 MiB in 60 packages
+TOOLCHAIN_READY
+Linux 7.3.9-0-virt aarch64
+3.25.1
+GNU Fortran (Alpine 15.2.0) 15.2.0
+zsh 5.9.2 (aarch64-alpine-linux-musl)
+F++ 1.4.0-dev (Fortran compiler, language preview)
+start-compiler
+end-compiler
+test numeric
+PASS numeric x10
+test fpclass
+PASS fpclass x10
+test integers
+PASS integers x10
+test recursive
+PASS recursive x10
+test control
+PASS control x10
+test text
+PASS text x10
+test containers
+PASS containers x10
+test records
+PASS records x10
+test json_cases
+PASS json_cases x10
+test dynamic
+PASS dynamic x10
+test seven
+PASS seven x10
+test generic
+PASS generic x10
+test unsigned
+PASS unsigned x10
+test callable
+PASS callable x10
+test transforms
+PASS transforms x10
+PASS results x10
+interior  31 steps                  2048
+analytic_Hz   0.49979922657483955
+fft_Hz   0.50000000000000000
+max_relative_energy_change    6.0190903120271866E-004
+max_displacement_error    9.9300759736222245E-003
+PASS wave
+ffi-import-pass
+ffi-export-pass
+PASS ffi-both
+PASS ELF stack and load segment checks
+fpp: target=cpu files=3 lines=462 nodes=2139 live=2056 materialized=1487 procedures=32 records=6
+fpp: static temporary array bytes (sum, not peak)=136
+fpp: module build api.o 8d7a03d52bb80bcea71b594b998f86884cd169eb9c9a6d37364181141fbf22ed
+fpp: module build part1.o cc93da7e20c426183f1a209957d7bf60246e9b218498121a6eea362e9b214dc8
+fpp: module build part2.o 64bca2a8d8fc43c326f9daa7dee50fbabd5168f1b39706a58555715180656427
+fpp: module build part3.o 027375f973aca6d0cf0e957e7d44f167ab55b69c34273699a75f87352b0814b8
+fpp: module build main.o d305a6deb5376d9edb61121ee5910b96b292fa6c098cad5a45eed750c1e1c1a7
+fpp: module relink
+fpp: compiled=5 reused=0 lto=0
+fpp: source part1 body /work/compiler/fxx/tests/v14/generic.fplus
+fpp: source part2 body /work/compiler/fxx/tests/v14/typed_helpers.fplus
+fpp: source part3 body /work/compiler/fxx/stdlib/json.fplus
+generic-pass
+fpp: target=cpu files=3 lines=462 nodes=2139 live=2056 materialized=1487 procedures=32 records=6
+fpp: static temporary array bytes (sum, not peak)=136
+fpp: module hit api.o 8d7a03d52bb80bcea71b594b998f86884cd169eb9c9a6d37364181141fbf22ed
+fpp: module hit part1.o cc93da7e20c426183f1a209957d7bf60246e9b218498121a6eea362e9b214dc8
+fpp: module hit part2.o 64bca2a8d8fc43c326f9daa7dee50fbabd5168f1b39706a58555715180656427
+fpp: module hit part3.o 027375f973aca6d0cf0e957e7d44f167ab55b69c34273699a75f87352b0814b8
+fpp: module hit main.o d305a6deb5376d9edb61121ee5910b96b292fa6c098cad5a45eed750c1e1c1a7
+fpp: module link hit
+fpp: compiled=0 reused=5 lto=0
+fpp: source part1 body /work/compiler/fxx/tests/v14/generic.fplus
+fpp: source part2 body /work/compiler/fxx/tests/v14/typed_helpers.fplus
+fpp: source part3 body /work/compiler/fxx/stdlib/json.fplus
+PASS separate compilation cache
+unsigned-pass
+generic-pass
+PASS release smoke
+BEGIN CROSS OBJECT
+PASS b8a7d3ccb8d20e3c 261120
+PASS 4f02a699578203ec 261120
+PASS f1972046ca13967f 261120
+PASS 66856f03fb35e375 261120
+PASS 323a7c33c314db03 261120
+PASS 2a292ccb059a9018 261120
+PASS bed98057e6c41a48 261120
+PASS 244558c6748bdf7b 261120
+PASS 126b25ab7ed8d26d 261120
+PASS e1457d1451fcd921 261120
+END CROSS OBJECT
+SUITE_EXIT=0
+[  219.366318] reboot: Power down

@@ -1,0 +1,69 @@
+cstruct Pair:
+    number: i32
+    amount: f64
+
+unsafe extern def step(x: Pair, f: fn[i32,i32]) -> Pair = "pair_step"
+unsafe extern def squared_norm(x: tensor[f64,1]) -> f64 = "c_dot"
+unsafe extern def sum_bytes(x: bytes) -> i64 = "byte_sum"
+unsafe extern def lookup(s: str) -> str = "message"
+unsafe extern def new_counter(x: i64) -> ptr = "init_count"
+unsafe extern def get(p: ptr) -> i64 = "payload"
+unsafe extern def destroy(p: ptr) -> void = "destroy"
+unsafe extern def no_string() -> str = "absent"
+
+def use_counter(x: i64) -> Result[i64]:
+    p = new_counter(x)
+    if is_null(p):
+        return err("allocation failed")
+    defer destroy(p)
+    return ok(get(p))
+
+def triple(k: i32) -> i32:
+    return k*3
+
+def plus(k: i32) -> i32:
+    return k+1
+
+if int_arg(1,0)==1:
+    print(lookup("a"+chr(0)+"b"))
+elif int_arg(1,0)==2:
+    print(no_string())
+
+original = Pair(14,f64(1.5))
+changed = step(original,triple)
+assert original.number==14 and original.amount==1.5
+assert changed.number==42 and changed.amount==1.625
+assert step(original,plus).number==15
+assert squared_norm(f64([1,2,3]))==14
+assert sum_bytes(bytes("a"+chr(0)+"b"))==195
+assert sum_bytes(bytes(""))==0
+assert lookup("台灣")=="你好，F++"
+assert lookup("")=="unknown"
+assert use_counter(900).value==900
+assert is_null(null_ptr())
+assert get(null_ptr())==-1
+print("ffi-import-pass")
+
+cstruct Work:
+    a: i64
+    b: i64
+    c: i64
+    d: i64
+
+cstruct Triple:
+    x: f64
+    y: f64
+    z: f64
+
+unsafe extern def adjust_large(w: Work, f: fn[Work,i64]) -> Work = "large_by_value"
+unsafe extern def adjust_hfa(w: Triple) -> Triple = "real_hfa"
+def sum_work(w: Work) -> i64:
+    return w.a+w.b+w.c+w.d
+
+job = Work(1,2,3,4)
+adjusted = adjust_large(job,sum_work)
+assert job.a==1 and job.b==2 and job.c==3 and job.d==4
+assert adjusted.a==9000 and adjusted.b==10 and adjusted.c==3000 and adjusted.d==4
+hfa = adjust_hfa(Triple(1,2,3))
+assert hfa.x==4 and hfa.y==2 and hfa.z==3
+print("ffi-layout-pass")

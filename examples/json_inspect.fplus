@@ -1,0 +1,17 @@
+# ./fpp run examples/json_inspect.fplus --cpu -- examples/profile.json
+# One JSON object per pointer. Number spelling and string contents are preserved.
+from json import json_parse, json_quote
+
+source = read_text(text_arg(1))
+doc = json_parse(source)
+if doc.ok:
+    kinds = doc.kinds
+    values = doc.values
+    for key in kinds:
+        path = json_quote(key)
+        kind = json_quote(kinds[key])
+        value = json_quote(values[key])
+        print('{"pointer":' + path + ',"kind":' + kind + ',"value":' + value + '}')
+else:
+    print('{"offset":' + str(doc.offset) + ',"error":' + json_quote(doc.error) + '}')
+    assert doc.ok

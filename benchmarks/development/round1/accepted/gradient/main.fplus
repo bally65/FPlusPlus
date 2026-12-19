@@ -1,0 +1,5 @@
+a=csv64(text_arg(1))
+dx=a[1:-1,2:]-a[1:-1,:-2]
+dy=a[2:,1:-1]-a[:-2,1:-1]
+g=dx**2+dy**2
+print(sum(g),max(g),sum(g>100))

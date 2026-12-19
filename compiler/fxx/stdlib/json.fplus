@@ -1,0 +1,431 @@
+# Strict JSON in F++. Offsets are zero-based UTF-8 byte positions.
+# Lookup uses JSON Pointer escaping. The root pointer is the empty string.
+# Number lexemes stay exact. Duplicate keys and unpaired surrogates are errors.
+struct JsonDoc:
+    ok: i32
+    offset: i64
+    error: str
+    kinds: dict[str, str]
+    values: dict[str, str]
+
+struct ScannedText:
+    stop: i64
+    value: str
+    error: str
+
+def json_error(pos: i64, why: str) -> JsonDoc:
+    return JsonDoc(0, pos, why, dict[str,str](), dict[str,str]())
+
+def json_pointer(key: str) -> str:
+    result = ""
+    for letter in key:
+        if letter == "~":
+            result = result + "~0"
+        elif letter == "/":
+            result = result + "~1"
+        else:
+            result = result + letter
+    return result
+
+def json_quote(text: str) -> str:
+    quotation = chr(34)
+    escape = chr(92)
+    digits = "0123456789abcdef"
+    data = bytes(text)
+    start = i64(0)
+    i = i64(0)
+    result = quotation
+    # Only ASCII controls, quote and backslash need escaping. Whole UTF-8
+    # spans are copied once between these ASCII boundaries.
+    while i < len(data):
+        code = data[i]
+        if code<32 or code==34 or code==92:
+            if i>start:
+                result = result + str(data[start:i])
+            if code<32:
+                result = result + escape + "u00" + digits[code // 16] + digits[code % 16]
+            else:
+                result = result + escape + chr(code)
+            start=i+1
+        i=i+1
+    if start==0:
+        return quotation+text+quotation
+    if start<i:
+        result=result+str(data[start:i])
+    return result+quotation
+
+def skip_ws(src: bytes, i: i64) -> i64:
+    n = len(src)
+    while i < n:
+        c = src[i]
+        if c != 32 and c != 9 and c != 13 and c != 10:
+            break
+        i = i + 1
+    return i
+
+def hex4(src: bytes, i: i64) -> i64:
+    if i + 4 > len(src):
+        return -1
+    out = i64(0)
+    j = i64(0)
+    while j < 4:
+        d = src[i+j]
+        if d >= 48 and d <= 57:
+            out = 16 * out + d - 48
+        elif d >= 65 and d <= 70:
+            out = 16 * out + d - 55
+        elif d >= 97 and d <= 102:
+            out = 16 * out + d - 87
+        else:
+            return -1
+        j = j + 1
+    return out
+
+def scan_string(src: bytes, begin: i64) -> ScannedText:
+    n = len(src)
+    i = begin + 1
+    start = i
+    result = ""
+    while i < n:
+        c = src[i]
+        if c == 34:
+            return ScannedText(i+1, result + str(src[start:i]), "")
+        if c < 32:
+            return ScannedText(i, "", "unescaped control character")
+        if c != 92:
+            i = i + 1
+            continue
+        result = result + str(src[start:i])
+        i = i + 1
+        if i == n:
+            return ScannedText(i, "", "unfinished escape")
+        c = src[i]
+        i = i + 1
+        if c == 34 or c == 47 or c == 92:
+            result = result + chr(c)
+        elif c == 98:
+            result = result + chr(8)
+        elif c == 102:
+            result = result + chr(12)
+        elif c == 110:
+            result = result + chr(10)
+        elif c == 114:
+            result = result + chr(13)
+        elif c == 116:
+            result = result + chr(9)
+        elif c == 117:
+            cp = hex4(src,i)
+            if cp < 0:
+                return ScannedText(i, "", "bad Unicode escape")
+            i = i + 4
+            if cp >= 55296 and cp <= 56319:
+                if i+6 > n or src[i] != 92 or src[i+1] != 117:
+                    return ScannedText(i, "", "missing low surrogate")
+                low = hex4(src, i+2)
+                if low < 56320 or low > 57343:
+                    return ScannedText(i+2, "", "invalid low surrogate")
+                i = i + 6
+                cp = 65536 + (cp - 55296) * 1024 + low - 56320
+            elif cp >= 56320 and cp <= 57343:
+                return ScannedText(i-4, "", "unpaired low surrogate")
+            result = result + chr(cp)
+        else:
+            return ScannedText(i-1, "", "unknown escape")
+        start = i
+    return ScannedText(n, "", "missing closing quote")
+
+def decimal_digit(c: i64) -> i64:
+    if c >= 48 and c <= 57:
+        return 1
+    return 0
+
+def scan_number(src: bytes, start: i64) -> ScannedText:
+    n = len(src)
+    i = start
+    if src[i] == 45:
+        i = i + 1
+    if i >= n or not decimal_digit(src[i]):
+        return ScannedText(i, "", "expected integer part")
+    if src[i] == 48:
+        i = i + 1
+        if i < n and decimal_digit(src[i]):
+            return ScannedText(i, "", "leading zero")
+    else:
+        while i < n and decimal_digit(src[i]):
+            i = i + 1
+    if i < n and src[i] == 46:
+        i = i + 1
+        if i >= n or not decimal_digit(src[i]):
+            return ScannedText(i, "", "missing fractional digits")
+        while i < n and decimal_digit(src[i]):
+            i = i + 1
+    if i < n and (src[i] == 101 or src[i] == 69):
+        i = i + 1
+        if i < n and (src[i] == 43 or src[i] == 45):
+            i = i + 1
+        if i >= n or not decimal_digit(src[i]):
+            return ScannedText(i, "", "missing exponent digits")
+        while i < n and decimal_digit(src[i]):
+            i = i + 1
+    return ScannedText(i,str(src[start:i]),"")
+
+def json_parse(text: str) -> JsonDoc:
+    src = bytes(text)
+    n = len(src)
+    kinds = dict[str,str]()
+    values = dict[str,str]()
+    paths = list[str]()
+    states = list[i64]()
+    sizes = list[i64]()
+    i = i64(0)
+    path = ""
+    # States 1/2/3 are first key, delimiter, subsequent key.
+    # States 4/5/6 are first element, delimiter, subsequent element.
+    while 1:
+        i = skip_ws(src,i)
+        if not paths:
+            if has(kinds,""):
+                if i != n:
+                    return json_error(i,"extra input after value")
+                return JsonDoc(1,i,"",kinds,values)
+        else:
+            if i >= n:
+                return json_error(i,"unfinished container")
+            state = states[-1]
+            c = src[i]
+            if ((state == 1 or state == 2) and c == 125) or ((state == 4 or state == 5) and c == 93):
+                values[paths[-1]] = str(sizes[-1])
+                sizes.remove(-1)
+                states.remove(-1)
+                paths.remove(-1)
+                i = i + 1
+                continue
+            if state == 2 or state == 5:
+                if c != 44:
+                    return json_error(i,"expected a comma or closing delimiter")
+                states[-1] = state + 1
+                i = i + 1
+                continue
+            if state < 4:
+                if c != 34:
+                    return json_error(i,"expected quoted object key")
+                key = scan_string(src,i)
+                if key.error:
+                    return json_error(key.stop,key.error)
+                path = paths[-1] + "/" + json_pointer(key.value)
+                if has(kinds,path):
+                    return json_error(i,"duplicate object key")
+                i = skip_ws(src,key.stop)
+                if i >= n or src[i] != 58:
+                    return json_error(i,"expected colon")
+                i = skip_ws(src,i+1)
+                states[-1] = 2
+            else:
+                path = paths[-1] + "/" + str(sizes[-1])
+                states[-1] = 5
+            sizes[-1] = sizes[-1] + 1
+        if i >= n:
+            return json_error(i,"expected a value")
+        c = src[i]
+        if c == 123 or c == 91:
+            if len(paths) >= 256:
+                return json_error(i,"JSON nesting limit")
+            paths.append(path)
+            sizes.append(0)
+            if c == 123:
+                states.append(1)
+                kinds[path] = "object"
+            else:
+                states.append(4)
+                kinds[path] = "array"
+            i = i + 1
+        elif c == 34:
+            word = scan_string(src,i)
+            if word.error:
+                return json_error(word.stop,word.error)
+            kinds[path] = "string"
+            values[path] = word.value
+            i = word.stop
+        elif c == 45 or decimal_digit(c):
+            num = scan_number(src,i)
+            if num.error:
+                return json_error(num.stop,num.error)
+            kinds[path] = "number"
+            values[path] = num.value
+            i = num.stop
+        elif src[i:i+4] == bytes("true"):
+            kinds[path] = "boolean"
+            values[path] = "true"
+            i = i + 4
+        elif src[i:i+5] == bytes("false"):
+            kinds[path] = "boolean"
+            values[path] = "false"
+            i = i + 5
+        elif src[i:i+4] == bytes("null"):
+            kinds[path] = "null"
+            values[path] = "null"
+            i = i + 4
+        else:
+            return json_error(i,"invalid JSON value")
+    return json_error(i,"unfinished JSON")
+
+# Serialize a document in its original insertion order. Paths use RFC 6901
+# escaping. An explicit stack supports exactly the same depth as the parser.
+struct JsonEncoded:
+    ok: i32
+    text: str
+    error: str
+
+def encoding_error(message: str) -> JsonEncoded:
+    return JsonEncoded(0,"",message)
+
+def decode_token(token: str) -> ScannedText:
+    i = i64(0)
+    text = ""
+    while i < len(token):
+        ch = token[i]
+        i = i+1
+        if ch == "~":
+            if i == len(token):
+                return ScannedText(i,"","truncated JSON Pointer token")
+            ch = token[i]
+            if ch == "0":
+                text = text+"~"
+            elif ch == "1":
+                text = text+"/"
+            else:
+                return ScannedText(i,"","invalid JSON Pointer escape")
+            i = i+1
+        else:
+            text = text+ch
+    return ScannedText(i,text,"")
+
+def json_encode(doc: JsonDoc) -> JsonEncoded:
+    if not doc.ok:
+        return encoding_error(doc.error)
+    kinds = doc.kinds
+    values = doc.values
+    if not has(kinds,"") or len(kinds)!=len(values):
+        return encoding_error("incomplete JSON document")
+    parents = list[str]()
+    sizes = list[i64]()
+    closing = list[str]()
+    result = ""
+    cursor = i64(0)
+    while cursor < len(kinds):
+        path = key_at(kinds,cursor)
+        if not has(values,path):
+            return encoding_error("missing value")
+        if cursor == 0:
+            if path != "":
+                return encoding_error("expected root first")
+        else:
+            cut = len(path)-1
+            while cut >= 0 and path[cut]!="/":
+                cut = cut-1
+            if cut<0:
+                return encoding_error("invalid pointer")
+            parent = path[:cut]
+            while parents and parents[-1]!=parent:
+                if str(sizes[-1])!=values[parents[-1]]:
+                    return encoding_error("child count mismatch")
+                result = result+closing[-1]
+                parents.remove(-1)
+                sizes.remove(-1)
+                closing.remove(-1)
+            if not parents:
+                return encoding_error("expected a parent container in document order")
+            token = path[cut+1:]
+            if sizes[-1] > 0:
+                result = result+","
+            if closing[-1]=="}":
+                key = decode_token(token)
+                if key.error:
+                    return encoding_error(key.error)
+                result = result+json_quote(key.value)+":"
+            elif token!=str(sizes[-1]):
+                return encoding_error("array positions must be contiguous")
+            sizes[-1] = sizes[-1]+1
+        kind = kinds[path]
+        value = values[path]
+        if kind=="object" or kind=="array":
+            if len(parents)>=256:
+                return encoding_error("JSON nesting limit")
+            parents.append(path)
+            sizes.append(0)
+            if kind=="object":
+                result = result+"{"
+                closing.append("}")
+            else:
+                result = result+"["
+                closing.append("]")
+        elif kind=="number":
+            if value=="":
+                return encoding_error("invalid number")
+            scanned = scan_number(bytes(value),0)
+            if scanned.error or scanned.stop!=byte_len(value):
+                return encoding_error("invalid number")
+            result = result+value
+        elif kind=="string":
+            result = result+json_quote(value)
+        elif kind=="boolean" and (value=="true" or value=="false"):
+            result = result+value
+        elif kind=="null" and value=="null":
+            result = result+"null"
+        else:
+            return encoding_error("unknown kind or invalid JSON scalar")
+        cursor = cursor+1
+    while parents:
+        if str(sizes[-1])!=values[parents[-1]]:
+            return encoding_error("child count mismatch")
+        result = result+closing[-1]
+        parents.remove(-1)
+        sizes.remove(-1)
+        closing.remove(-1)
+    return JsonEncoded(1,result,"")
+
+# Values are strings, not JSON fragments. General mixed documents use JsonDoc.
+def json_object(mapping: dict[str,str]) -> str:
+    result = "{"
+    for key in mapping:
+        if result!="{":
+            result = result+","
+        result = result+json_quote(key)+":"+json_quote(mapping[key])
+    return result+"}"
+
+def json_array(entries: list[str]) -> str:
+    result = "["
+    for value in entries:
+        if result!="[":
+            result = result+","
+        result = result+json_quote(value)
+    return result+"]"
+
+# Return direct child pointers, preserving file order and JSON Pointer escaping.
+# An empty list is a valid result. A missing parent or a scalar is an error.
+def json_children(doc: JsonDoc, parent: str) -> Result[list[str]]:
+    if not doc.ok:
+        return err(doc.error)
+    if not has(doc.kinds,parent):
+        return err("missing JSON parent")
+    kind=doc.kinds[parent]
+    paths=list[str]()
+    stem=parent+"/"
+    if kind=="array":
+        count=i64(doc.values[parent])
+        for j in range(count):
+            key=stem+str(i64(j))
+            if not has(doc.kinds,key):
+                return err("missing JSON index")
+            paths.append(key)
+    elif kind=="object":
+        n=len(stem)
+        for pointer in doc.kinds:
+            if pointer[:n]==stem and find(pointer[n:],"/")<0:
+                paths.append(pointer)
+    else:
+        return err("expected JSON object or array")
+    return ok(paths)
+
+def json_load(path: str) -> JsonDoc:
+    return json_parse(read_text(path))

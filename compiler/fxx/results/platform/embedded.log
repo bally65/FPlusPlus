@@ -1,0 +1,4 @@
+   text	   data	    bss	    dec	    hex	filename
+   1364	      8	    812	   2184	    888	check.elf
+qemu-system-arm: warning: nic lan9118.0 has no peer
+PASS Cortex-M4 670 FP32 outputs and 20 guards

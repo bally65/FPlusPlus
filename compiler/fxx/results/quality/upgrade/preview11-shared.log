@@ -1,0 +1,11 @@
+F++ 1.3.0 (Fortran numerical language)
+PASS test_main.fplus
+1 passed, 0 failed
+F++ 1.4.0-dev (Fortran compiler, language preview)
+PASS test_main.fplus
+1 passed, 0 failed
+PASS same project output before and after upgrade
+STOP 1
+<PREFIX>/lib/fplusplus/compiler/fxx/stdlib/json.fplus:4:7: modules contain only imports and def
+struct JsonDoc:
+      ^

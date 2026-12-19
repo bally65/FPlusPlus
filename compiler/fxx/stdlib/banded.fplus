@@ -1,0 +1,100 @@
+# Packed tridiagonal operators for repeated right-hand sides. Pass --science.
+import linalg as la
+
+struct Tridiagonal:
+    n: i64
+    coefficients: tensor[f64,2]
+
+struct LDL:
+    n: i64
+    factors: tensor[f64,2]
+
+unsafe extern def checked_error(a: tensor[f64,2], x: tensor[f64,1], rhs: tensor[f64,1]) -> f64 = "fpp_band_residual64"
+unsafe extern def row_product(bands: tensor[f64,2], x: tensor[f64,1]) -> tensor[f64,1] like x = "fpp_band64"
+unsafe extern def triangular(factors: tensor[f64,2], b: tensor[f64,1]) -> tensor[f64,1] like b = "fpp_ldlt64"
+unsafe extern def iterative(bands: tensor[f64,2], b: tensor[f64,1], rtol: f64, steps: i64) -> tensor[f64,1] like b = "fpp_band_cg64"
+unsafe extern def elimination(a: tensor[f64,2], b: tensor[f64,1]) -> tensor[f64,1] like b = "fpp_dense64"
+
+# Require increasing column indices and no repetitions. Duplicate entries
+# need their original reduction order, so keep the general CSR path for them.
+def prepare(a: la.CSR) -> Result[Tridiagonal]:
+    if a.rows!=a.columns or not la.valid_csr(a):
+        return err("expected finite square CSR data")
+    n=a.rows
+    ptr=a.offsets
+    col=a.indices
+    values=a.values
+    bands=f64(zeros(3,n))
+    for i in range(n):
+        row=i64(i)
+        last=i64(-1)
+        for j in range(ptr[row],ptr[row+1]):
+            column=col[j]
+            if column<=last or column<row-1 or column>row+1:
+                return err("use CSR for unsorted, repeated or wider rows")
+            last=column
+            bands[column-row+1,row]=values[j]
+    compact=f64(zeros(3,i64(1)))
+    compact[1,0]=bands[1,0]
+    if n>1:
+        compact[0,0]=bands[0,1]
+        compact[2,0]=bands[2,0]
+    for k in range(n):
+        if bands[1,k]!=compact[1,0]:
+            return ok(Tridiagonal(n,bands))
+        if k>0 and bands[0,k]!=compact[0,0]:
+            return ok(Tridiagonal(n,bands))
+        if i64(k)+1<n and bands[2,k]!=compact[2,0]:
+            return ok(Tridiagonal(n,bands))
+    return ok(Tridiagonal(n,compact))
+
+def multiply(a: Tridiagonal, x: tensor[f64,1]) -> tensor[f64,1]:
+    assert len(x)==a.n and len(a.coefficients)==3
+    return band_mv64(a.coefficients,x)
+
+def factor_spd(a: Tridiagonal) -> Result[LDL]:
+    n=a.n
+    band=a.coefficients
+    if len(band)!=3 or n<=0 or (dim(band,1)!=n and dim(band,1)!=1):
+        return err("invalid tridiagonal data")
+    if sum(isfinite(band))!=f64(len(band)*dim(band,1)):
+        return err("nonfinite data")
+    fac=f64(zeros(2,n))
+    d=band[1,0]
+    if d<=0:
+        return err("nonpositive pivot")
+    fac[0,0]=1/d
+    width=dim(band,1)
+    for i in range(1,n):
+        j=i64(i)%width
+        h=(i64(i)-1)%width
+        v=band[0,j]
+        if v!=band[2,h]:
+            return err("not symmetric")
+        l=v/d
+        fac[1,i]=l
+        d=band[1,j]-l*v
+        if d<=0 or not isfinite(d):
+            return err("nonpositive or nonfinite pivot")
+        fac[0,i]=1/d
+    if sum(isfinite(fac))!=f64(2*n):
+        return err("invalid factor")
+    return ok(LDL(n,fac))
+
+def solve(a: LDL, b: tensor[f64,1]) -> tensor[f64,1]:
+    assert len(b)==a.n and len(a.factors)==2
+    return triangular(a.factors,b)
+
+def conjugate(a: Tridiagonal, b: tensor[f64,1], tolerance: f64, steps: i64) -> tensor[f64,1]:
+    assert len(b)==a.n and len(a.coefficients)==3
+    return iterative(a.coefficients,b,tolerance,steps)
+
+def dense(a: tensor[f64,2], b: tensor[f64,1]) -> tensor[f64,1]:
+    assert len(a)==len(b) and dim(a,1)==len(b)
+    return elimination(a,b)
+
+def residual(a: Tridiagonal, x: tensor[f64,1], rhs: tensor[f64,1]) -> f64:
+    assert len(x)==a.n and len(rhs)==a.n and len(a.coefficients)==3
+    value=checked_error(a.coefficients,x,rhs)
+    assert value>=0
+    return value

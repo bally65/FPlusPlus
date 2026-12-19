@@ -1,0 +1,7 @@
+assert argc()==3
+assert text_arg(1)=="a"
+assert text_arg(2)==""
+assert text_arg(2,"default")==""
+assert text_arg(3)=="b"
+assert text_arg(4,"default")=="default"
+print("empty-arg-pass")

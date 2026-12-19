@@ -1,0 +1,38 @@
+{
+  "system": "Darwin",
+  "release": "27.2.0",
+  "machine": "arm64",
+  "versions": {
+    "clang++": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+    "gfortran": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "fpp": "F++ 1.4.0-dev (Fortran compiler, language preview)"
+  },
+  "fpp": [
+    "--locked",
+    "--offline",
+    "--incremental",
+    "--stats",
+    "--jobs",
+    "4"
+  ],
+  "environment": {
+    "FPP_MAX_MODULES": "1024",
+    "FPP_MAX_NODES": "10000000",
+    "FPP_MAX_STEPS": "8000000",
+    "FPP_MAX_LINE_BYTES": "1048576",
+    "FPP_MAX_ELEMENTS": "268435456",
+    "FPP_MAX_RANK": "256"
+  },
+  "cpp": [
+    "-std=c++17",
+    "-O3",
+    "-ffp-contract=off",
+    "-fno-fast-math"
+  ],
+  "jobs": 4,
+  "ordering": "one language at a time, alternating first language by trial number",
+  "driver_sha256": "d0b6693f1b7cf32451a22cd97819690e225b035dfba9bc94763a1b509778c517",
+  "frontend_sha256": "2bb7312cec89aa9e283e0fa40a47496f361d7ee50317287952b66a94fe007afe",
+  "project_hash": "7e4ff884bf725c0acdb1b90319f90b84628d0259a35dbfc3ce1d91aee156c9a2",
+  "lock_digest": "4b4fb179363a491e5a9c62a836852c0b57a78f5f5cd6c664dc3dfd9826bfdfa0"
+}

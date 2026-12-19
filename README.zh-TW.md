@@ -6,9 +6,38 @@
 
 </div>
 
-# F++ · 用 Fortran 打造的數值運算語言
+# F++ 1.4 開發預覽版 12
 
-用縮排和函式寫固定形狀的陣列運算，用 `@` 做矩陣乘法。F++ 會推導形狀與精度，編譯成原生程式。CPU 路徑只需 **zsh 和 gfortran**。編譯器前端、LLVM IR 產生器與裝置排程器都用 Fortran 寫成。
+用縮排、函式和 `@` 描述資料處理與矩陣運算。F++ 會推導形狀和精度並編譯為原生程式。主要編譯器、LLVM IR 產生器與裝置排程器使用 Fortran。另有一套用 F++ 實作的純量編譯器，可以重建自己。
+
+**[48 項互動清單](docs/checklist.html)　·　[完整驗收報告](docs/FPlusPlus_General_Language_Review.md)　·　[M5 六類實測](docs/measurements.html)　·　[12 組效能取捨](benchmarks/results/tradeoffs/explorer.html)　·　[M5 三裝置時間軸](benchmarks/results/ai/heterogeneous/wide/trace/index.html)**
+
+在目前測試範圍內，45 項局部達標，3 項部分完成。已在 M5 實機通過 [38 組測試](compiler/fxx/results/v14/acceptance.log)。其他主機採模擬或轉譯，NVIDIA 仍待實卡驗證，也尚無長期發行者身分和獨立審核。這是本機預覽版，頁首的公開發行連結及歷史數據仍對應 1.3。
+
+**從 1.3 升級**　預覽版 12 修正了共用目錄誤用舊編譯器的問題，新增[語法快取及模組批次核對](docs/cache.zh-TW.md)。另以[不同目錄的完整執行檔](docs/reproducible.zh-TW.md)檢查是否可重現。
+
+## 先跑一個程式
+
+在 macOS 安裝 zsh 與 GNU Fortran，解壓後在專案根目錄執行。下列[短程式](examples/observations.fplus)讀取四筆 [JSON 觀測資料](examples/observations.json)，統計中文站名、計算三個通道的平均值 4、8、12，並逐一印出大於 2⁵³ 的精確整數識別碼。
+
+```sh
+./fpp run examples/observations.fplus --cpu --deny-unsafe -- examples/observations.json
+./fpp self verify
+```
+
+[完整 M5 示範](FPlusPlus-Preview.command)另有動態 CSV、係數驗算、矩陣乘法與符合硬體條件時的 SME 融合乘加。想直接檢查資料，可用 Python 3.12 以上執行 `python3 -B tools/report/verify.py`。它會離線重算已記錄的資料，不會重新下載權重或訓練。Windows 建置請見[原始碼與工具說明](compiler/fxx/tools/windows/README.md)。
+
+| 想了解的功能 | 文件和可執行範例 |
+|---|---|
+| 語言 | [新語法](compiler/fxx/LANGUAGE.zh-TW.md) · [泛型與函式](docs/language-tools.zh-TW.md) · [i64 迴圈](compiler/fxx/tests/v14/range64.fplus) · [JSON 解析器](compiler/fxx/stdlib/json.fplus) · [讀寫 JSON](examples/json_roundtrip.fplus) |
+| 工具 | [自舉與限制](compiler/fxx/tools/bootstrap/README.md) · [編輯器和除錯](docs/editor.zh-TW.md) · [離線套件](examples/local_packages/README.md) · [兩層相依的 Libxc 工程](examples/libxc_package/README.md) |
+| 科學運算 | [八組科學對照](benchmarks/scientific/README.md) · [逐次結果](benchmarks/results/scientific/series2) · [矩陣實驗](benchmarks/matrix/README.md) · [科學應用](examples/science/README.md) · [XOR](benchmarks/xor/README.md) |
+| AI | [低精度與自動微分](docs/ai.zh-TW.md) · [Qwen3](examples/qwen/README.md) · [MNIST](examples/vision/README.md) · [分工和能耗](examples/heterogeneous/README.md) · [M5 原始數據](benchmarks/results/ai) · [PTX](examples/cuda/README.md) · [NVIDIA 主機驗算](examples/cuda/vision/README.md) |
+| 系統 | [記憶體和並行](docs/runtime.md) · [多執行緒工具](examples/workers/README.md) · [HTTP 和資料庫](examples/server/README.md) · [C 和 C++](examples/interop/README.md) · [張量回傳](examples/interop/use_tensor.fplus) · [WebAssembly](examples/waves/README.md) |
+| 效能 | [C++ 和 Rust](benchmarks/language/README.md) · [原始資料](benchmarks/results/language) · [Go 和 Rust 服務](benchmarks/service/README.md) · [24 題三語言比較](benchmarks/development/README.md) · [20 萬行工程](benchmarks/scale/README.md) |
+| 部署 | [平台矩陣](docs/platforms.zh-TW.md) · [整合測試](ci/README.md) · [簽章與物料清單](tools/release/README.md) · [版本和升級](docs/compatibility.md) |
+
+## 固定形狀的基本用法
 
 ```python
 def energy(x):
@@ -26,8 +55,6 @@ print(energy([3, 4]))
 在 Apple Silicon Mac 上若尚未安裝 GNU Fortran，可先用 `brew install gcc` 安裝。請在有寫入權限的目錄執行。
 
 ```sh
-git clone https://github.com/bally65/FPlusPlus.git
-cd FPlusPlus
 ./fpp doctor
 ./fpp compiler/fxx/samples/quick.fplus
 ```
@@ -44,7 +71,7 @@ cd FPlusPlus
 | `fpp object` | 產生可由其他語言呼叫的 C ABI 核心，例如[能階間距比](research/spectra/native/gap.fplus)。 |
 | `fpp adaptive` | 對支援的固定矩陣乘法，試跑 CPU、Metal、Core ML 的不同分工，驗證結果後重用排程。Core ML 決定實際使用的裝置。 |
 
-[語法與限制](compiler/fxx/LANGUAGE.zh-TW.md) · [安裝與專案操作](CLI.zh-TW.md) · [Fortran 原始碼](compiler/fxx/src) · [M5 驗收通過 11 組](VALIDATION.zh-TW.md)
+[語法與限制](compiler/fxx/LANGUAGE.zh-TW.md) · [安裝與專案操作](CLI.zh-TW.md) · [Fortran 原始碼](compiler/fxx/src) · [M5 預覽版驗收通過 38 組](VALIDATION.zh-TW.md)
 
 ## Apple M5 實測
 

@@ -1,0 +1,62 @@
+# Host-side admission and cost comparison. Costs are measured for the entire
+# partition, including transfers and synchronization at the dependency join.
+struct Limits:
+    staging_bytes: i64
+    transfer_bytes: i64
+    cpu_nj: i64
+    thermal: i32
+
+struct Work:
+    host: i32
+    gpu: i32
+    core: i32
+    staging: i64
+    transfer: i64
+
+struct Profile:
+    wall_ns: i64
+    cpu_nj: i64
+    mismatches: i32
+
+def admit(w: Work, p: Limits) -> i32:
+    if w.host<0 or w.gpu<0 or w.core<0 or w.staging<0 or w.transfer<0:
+        return 0
+    if w.staging>p.staging_bytes or w.transfer>p.transfer_bytes:
+        return 0
+    if p.thermal>=3 and (w.gpu or w.core):
+        return 0
+    if p.thermal>=2:
+        if w.gpu and w.core:
+            return 0
+        if w.host and (w.gpu or w.core):
+            return 0
+    return 1
+
+def cost(m: Profile, p: Limits) -> i64:
+    if m.wall_ns<=0 or m.mismatches or m.cpu_nj<0:
+        return -1
+    if p.cpu_nj>0 and (m.cpu_nj==0 or m.cpu_nj>p.cpu_nj):
+        return -1
+    return m.wall_ns
+
+def median3(a: i64, b: i64, c: i64) -> i64:
+    return max(min(a,b),min(max(a,b),c))
+
+# Bit 0 is CPU, bit 1 Metal, bit 2 Core ML. A join may consume a value only
+# after all the required producers have marked their ranges complete.
+def writers(w: Work) -> i32:
+    mask=i32(0)
+    if w.host:
+        mask=mask+1
+    if w.gpu:
+        mask=mask+2
+    if w.core:
+        mask=mask+4
+    return mask
+
+def ready(required: i32, done: i32) -> i32:
+    if required<=0 or required>7 or done<0 or done>7:
+        return 0
+    if bit_and(required,done)==required:
+        return 1
+    return 0

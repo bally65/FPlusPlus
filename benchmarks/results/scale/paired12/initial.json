@@ -1,0 +1,19 @@
+{
+  "phase": "initial",
+  "trial": 0,
+  "sequence": 0,
+  "batch": 1,
+  "elapsed_ns": 120601307625,
+  "compiled": 114,
+  "reused": 0,
+  "values": 28444,
+  "object_sha": "cde95e03a2b190d5f7c4016d4ab79cee71a9474f19449838eda5fe6e0ea913bc",
+  "text_sha": "6b1bc23c32fdfc03018545bedb13e629d24214483552ea44de92d2eb4e0cb630",
+  "source_sha": "f12d8171e0eaa1e6a20cafc59b2ae569f1cfbb75e436e474f74f666d82519837",
+  "keys_sha": "b18cd9a54ceb459e54f38e68277af792c6c89ed70b9d8a2dd749068181700d1e",
+  "underflow": 1,
+  "affected_values": 0,
+  "affected_functions": 0,
+  "reference": "7aed4ad8e6102afbdbebd493705a702f4034a03c89b440e2d0e10706d34e8a51",
+  "fp64": "7aed4ad8e6102afbdbebd493705a702f4034a03c89b440e2d0e10706d34e8a51"
+}

@@ -1,0 +1,54 @@
+import autodiff as ad
+unsafe extern def cpu_nj() -> i64 = "fpp_cpu_nj"
+unsafe extern def ticks() -> i64 = "fpp_uptime_ns"
+unsafe extern def until(deadline: i64) -> i32 = "fpp_until"
+
+def sweep(x: ad.Var, y: ad.Var, logits: ad.Var) -> i64:
+    right=i64(0)
+    for j in range(40):
+        assert ad.batch(x,y,i64(445000)+i64(j)*250)==0
+        first=ad.forward(logits)
+        right=right+ad.correct(logits,y)
+    return right
+
+root=text_arg(1)
+trial=root+"/"+text_arg(2)
+path=text_arg(3)
+count=int_arg(4,150)
+period=int_arg(5,10000000)
+assert period>=0 and period<=1000000000 and count>=1 and count<=100000
+assert ad.start(128,536870912)==0
+assert ad.dataset(read_bytes(root+"/images"),read_bytes(root+"/labels"),read_bytes(trial+"/order"))==0
+x=ad.input_var(250,784)
+y=ad.input_var(250,1)
+w1=ad.parameter(dynamic(zeros(784,128)))
+w2=ad.parameter(dynamic(zeros(128,64)))
+w3=ad.parameter(dynamic(zeros(64,10)))
+b1=ad.parameter(dynamic(zeros(1,128)))
+b2=ad.parameter(dynamic(zeros(1,64)))
+b3=ad.parameter(dynamic(zeros(1,10)))
+h1=ad.relu(ad.linear(x,w1,b1))
+h2=ad.relu(ad.linear(h1,w2,b2))
+logits=ad.linear(h2,w3,b3)
+loss=ad.cross_entropy(logits,y)
+assert ad.load(path)==0 and ad.steps()==1760
+for warm in range(10):
+    hits=sweep(x,y,logits)
+expected=sweep(x,y,logits)
+missed=i64(0)
+total=i64(0)
+before=cpu_nj()
+start=ticks()
+for k in range(count):
+    correct=sweep(x,y,logits)
+    assert correct==expected
+    total=total+correct
+    if period>0:
+        rc=until(start+(i64(k)+1)*period)
+        assert rc>=0
+        missed=missed+i64(rc)
+spent=ticks()-start
+energy=cpu_nj()-before
+assert before>0 and energy>0 and spent>0
+print("energy",count*10000,total,spent,energy,missed)
+assert ad.close()==0

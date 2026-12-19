@@ -1,0 +1,58 @@
+import memory as mem
+from system_status import handles
+
+def inside(p: mem.View) -> Result[i64]:
+    tail=try(mem.subview(p,3,p.length-3))
+    zero=try(mem.subview(tail,tail.length,0))
+    assert not mem.read_byte(zero,0).ok
+    last=try(mem.subview(tail,tail.length-1,1))
+    before=try(mem.read_byte(last,0))
+    assert before==0
+    written=try(mem.write_byte(last,0,77))
+    assert mem.read_byte(p,p.length-1).value==77
+    return ok(p.base.handle)
+
+def fail_view(p: mem.View) -> Result[i64]:
+    part=try(mem.subview(p,1,2))
+    written=try(mem.write_byte(part,2,44))
+    return ok(written)
+
+def matrix_value(m: mem.MatrixStorage) -> Result[f64]:
+    assert mem.load(m,m.rows-1,m.columns-1).value==0
+    done=try(mem.store(m,m.rows-1,m.columns-1,3.5))
+    return mem.load(m,m.rows-1,m.columns-1)
+
+def fail_matrix(m: mem.MatrixStorage) -> Result[f64]:
+    return mem.load(m,m.rows,0)
+
+old=mem.set_memory_limit(4096).value
+n=int_arg(1,128)
+for i in range(n):
+    size=i64(8)+i64(i)%61
+    reuse=i32(i)%i32(2)
+    id=mem.with_buffer(size,32,reuse,inside)
+    assert id.ok
+    stale=mem.Buffer(id.value,size)
+    assert not mem.release_buffer(stale).ok
+    assert not mem.borrow(stale,0,1).ok
+    assert not mem.with_buffer(size,32,reuse,fail_view).ok
+    assert mem.with_matrix(3,7,reuse,64,reuse,matrix_value).value==3.5
+    assert not mem.with_matrix(3,7,reuse,64,reuse,fail_matrix).ok
+    assert handles()==0 and mem.allocation_stats().live_bytes==0
+assert not mem.with_buffer(4097,64,1,inside).ok
+base=mem.allocate_buffer(16,16,1).value
+sub=mem.borrow(base,5,2).value
+assert not mem.subview(sub,0,3).ok
+assert not mem.subview(sub,2,1).ok
+assert not mem.subview(sub,-1,1).ok
+assert not mem.subview(sub,0,-1).ok
+assert not mem.subview(sub,i64(9223372036854775807),0).ok
+bad=mem.View(base,i64(9223372036854775807),2)
+assert not mem.subview(bad,0,1).ok
+assert mem.release_buffer(base).ok
+assert not mem.subview(sub,0,0).ok
+assert handles()==0 and mem.allocation_stats().live_bytes==0
+cleared=mem.clear_pool()
+assert mem.allocation_stats().retained_bytes==0
+assert mem.set_memory_limit(old).ok
+print("scoped-pass",n)

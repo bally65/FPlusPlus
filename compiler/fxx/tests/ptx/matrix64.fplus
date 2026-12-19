@@ -1,0 +1,3 @@
+a=input64(29,7)
+b=input64(7,13)
+export(a@b)

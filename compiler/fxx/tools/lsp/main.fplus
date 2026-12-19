@@ -1,0 +1,99 @@
+# Language Server Protocol 3.17. Full-document sync and UTF-16 positions.
+import rpc as wire
+import features as edit
+from json import json_parse,json_quote
+
+compiler=text_arg(1)
+folder=text_arg(2)
+docs=dict[str,str]()
+versions=dict[str,str]()
+initialized=i32(0)
+closing=i32(0)
+while 1:
+    packet=wire.incoming()
+    if not packet:
+        break
+    request=json_parse(packet)
+    if not request.ok:
+        assert wire.failure("null",-32700,"Invalid JSON")==0
+        continue
+    params=request.values
+    kinds=request.kinds
+    if not has(params,"/method") or not has(params,"/jsonrpc") or params["/jsonrpc"]!="2.0":
+        assert wire.failure("null",-32600,"Invalid request")==0
+        continue
+    method=params["/method"]
+    id=""
+    if has(params,"/id"):
+        if kinds["/id"]=="string":
+            id=json_quote(params["/id"])
+        elif kinds["/id"]=="number":
+            id=params["/id"]
+        else:
+            assert wire.failure("null",-32600,"Expected string or number id")==0
+            continue
+    if method=="exit":
+        if not closing:
+            status=wire.exit_server(1)
+        break
+    if closing:
+        if id:
+            assert wire.failure(id,-32600,"Server was shut down")==0
+        continue
+    if method=="initialize" and id:
+        if initialized:
+            assert wire.failure(id,-32600,"Already initialized")==0
+        else:
+            initialized=i32(1)
+            assert wire.reply(id,wire.capabilities())==0
+        continue
+    if not initialized:
+        if id:
+            assert wire.failure(id,-32002,"Initialize first")==0
+        continue
+    if method=="shutdown" and id:
+        closing=i32(1)
+        assert wire.reply(id,"null")==0
+        continue
+    uri=""
+    if has(params,"/params/textDocument/uri"):
+        uri=params["/params/textDocument/uri"]
+    if method=="textDocument/didOpen" or method=="textDocument/didChange":
+        src="/params/textDocument/text"
+        if method=="textDocument/didChange":
+            src="/params/contentChanges/0/text"
+            if has(params,"/params/contentChanges/0/range") or has(params,"/params/contentChanges/1"):
+                assert wire.publish(uri,wire.diagnostic(0,0,"FPP-LSP","Full-document changes required"))==0
+                continue
+        if not uri or not has(params,src) or kinds[src]!="string":
+            continue
+        version="/params/textDocument/version"
+        if has(params,version):
+            if has(versions,uri) and method=="textDocument/didChange":
+                old=versions[uri]
+                fresh=params[version]
+                if len(old)<10 and len(fresh)<10 and kinds[version]=="number":
+                    if f64(fresh)<=f64(old):
+                        continue
+            if kinds[version]=="number":
+                versions[uri]=params[version]
+        docs[uri]=params[src]
+        assert wire.diagnose(compiler,folder,docs,uri)==0
+        continue
+    if method=="textDocument/didClose" and uri:
+        if has(docs,uri):
+            docs.remove(uri)
+        if has(versions,uri):
+            versions.remove(uri)
+        assert wire.publish(uri,"")==0
+        continue
+    if not id:
+        continue
+    if method=="textDocument/definition" or method=="textDocument/references" or method=="textDocument/hover" or method=="textDocument/documentSymbol" or method=="workspace/symbol" or method=="textDocument/rename" or method=="textDocument/prepareRename" or method=="textDocument/completion":
+        result=edit.answer(method,uri,docs,params)
+        if result.ok:
+            assert wire.reply(id,result.value)==0
+        else:
+            assert wire.failure(id,-32602,result.error)==0
+    else:
+        assert wire.failure(id,-32601,"Method not found")==0

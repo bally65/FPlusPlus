@@ -1,0 +1,4 @@
+cache hit PASS (6656, 1024) cold_ns 717223416 warm_ns 32462500
+PASS expired/corrupt plan, threshold, staging, transfers, two thermal limits, five errors
+PASS repeated long Unicode paths
+PASS 12 placements, 10000 classifications each and 100352 convolution values per process

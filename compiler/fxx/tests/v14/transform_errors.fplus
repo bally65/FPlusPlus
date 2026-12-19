@@ -1,0 +1,48 @@
+mode = int_arg(1)
+n = int_arg(2,3)
+v = f64(ones(n))
+a = f64(ones(2,2))
+if mode==1:
+    print(walsh64(v))
+elif mode==2:
+    print(xor_matmul64(f64([1,2]),v))
+elif mode==3:
+    print(fft_radix2(f64(ones(n,2)),a))
+elif mode==4:
+    print(fft_radix2(a,a))
+elif mode==5:
+    print(xor_or_ordered64(a,f64(ones(n,2))))
+elif mode==6:
+    print(v[i64(9223372036854775807)])
+elif mode==7:
+    print(v[f64(0.1)])
+elif mode==8:
+    high = zeros(n,2,2,2,2)
+    high[0,1,0,2,0] = 7
+elif mode==9:
+    mat = f64(ones(n,1,2))
+    mat[2,1,0] = 4
+else:
+    p = list[i64]()
+    c = list[i64]()
+    p.append(0)
+    p.append(2)
+    p.append(3)
+    c.append(0)
+    c.append(1)
+    c.append(2)
+    if mode==10:
+        c[1]=-1
+    elif mode==11:
+        c[0] = n
+    elif mode==12:
+        p[1] = 4
+    elif mode==13:
+        p[0] = 1
+    elif mode==14:
+        p[-1] = 2
+    elif mode==15:
+        p[1] = -1
+    elif mode==16:
+        c.append(0)
+    print(csr_mv64(p,c,v,v))

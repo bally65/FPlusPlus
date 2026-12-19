@@ -1,0 +1,106 @@
+# Syntax-preserving migration of a negative literal used directly by f64.
+# Whitespace inside the call is accepted. Quoted strings and comments are copied.
+def digit(c: i64) -> i32:
+    if c>=48 and c<=57:
+        return 1
+    return 0
+
+def name_byte(c: i64) -> i32:
+    if digit(c) or c==95 or (c>=65 and c<=90) or (c>=97 and c<=122):
+        return 1
+    return 0
+
+def spaces(src: bytes, start: i64) -> i64:
+    pos = start
+    while pos<len(src) and src[pos]==32:
+        pos = pos+1
+    return pos
+
+struct Literal:
+    end: i64
+    digits: str
+
+def find_decimal(src: bytes, start: i64) -> Literal:
+    n = len(src)
+    i = spaces(src,start+3)
+    if i>=n or src[i]!=40:
+        return Literal(0,"")
+    i=spaces(src,i+1)
+    if i>=n or src[i]!=45:
+        return Literal(0,"")
+    i=spaces(src,i+1)
+    first=i
+    marked=i32(0)
+    while i<n and digit(src[i]):
+        i=i+1
+    if i<n and src[i]==46:
+        marked=i32(1)
+        i=i+1
+        while i<n and digit(src[i]):
+            i=i+1
+    if i==first or (i==first+1 and src[first]==46):
+        return Literal(0,"")
+    if i<n and (src[i]==69 or src[i]==101):
+        marked=i32(1)
+        i=i+1
+        if i<n and (src[i]==43 or src[i]==45):
+            i=i+1
+        exponent=i
+        while i<n and digit(src[i]):
+            i=i+1
+        if i==exponent:
+            return Literal(0,"")
+    last=i
+    i=spaces(src,i)
+    if i>=n or src[i]!=41 or not marked:
+        return Literal(0,"")
+    return Literal(i+1,str(src[first:last]))
+
+struct Migration:
+    text: str
+    edits: i64
+
+def migrate(text: str, legacy: i64) -> Migration:
+    src=bytes(text)
+    size=byte_len(src)
+    i=i64(0)
+    cursor=i64(0)
+    edits=i64(0)
+    out=""
+    while i<size:
+        c=src[i]
+        if c==35:
+            while i<size and src[i]!=10:
+                i=i+1
+            continue
+        if c==34 or c==39:
+            quote=c
+            i=i+1
+            while i<size:
+                if src[i]==quote:
+                    i=i+1
+                    if i>=size or src[i]!=quote:
+                        break
+                i=i+1
+            continue
+        if c==102 and i+3<=size and src[i:i+3]==bytes("f64") and (i==0 or (not name_byte(src[i-1]) and src[i-1]!=46)):
+            hit=find_decimal(src,i)
+            if hit.end:
+                if i>cursor:
+                    out=out+str(src[cursor:i])
+                if legacy:
+                    out=out+"f64(f32(-"+hit.digits+"))"
+                else:
+                    out=out+"(-f64("+hit.digits+"))"
+                cursor=hit.end
+                edits=edits+1
+                i=hit.end
+                continue
+        i=i+1
+    if cursor<size:
+        out=out+str(src[cursor:])
+    return Migration(out,edits)
+
+result=migrate(read_text(text_arg(1)),int_arg(3,0))
+write_text(text_arg(2),result.text)
+print("migration edits",result.edits)

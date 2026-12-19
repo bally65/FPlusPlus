@@ -1,0 +1,90 @@
+TOOLCHAIN_READY
+Guest aarch64
+wine-11.21
+BEGIN ci/windows.cmd with external Fortran toolchain only
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: could not open working directory L"C:\\windows\\system32\\", starting in the Windows directory.
+wine: failed to start L"\\??\\C:\\windows\\sysarm32\\rundll32.exe": c0000135
+flang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3
+e32456db51b6da69fe1d60)
+Target: aarch64-w64-windows-gnu
+Thread model: posix
+InstalledDir: Z:/work/ext/tools/bin
+Building tree
+Building parser
+Building lower
+Building llvm
+Building main
+F++ 1.4.0-dev (Windows CPU preview)
+PASS built F++ CPU launcher and compiler locally
+OK (front end)
+PASS compiled control from source
+OK (front end)
+PASS compiled integers from source
+OK (front end)
+PASS compiled recursive from source
+OK (front end)
+PASS compiled fields from source
+OK (front end)
+PASS compiled tensor_paths from source
+OK (front end)
+PASS compiled axis from source
+OK (front end)
+PASS compiled lanes from source
+OK (front end)
+PASS compiled range64 from source
+OK (front end)
+PASS compiled observations from source
+OK (front end)
+PASS compiled inspect_observations from source
+control-pass
+integers-pass
+recursion-pass
+fields-pass
+enumerate-pass
+default-pass
+path-ok  1  13
+lanes-pass  1
+axis-pass  1  11
+path-ok  2  13
+lanes-pass  2
+axis-pass  2  11
+path-ok  3  13
+lanes-pass  3
+axis-pass  3  11
+path-ok  4  13
+lanes-pass  4
+axis-pass  4  11
+path-ok  5  13
+lanes-pass  5
+axis-pass  5  11
+path-ok  6  13
+lanes-pass  6
+axis-pass  6  11
+path-ok  7  13
+lanes-pass  7
+axis-pass  7  11
+path-ok  8  13
+lanes-pass  8
+axis-pass  8  11
+path-ok  9  13
+lanes-pass  9
+axis-pass  9  11
+path-ok  10  13
+lanes-pass  10
+axis-pass  10  11
+PASS i64 above the FP64 integer boundary
+exact id  9007199254740993
+exact id  9007199254740996
+exact id  9007199254740999
+PASS UTF-8 names, counts, means, reversed channel and three i64 identifiers
+PASS Unicode observations and exact identifiers
+PASS rejected unknown name, unsafe extern and existing output
+PASS repeated translation and differing source control
+PASS self-hosted compiler comparison and statistics sum 15
+PASS Windows CPU validation built entirely from sources
+PASS raw UTF-8 byte checks for both stations
+Choose a new directory for the Windows CPU checks.
+PASS guest independent error checks and refusal to reuse the output directory
+SUITE_EXIT=0

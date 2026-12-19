@@ -1,0 +1,18 @@
+seed source sha256 e81729647b7bd87f928619d2bdb8d5b8685baea4eb73101e8a2b0dbb42836997
+stage 1 emitted 45628 bytes 51c3e6b8993dfc1956b488cec3a014147f2b4d64bd8b00597966664d6ad6799f in 264.403 ms
+stage 2 emitted 45628 bytes 51c3e6b8993dfc1956b488cec3a014147f2b4d64bd8b00597966664d6ad6799f in 233.251 ms
+stage 3 emitted 45628 bytes 51c3e6b8993dfc1956b488cec3a014147f2b4d64bd8b00597966664d6ad6799f in 225.690 ms
+PASS 5 runtime faults trapped by a third-generation program
+PASS 10 runnable examples against production and 28 invalid sources in 3 stages
+trial 1 driver and 3 translations ms 11901.369 264.403 233.251 225.690
+trial 2 driver and 3 translations ms 2374.488 262.736 230.203 234.411
+trial 3 driver and 3 translations ms 2376.001 265.070 229.616 232.401
+trial 4 driver and 3 translations ms 2332.153 261.127 233.238 230.631
+trial 5 driver and 3 translations ms 2413.317 281.182 230.367 235.343
+trial 6 driver and 3 translations ms 2335.923 276.900 233.785 244.009
+trial 7 driver and 3 translations ms 2445.795 264.822 232.328 241.217
+trial 8 driver and 3 translations ms 2368.960 262.900 238.552 227.429
+trial 9 driver and 3 translations ms 2366.822 265.802 232.007 234.564
+trial 10 driver and 3 translations ms 2355.981 258.017 232.489 227.276
+median_ms 2371.724 264.613 232.409 233.406
+PASS identical source in 10 bootstrap chains of 3 generations 51c3e6b8993dfc1956b488cec3a014147f2b4d64bd8b00597966664d6ad6799f

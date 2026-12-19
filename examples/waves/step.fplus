@@ -1,0 +1,10 @@
+# Fixed endpoints and 255 interior nodes. u includes two zero endpoints.
+# CFL = wave_speed * dt / dx. gamma is the amplitude decay rate.
+u = input64(257)
+previous = input64(255)
+cfl_squared = input64(255)
+loss = input64(255)
+center = u[1:256]
+twice = center + center
+laplace = u[0:255] - twice + u[2:257]
+export((twice - (1-loss)*previous + cfl_squared*laplace)/(1+loss))

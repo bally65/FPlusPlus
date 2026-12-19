@@ -1,0 +1,15 @@
+initial 0 0 1 119.0566
+unchanged 1 1 0 6.3221
+unchanged 1 2 1 5.9375
+Traceback (most recent call last):
+  File "<WORK>/FPlusPlus-1.4.0-preview11/benchmarks/scale/batch.py", line 154, in <module>
+    run(a.project,a.output.resolve(),Path(work))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORK>/FPlusPlus-1.4.0-preview11/benchmarks/scale/batch.py", line 137, in run
+    row=compile_one(phase,trial,seq,batch,copy,delta)
+  File "<WORK>/FPlusPlus-1.4.0-preview11/benchmarks/scale/batch.py", line 110, in compile_one
+    require(fields[0]==expected[0] and fields[2:]==expected[2:],"unrelated formula changed")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORK>/FPlusPlus-1.4.0-preview11/benchmarks/scale/batch.py", line 19, in require
+    raise ValueError(message)
+ValueError: unrelated formula changed

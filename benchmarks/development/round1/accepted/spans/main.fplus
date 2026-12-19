@@ -1,0 +1,14 @@
+a=csv64(text_arg(1))
+start=a[0,0]
+end=a[0,1]
+n=1
+total=f64(0)
+peak=f64(0)
+for i in range(1,len(a)):
+    if a[i,0]>end:
+        n=n+1
+        total=total+end-start
+        peak=max(peak,end-start)
+        start=a[i,0]
+    end=max(end,a[i,1])
+print(n,total+end-start,max(peak,end-start))

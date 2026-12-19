@@ -1,0 +1,3 @@
+x=input(97,13)
+b=input(13)
+export(relu(x*0.125-b))

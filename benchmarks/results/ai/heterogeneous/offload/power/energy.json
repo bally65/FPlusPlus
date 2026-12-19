@@ -1,0 +1,35 @@
+{
+  "split": [
+    0,
+    7952,
+    2048
+  ],
+  "pairs": 10,
+  "windows": 20,
+  "system_mixed_vs_metal": 0.992655097668685,
+  "lo": 0.961108939850248,
+  "hi": 1.1647348257995753,
+  "worst_pair": 1.3872781794154623,
+  "best_pair": 0.9171310254939482,
+  "max_throughput_gap": 1.3956189222730231e-05,
+  "max_temperature_state": 0,
+  "min_samples": 59,
+  "max_samples": 60,
+  "within_10pct": true,
+  "metal": {
+    "median_w": 4.842584745762712,
+    "task_uj": 4.842680243832291,
+    "cpu_uj": 0.009490790141666667,
+    "median_images_s": 999981.4433944144,
+    "late": 28,
+    "sweeps": 60000
+  },
+  "mixed": {
+    "median_w": 4.835516949152542,
+    "task_uj": 4.835607371929786,
+    "cpu_uj": 0.1396287325916667,
+    "median_images_s": 999983.7047822087,
+    "late": 88,
+    "sweeps": 60000
+  }
+}

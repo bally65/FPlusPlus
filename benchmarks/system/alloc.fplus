@@ -1,0 +1,44 @@
+import memory as m
+from system_status import clock_ns
+
+def one_request(mode: i32, n: i64, word: i64) -> Result[i64]:
+    b=try(m.allocate_buffer(n,64,mode))
+    defer m.release_buffer(b)
+    v=try(m.borrow(b,0,n))
+    if try(m.read_byte(v,n-1))!=0:
+        return err("not initialized")
+    success=try(m.write_byte(v,n-1,word))
+    return m.read_byte(v,n-1)
+
+begin=clock_ns()
+count=int_arg(1,10000)
+mode=i32(int_arg(2,1))
+assert count>=1000
+sizes = f64(zeros(count,2))
+total=i64(0)
+before=m.allocation_stats()
+ready=clock_ns()
+for j in range(count):
+    wanted=i64(j)%256
+    n=512*shl(i64(1),i64(j)%7)
+    start=clock_ns()
+    result=one_request(mode,n,wanted)
+    elapsed=clock_ns()-start
+    assert result.ok and result.value==wanted
+    total=total+result.value
+    sizes[j,0] = f64(n)
+    sizes[j,1] = f64(elapsed)
+stop=clock_ns()
+after=m.allocation_stats()
+assert after.requests-before.requests==count
+assert after.live_bytes==0 and after.handles==0
+assert after.allocations + after.pool_hits==count
+if mode:
+    assert after.allocations==7
+else:
+    assert after.allocations==count
+retained=m.clear_pool()
+assert retained==after.retained_bytes
+assert m.allocation_stats().retained_bytes==0
+print("summary",ready-begin,stop-ready,after.requests,after.allocations,after.pool_hits,after.peak_bytes,retained,total)
+save_csv(text_arg(3),sizes)

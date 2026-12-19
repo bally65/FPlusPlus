@@ -1,0 +1,86 @@
+# Scalar support for the Libxc translation. F++ controls arithmetic order.
+unsafe extern def rad3(x: f64) -> f64 = "cbrt"
+unsafe extern def exp_m1(x: f64) -> f64 = "expm1"
+unsafe extern def log_plus1(x: f64) -> f64 = "log1p"
+unsafe extern def inverse_sinh(x: f64) -> f64 = "asinh"
+unsafe extern def complement(x: f64) -> f64 = "erfc"
+unsafe extern def real_power(x: f64, y: f64) -> f64 = "pow"
+unsafe extern def binary_scale(x: f64, n: i32) -> f64 = "ldexp"
+unsafe extern def fused(x: f64, y: f64, z: f64) -> f64 = "fma"
+
+def branch(test: f64, left: f64, right: f64) -> f64:
+    if test:
+        return left
+    return right
+
+def choose_three(test: f64, first: f64, more: f64, second: f64, last: f64) -> f64:
+    if test:
+        return first
+    if more:
+        return second
+    return last
+
+def product_difference(x: f64, y: f64, z: f64) -> f64:
+    return fused(x,y,-z)
+
+def integer_power(x: f64, exponent: f64) -> f64:
+    left=i32(abs(exponent))
+    base=x
+    value=f64(1)
+    while left>0:
+        if left%2:
+            value=value*base
+        left=left//2
+        if left>0:
+            base=base*base
+    if exponent<0:
+        return f64(1)/value
+    return value
+
+def reciprocal_power(x: f64, exponent: f64) -> f64:
+    if exponent<=0:
+        return f64(1)
+    threshold=binary_scale(1,i32(1000)//i32(exponent))
+    v=f64(0)
+    if abs(x)<threshold:
+        v=f64(1)/integer_power(abs(x),exponent)
+    else:
+        v=integer_power(f64(1)/abs(x),exponent)
+    if x<0 and i32(exponent)%2:
+        return -v
+    return v
+
+def fractional_power(x: f64, numerator: f64, denominator: f64) -> f64:
+    den=i32(denominator)
+    if den==1:
+        return integer_power(x,numerator)
+    magnitude=i32(abs(numerator))
+    whole=magnitude//den
+    remainder=magnitude%den
+    root=f64(0)
+    if den==2:
+        root=sqrt(x)
+    elif den==3:
+        root=rad3(x)
+    elif den==4:
+        root=sqrt(sqrt(x))
+    elif den==6:
+        root=sqrt(rad3(x))
+    else:
+        return real_power(x,numerator/denominator)
+    if remainder==0:
+        if numerator<0:
+            return reciprocal_power(x,f64(whole))
+        return integer_power(x,f64(whole))
+    if numerator>0:
+        if remainder==1:
+            return integer_power(x,f64(whole))*root
+        return integer_power(x,f64(whole+1))/root
+    threshold=binary_scale(1,i32(1000)//(whole+1))
+    if remainder==1:
+        if x<threshold:
+            return f64(1)/(integer_power(x,f64(whole))*root)
+        return reciprocal_power(x,f64(whole))/root
+    if x<threshold:
+        return root/integer_power(x,f64(whole+1))
+    return root*reciprocal_power(x,f64(whole+1))

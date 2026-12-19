@@ -1,0 +1,92 @@
+# Sample a whole number of controller updates. Use the same held-out images,
+# weights, target throughput and classification check on both placements.
+import bridge as d
+from system_status import handles
+unsafe extern def refresh() -> i32 = "fpp_v_refresh"
+unsafe extern def counter(i: i32) -> i64 = "fpp_v_field"
+unsafe extern def wait_until(ns: i64) -> i32 = "fpp_until"
+
+def sample_id() -> i64:
+    status=refresh()
+    if status!=1:
+        print("No stable external power or unsupported telemetry",status)
+    assert status==1
+    return counter(0)
+
+model=text_arg(1)
+data=text_arg(2)
+pairs=int_arg(3,10)
+period=int_arg(4,10000000)
+offset=int_arg(6,0)
+assert offset>=0 and offset<=1000000
+assert pairs>=1 and pairs<=20
+assert period>=5000000 and period<=100000000
+width=d.prepare(bytes(model),bytes(data),1,0)
+assert width==2048
+q=d.start()
+metal=d.Split(10000,0)
+accelerator_rows=i32(int_arg(5,6144))
+assert accelerator_rows>=0 and accelerator_rows<=7952 and accelerator_rows%16==0
+mixed=d.Split(accelerator_rows,2048)
+print("split",10000-accelerator_rows-2048,accelerator_rows,2048)
+ref=d.inference(q,d.Split(0,0),0,0.05,0)
+assert d.validate(1)==0
+for i in range(12):
+    first=d.inference(q,metal,0,-1,0)
+    assert first==ref and d.validate(0)==0
+    second=d.inference(q,mixed,0,0.05,0)
+    assert second==ref and d.validate(0)==0
+
+# Exclude startup. Align the first start with a new counter sample.
+previous=sample_id()
+trigger=d.now()
+while sample_id()==previous:
+    assert d.now()-trigger<i64(95000000000)
+    assert wait_until(d.now()+50000000)>=0
+begin=d.now()
+start_nj=d.cpu_nj()
+for trial in range(pairs):
+    for slot in range(2):
+        mixed_mode=(i64(trial)+i64(slot)+offset)%2
+        plan=metal
+        margin=f32(-1)
+        if mixed_mode:
+            plan=mixed
+            margin=f32(0.05)
+        load_count=counter(0)
+        load_sum=counter(1)
+        input_count=counter(2)
+        input_sum=counter(3)
+        errors=counter(4)
+        checks=i64(0)
+        late=i64(0)
+        count=i64(0)
+        end_count=load_count
+        state=d.state()
+        assert state<2
+        while end_count==load_count:
+            got=d.inference(q,plan,0,margin,0)
+            assert got==ref
+            checks=checks+i64(got)
+            count=count+1
+            deadline=begin+count*period
+            rc=wait_until(deadline)
+            assert rc>=0
+            late=late+i64(rc)
+            if count%5==0:
+                end_count=sample_id()
+            if count%100==0:
+                assert d.state()<2
+                assert d.now()-begin<i64(95000000000)
+        ended=d.now()
+        cpu_end=d.cpu_nj()
+        assert checks==count*i64(ref) and d.validate(0)==0
+        assert counter(4)==errors
+        assert end_count>load_count and counter(2)>input_count
+        assert counter(1)>load_sum and counter(3)>input_sum
+        print("window",i64(trial)+offset+1,i64(slot)+1,mixed_mode,count,late,ended-begin,cpu_end-start_nj,end_count-load_count,counter(1)-load_sum,counter(2)-input_count,counter(3)-input_sum,state,d.state(),ref)
+        begin=ended
+        start_nj=cpu_end
+final=d.stop(q)
+assert handles()==0
+print("verified",pairs)

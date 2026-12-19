@@ -1,0 +1,16 @@
+from vibration import vibrate
+
+coarse = vibrate(31,f64(0.015625),1024)
+medium = vibrate(31,f64(0.0078125),2048)
+fine = vibrate(31,f64(0.00390625),4096)
+assert abs(coarse.measured_hz-0.5)<f64(1e-13)
+assert abs(medium.measured_hz-0.5)<f64(1e-13)
+assert abs(fine.measured_hz-0.5)<f64(1e-13)
+assert abs(coarse.omega-fine.omega)<f64(1e-14)
+assert coarse.energy_error/medium.energy_error>3.95
+assert medium.energy_error/fine.energy_error>3.95
+assert coarse.max_error/medium.max_error>3.9
+assert medium.max_error/fine.max_error>3.9
+assert fine.energy_error < f64(4e-5)
+assert fine.max_error < f64(0.0004)
+print("wave-pass")

@@ -1,0 +1,48 @@
+import accelerate as apple
+import fourier as ft
+
+def reference(signal: tensor[f64,2], col: i64) -> i64:
+    n=len(signal)
+    z=f64(zeros(n,2))
+    for j in range(n):
+        z[j,0]=signal[j,col]
+    spectrum=apple.transform(ft.fourier_plan(n,0),z)
+    power=(spectrum[:,0]**2+spectrum[:,1]**2)/f64(n)
+    return i64(argmax(power[:n//2+1]))
+
+n=int_arg(1,257)
+assert n>=1
+x=f64(zeros(n,7))
+for i in range(n):
+    x[i,1]=f64(1)
+    x[i,2]=cos(f64(3.141592653589793)*f64(i))
+    x[i,3]=sin(f64(0.7805)*f64(i))+cos(f64(0.3688)*f64(i))
+    x[i,4]=sin(f64(1.7)*f64(i))*f64(1e-50)
+    x[i,6]=sin(f64(0.321)*f64(i))*f64(1e100)
+x[0,5]=f64(1)
+for col: i64 in range(7):
+    observed=apple.peak_bin(x,col)
+    assert observed.ok
+    assert observed.value==reference(x,col)
+    # A zero signal has an exact tie at every length. The impulse is an
+    # exact tie for powers of two. Bluestein can round its bins differently
+    # at other lengths, where the full spectrum above is the reference.
+    if col==0 or col==1 or (col==5 and bit_and(n,n-1)==0):
+        assert observed.value==0
+    if col==2 and n%2==0:
+        assert observed.value==n//2
+assert not apple.peak_bin(x,-1).ok
+assert not apple.peak_bin(x,7).ok
+assert apple.raw_peak(x,0,0)==-1
+assert apple.raw_peak(x,n,7)==-1
+assert apple.raw_peak(x,n,-1)==-1
+assert apple.raw_peak(x,i64(9223372036854775807),0)==-1
+if bit_and(n,n-1)!=0:
+    assert apple.raw_peak(x,n,0)==-1
+else:
+    x[0,0]=f64(1e299)
+    assert not apple.peak_bin(x,0).ok
+    assert apple.peak_bin(x,5).value==0
+unused=apple.release_fft()
+assert apple.release_fft()==0
+print("peak-ok",n)

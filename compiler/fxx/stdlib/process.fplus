@@ -1,0 +1,46 @@
+from system_status import SystemValue, NativeBytes, checked, copied, status_message
+
+cstruct NativeJob:
+    code: i32
+    status: i32
+    data: NativeBytes
+
+struct CommandOutput:
+    exit_code: i32
+    output: bytes
+
+struct Message:
+    handle: i64
+
+unsafe extern def raw_job(program: str, argv: bytes, input: bytes, limit: i64, timeout_ms: i64) -> NativeJob = "fpp_run_child"
+unsafe extern def pack(data: bytes) -> SystemValue = "fpp_message_new"
+unsafe extern def extract(id: i64) -> NativeBytes = "fpp_message_copy"
+unsafe extern def release(id: i64) -> SystemValue = "fpp_message_drop"
+
+def message(data: bytes) -> Result[Message]:
+    return ok(Message(try(checked(pack(data)))))
+
+def copy_message(m: Message) -> Result[bytes]:
+    return copied(extract(m.handle))
+
+def drop_message(m: Message) -> Result[i64]:
+    return checked(release(m.handle))
+
+def consume(m: Message) -> Result[bytes]:
+    defer drop_message(m)
+    return copy_message(m)
+
+def execute(program: str, args: list[str], input: bytes, limit: i64, timeout_ms: i64) -> Result[CommandOutput]:
+    if not program or program[0]!="/" or find(program,chr(0))>=0:
+        return err("expected an absolute program path")
+    argv = bytes("")
+    nul = bytes(chr(0))
+    for item in args:
+        if find(item,chr(0))>=0:
+            return err("invalid argument")
+        argv=argv+bytes(item)+nul
+    child = raw_job(program,argv,input,limit,timeout_ms)
+    if child.code:
+        return err(status_message(child.code))
+    content = try(copied(child.data))
+    return ok(CommandOutput(child.status,content))

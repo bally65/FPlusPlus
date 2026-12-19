@@ -1,0 +1,56 @@
+# Apple Accelerate for FP64 operands. Explicit opt-in with --accelerate.
+import fourier as ft
+
+unsafe extern def power2(z: tensor[f64,2], inverse: i32) -> tensor[f64,2] like z = "fpp_vdsp64"
+unsafe extern def chirp(z: tensor[f64,2], phase: tensor[f64,2], spectrum: tensor[f64,2], inverse: i32) -> tensor[f64,2] like z = "fpp_chirp64"
+unsafe extern def raw_peak(samples: tensor[f64,2], rows: i64, column: i64) -> i64 = "fpp_vdsp_peak64"
+unsafe extern def release_fft() -> i32 = "fpp_fft_release"
+unsafe extern def wide(a: tensor[f64,2], b: tensor[f64,2], columns: i64) -> tensor[f64,2] like a = "fpp_apple_mm64"
+unsafe extern def lu(a: tensor[f64,2], b: tensor[f64,1]) -> tensor[f64,1] like b = "fpp_apple_lu64"
+unsafe extern def positive(bands: tensor[f64,2], b: tensor[f64,1]) -> tensor[f64,1] like b = "fpp_apple_pt64"
+
+def transform(p: ft.FourierPlan, values: tensor[f64,2]) -> tensor[f64,2]:
+    n=p.length
+    assert len(values)==n and dim(values,1)==2
+    if bit_and(n,n-1)==0:
+        if n<=4194304:
+            return power2(values,i32(p.inverse))
+    elif len(p.spectrum)<=4194304:
+        assert dim(p.phase,1)==2 and dim(p.spectrum,1)==2
+        return chirp(values,p.phase,p.spectrum,i32(p.inverse))
+    return ft.fourier(p,values)
+
+def matmul(a: tensor[f64,2], b: tensor[f64,2]) -> tensor[f64,2]:
+    assert dim(a,1)==len(b)
+    if len(b)==dim(b,1):
+        return wide(a,b,len(b))
+    return a@b
+
+def dense(a: tensor[f64,2], b: tensor[f64,1]) -> tensor[f64,1]:
+    assert len(a)==len(b) and dim(a,1)==len(b)
+    return lu(a,b)
+
+def solve_spd(bands: tensor[f64,2], b: tensor[f64,1]) -> tensor[f64,1]:
+    assert len(bands)==3 and (dim(bands,1)==len(b) or dim(bands,1)==1)
+    return positive(bands,b)
+
+# A real signal occupies one column, and rows are successive sample times.
+# Return the smallest maximizing bin of the nonnegative-frequency spectrum.
+def peak_bin(samples: tensor[f64,2], column: i64) -> Result[i64]:
+    n=len(samples)
+    if n<1 or column<0 or column>=dim(samples,1):
+        return err("invalid channel")
+    if bit_and(n,n-1)==0 and n<=4194304:
+        peak=raw_peak(samples,n,column)
+        if peak<0:
+            return err("FFT plan unavailable or channel power is not finite")
+        return ok(peak)
+    mono=f64(zeros(n,2))
+    for j in range(n):
+        mono[j,0]=samples[j,column]
+    transformed=transform(ft.fourier_plan(n,0),mono)
+    energy=(transformed[:,0]**2+transformed[:,1]**2)/f64(n)
+    part=energy[:n//2+1]
+    if sum(isfinite(part))!=f64(len(part)):
+        return err("nonfinite channel power")
+    return ok(i64(argmax(part)))

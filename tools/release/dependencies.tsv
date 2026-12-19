@@ -1,0 +1,40 @@
+name	relation	location	evidence	usage
+zsh	BUILD_DEPENDENCY_OF	https://www.zsh.org/	fpp	Project and compiler launchers
+GNU Fortran	BUILD_DEPENDENCY_OF	https://gcc.gnu.org/fortran/	compiler/fxx/fpp	Main compiler and the GNU host backend
+libgfortran	RUNTIME_DEPENDENCY_OF	https://gcc.gnu.org/fortran/	compiler/fxx/fpp	GNU runtime for compiled programs
+LLVM Flang	OPTIONAL_DEPENDENCY_OF	https://flang.llvm.org/	compiler/fxx/src/optimize.sh	Optional LLVM IR producer
+LLVM tools	OPTIONAL_DEPENDENCY_OF	https://llvm.org/	compiler/fxx/src/optimize.sh	opt and llc
+Clang	OPTIONAL_DEPENDENCY_OF	https://clang.llvm.org/	compiler/fxx/fpp	C11 adapters and reference programs
+Apple SDK and Metal tools	OPTIONAL_DEPENDENCY_OF	https://developer.apple.com/xcode/	compiler/fgpu	macOS and iOS builds
+Apple Accelerate	OPTIONAL_DEPENDENCY_OF	https://developer.apple.com/accelerate/	compiler/fxx/src/numerics/accelerate.f90	Optional BLAS, LAPACK and vDSP calls
+Core ML	OPTIONAL_DEPENDENCY_OF	https://developer.apple.com/documentation/coreml	examples/heterogeneous/native.f90	Optional prediction backend
+Metal	OPTIONAL_DEPENDENCY_OF	https://developer.apple.com/metal/	compiler/fgnax.metal	Apple GPU execution
+NVIDIA CUDA	OPTIONAL_DEPENDENCY_OF	https://developer.nvidia.com/cuda-toolkit	examples/cuda/README.md	PTX assembly and optional device execution
+OpenSSL	OPTIONAL_DEPENDENCY_OF	https://openssl-library.org/	compiler/fxx/src/system/network.inc	TLS and offline signature tools
+SQLite	OPTIONAL_DEPENDENCY_OF	https://sqlite.org/	compiler/fxx/src/system/database.inc	Embedded SQL driver
+PostgreSQL libpq	OPTIONAL_DEPENDENCY_OF	https://www.postgresql.org/	compiler/fxx/src/system/database.inc	PostgreSQL client
+POSIX threads	OPTIONAL_DEPENDENCY_OF	NOASSERTION	compiler/fxx/src/system/runtime.c	Provided by the operating system
+pkg-config	OPTIONAL_DEPENDENCY_OF	https://www.freedesktop.org/wiki/Software/pkg-config/	compiler/fxx/fpp	Resolve optional services
+Python	TEST_DEPENDENCY_OF	https://www.python.org/	test.sh	Test and data preparation
+Node.js	TEST_DEPENDENCY_OF	https://nodejs.org/	examples/waves/physics.mjs	WebAssembly correctness
+Rust and Cargo	TEST_DEPENDENCY_OF	https://www.rust-lang.org/	benchmarks/service/rust/Cargo.toml	Native and service references
+Go	TEST_DEPENDENCY_OF	https://go.dev/	benchmarks/service/go/server.go	Service and development references
+FFTW	TEST_DEPENDENCY_OF	https://fftw.org/	benchmarks/scientific/reference.cpp	Separately supplied benchmark library
+MLX	OPTIONAL_DEPENDENCY_OF	https://github.com/ml-explore/mlx	examples/qwen/mlx/build.sh	MLX compatibility mode and inference comparison
+mlx-lm	TEST_DEPENDENCY_OF	https://pypi.org/project/mlx-lm/	examples/qwen/reference.py	Reference decoding
+transformers	TEST_DEPENDENCY_OF	https://pypi.org/project/transformers/	examples/qwen/verify.py	Tokenizer
+PyTorch	TEST_DEPENDENCY_OF	https://pypi.org/project/torch/	examples/vision/torch_reference.py	Training and classification reference
+coremltools	TEST_DEPENDENCY_OF	https://pypi.org/project/coremltools/	examples/heterogeneous/export.py	Core ML conversion
+NumPy	TEST_DEPENDENCY_OF	https://pypi.org/project/numpy/	benchmarks/scientific/run.py	Numeric verification and benchmark data
+SciPy	TEST_DEPENDENCY_OF	https://pypi.org/project/scipy/	benchmarks/scientific/run.py	Reference algorithms and checks
+Libxc	TEST_DEPENDENCY_OF	https://gitlab.com/libxc/libxc/-/archive/7.2.1/libxc-7.2.1.tar.bz2	benchmarks/scale/read_xc.py	External numerical subset, not in the F++ ZIP
+QEMU	TEST_DEPENDENCY_OF	https://www.qemu.org/	compiler/fxx/tests/platform/embedded.sh	Guest platform verification
+Wine	TEST_DEPENDENCY_OF	https://www.winehq.org/	compiler/fxx/results/platform/windows-wine.log	Windows ABI smoke in a compatibility layer
+MSYS2 GNU Fortran	TEST_DEPENDENCY_OF	https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-gcc-fortran	compiler/fxx/results/platform/win-provider.json	PE x86-64 CPU provider and associated toolchain
+MSYS2 Flang	TEST_DEPENDENCY_OF	https://packages.msys2.org/packages/mingw-w64-clang-aarch64-flang	compiler/fxx/results/platform/msys2-compiler-arm64.sha256	PE ARM64 provider and associated toolchain
+MinGW-w64	OPTIONAL_DEPENDENCY_OF	https://formulae.brew.sh/formula/mingw-w64	compiler/fxx/tests/platform/native_windows.sh	GNU Windows CPU cross compiler
+LLD	OPTIONAL_DEPENDENCY_OF	https://lld.llvm.org/	compiler/fxx/tests/platform/native_arm64.sh	ARM64 target linker
+conda-forge Fortran	TEST_DEPENDENCY_OF	https://anaconda.org/conda-forge/fortran-compiler	compiler/fxx/tests/platform/intel.sh	Intel macOS CPU verification with x86-64 provider
+jsonschema	TEST_DEPENDENCY_OF	https://pypi.org/project/jsonschema/	tools/release/validate.py	Optional local SPDX 2.3 schema validation
+libxc_helpers	TEST_DEPENDENCY_OF	NOASSERTION	examples/libxc_package/registry.lock	Unofficial offline F++ package built from translated Libxc functions
+xc_primitives	TEST_DEPENDENCY_OF	NOASSERTION	examples/libxc_package/registry.lock	Native math declarations and support for the local port

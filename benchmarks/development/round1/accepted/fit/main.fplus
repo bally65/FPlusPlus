@@ -1,0 +1,7 @@
+p=csv64(text_arg(1))
+x=p[:,0]
+y=p[:,1]
+dx=x-mean(x)
+slope=dot(dx,y-mean(y))/dot(dx,dx)
+offset=mean(y)-slope*mean(x)
+print(slope,offset,sum((y-slope*x-offset)**2))
