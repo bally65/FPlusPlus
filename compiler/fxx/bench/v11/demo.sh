@@ -3,10 +3,6 @@ set -eu
 cd ${0:A:h:h:h}
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-27.2}
-if ! "${CORE_PY:-python3}" -c 'import coremltools,numpy' >/dev/null 2>&1; then
-  echo 'Set CORE_PY to a Python environment with coremltools 9 and numpy for the offline Core ML export.' >&2
-  exit 1
-fi
 mkdir -p build/v11
 d=$(mktemp -d "$PWD/build/v11/demo.XXXXXXXX")
 print "F++ test directory $d"

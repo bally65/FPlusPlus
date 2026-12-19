@@ -43,7 +43,7 @@
 
 ```sh
 compiler/fxx/tests/platform/apple.sh /tmp/fpp-apple-new --simulator
-python3 examples/waves/build.py
+examples/waves/build.sh
 node examples/waves/physics.mjs
 ```
 

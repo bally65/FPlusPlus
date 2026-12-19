@@ -27,6 +27,8 @@ print(energy([3, 4]))
 
 ## 主分支的 M1 實驗功能
 
+[原生工具與自舉](docs/native-tools.zh-TW.md) · 純量自舉編譯器可以建置弦振動網頁的封裝程式。Core ML 投影與驗收報表也已改由 F++ 產生。完整的張量編譯器仍用 Fortran 實作。
+
 M1 是語言開發里程碑，原有 1.4 預覽版仍是預設模式。請用[主分支原始碼](https://github.com/bally65/FPlusPlus/archive/refs/heads/main.zip)試用新功能。[中文實測與限制](docs/m1.zh-TW.md) · [語言規格](spec/m1/LANGUAGE.md) · [重跑方式](conformance/m1/README.md)
 
 ```sh
@@ -131,7 +133,7 @@ M1 是語言開發里程碑，原有 1.4 預覽版仍是預設模式。請用[�
 
 ¹ 最後一組限制為 0.25 的整數倍，前三組使用一般 FP32。兩次自動排程共 **528,482,304 個輸出值**都與固定累加順序的 CPU 參考值逐位元相同。Accelerate 四組都最快，前三組有位元差異。512 方陣由 C++ CPU 領先。這些數字只涵蓋一台 Mac 和四種工作負載。
 
-[比較方法、相同排程的 C++ 對照與快取耗時 →](benchmarks/README.zh-TW.md) · [原始 CSV](benchmarks/results) · [重算表格](benchmarks/summarize.py)
+[比較方法、相同排程的 C++ 對照與快取耗時 →](benchmarks/README.zh-TW.md) · [原始 CSV](benchmarks/results) · [重算表格](benchmarks/summarize.fplus)
 
 ## 黎曼零點與重原子能階
 

@@ -27,6 +27,8 @@ This [example](compiler/fxx/samples/quick.fplus) prints the matrix rows `22 28` 
 
 ## Experimental M1 on main
 
+[Native tools and self-hosting](docs/native-tools.md) · The scalar compiler can package both WebAssembly kernels into the wave lab. F++ now generates Core ML projections and the review dashboard. The complete tensor compiler still uses Fortran.
+
 **Run the same numerical program, inspect the generated Fortran, and keep bounds and overflow checks.** M1 is a language milestone. The default CLI remains compatible with the 1.4 preview. Use the [current source](https://github.com/bally65/FPlusPlus/archive/refs/heads/main.zip) for these additions. [M1 measurements and limits](docs/m1.md) · [Specification](spec/m1/LANGUAGE.md) · [Tests](conformance/m1/README.md)
 
 ```sh
@@ -131,7 +133,7 @@ Median milliseconds per matrix product, measured after warm-up. Each cell shows 
 
 ¹ Restricted quarter-step values. The first three rows use general FP32 inputs. **All 528,482,304 adaptive outputs** matched the ordered CPU reference bit for bit across both runs. Accelerate was fastest in all four cases and showed bit differences in the first three. C++ was faster for the small square. These measurements cover one Mac and four workloads.
 
-[Method, same-schedule C++ comparison and cache timings →](benchmarks/README.md) · [Raw CSV](benchmarks/results) · [Recompute the table](benchmarks/summarize.py)
+[Method, same-schedule C++ comparison and cache timings →](benchmarks/README.md) · [Raw CSV](benchmarks/results) · [Recompute the table](benchmarks/summarize.fplus)
 
 ## Riemann zeros and heavy-atom spectra
 

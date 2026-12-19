@@ -56,6 +56,20 @@
     "exit": 0
   },
   {
+    "module": "delimited",
+    "case": "positive",
+    "source_sha256": "4674f1240543c2ddf35f8ea81d664fa24b1d84a9dda14f012eb51aed6cb8b32d",
+    "status": "pass",
+    "exit": 0
+  },
+  {
+    "module": "delimited",
+    "case": "negative",
+    "source_sha256": "4674f1240543c2ddf35f8ea81d664fa24b1d84a9dda14f012eb51aed6cb8b32d",
+    "status": "pass",
+    "exit": 1
+  },
+  {
     "module": "fourier",
     "case": "positive",
     "source_sha256": "ec5f51cbf8ef4e689378138ed215be25011dc9552972679198c3a2b90436cb53",
@@ -196,6 +210,20 @@
     "exit": 0
   },
   {
+    "module": "reporting",
+    "case": "positive",
+    "source_sha256": "c45f9e19260b5185a929e420a81fb762880db6e84c9a1d1ffdb4a92445a8086d",
+    "status": "pass",
+    "exit": 0
+  },
+  {
+    "module": "reporting",
+    "case": "negative",
+    "source_sha256": "c45f9e19260b5185a929e420a81fb762880db6e84c9a1d1ffdb4a92445a8086d",
+    "status": "pass",
+    "exit": 1
+  },
+  {
     "module": "schedule",
     "case": "positive",
     "source_sha256": "e1004a471674e98a0df68942371cfcec02e68e25ee0d2c11d3452d1146a2509c",
@@ -292,5 +320,19 @@
     "source_sha256": "ab3292fb652268207a0b6fae01cb207e3a5e7bfbf0c6b19bd5fb078039a84844",
     "status": "pass",
     "exit": 0
+  },
+  {
+    "module": "wire",
+    "case": "positive",
+    "source_sha256": "a9988cf8fc11e8821f461493ab83e4d9a41cb0549f31fceda146da9151341fdd",
+    "status": "pass",
+    "exit": 0
+  },
+  {
+    "module": "wire",
+    "case": "negative",
+    "source_sha256": "a9988cf8fc11e8821f461493ab83e4d9a41cb0549f31fceda146da9151341fdd",
+    "status": "pass",
+    "exit": 1
   }
 ]

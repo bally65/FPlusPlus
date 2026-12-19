@@ -93,7 +93,7 @@ project_tests() {
 
 doctor() {
   local fc=${FC:-gfortran} ll=${LLVM_BIN:-/opt/homebrew/opt/llvm/bin}
-  local meta=${METAL_BIN:-} py=${CORE_PY:-python3} smoke
+  local meta=${METAL_BIN:-} smoke
   local -a bins
   local -i good=0
   "$compiler" --version
@@ -123,11 +123,11 @@ doctor() {
   else
     print 'Metal tools: optional, need Xcode Metal tools or METAL_BIN'
   fi
-  if command -v "$py" >/dev/null 2>&1 &&
-      "$py" -IBc "import importlib.util as u; exit(0 if u.find_spec('coremltools') and u.find_spec('numpy') else 1)" >/dev/null 2>&1; then
-    print "Core ML export modules: found in $py (device not tested)"
+  if command -v xcrun >/dev/null 2>&1 && xcrun --find coremlcompiler >/dev/null 2>&1 &&
+      xcrun --find clang >/dev/null 2>&1; then
+    print 'Core ML export: F++ packer and Xcode tools found (device not tested)'
   else
-    print 'Core ML export: optional, set CORE_PY to Python with coremltools and NumPy'
+    print 'Core ML export: optional, need Xcode coremlcompiler and Clang'
   fi
   (( good ))
 }

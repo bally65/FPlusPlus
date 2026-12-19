@@ -1,0 +1,50 @@
+# Small primitives shared by the offline reports. Use --std=m1.
+def replace_all(text: str, old: str, replacement: str) -> str:
+    assert len(old)>0
+    return join(text.split(old),replacement)
+
+def escape(text: str) -> str:
+    result=replace_all(text,"&","&amp;")
+    result=replace_all(result,"<","&lt;")
+    result=replace_all(result,">","&gt;")
+    result=replace_all(result,chr(34),"&quot;")
+    return replace_all(result,chr(39),"&#x27;")
+
+def grouped(number: i64) -> str:
+    assert number>=0
+    s=str(number)
+    result=""
+    for i: i64 in range(len(s)):
+        if i>0 and (len(s)-i)%3==0:
+            result=result+","
+        result=result+s[i]
+    return result
+
+def order(values: list[f64]) -> list[f64]:
+    # Shell sort, with index checks on every access. Callers retain their input.
+    gap=len(values)//2
+    while gap>0:
+        for i: i64 in range(gap,len(values)):
+            v=values[i]
+            j=i
+            while j>=gap and values[j-gap]>v:
+                values[j]=values[j-gap]
+                j=j-gap
+            values[j]=v
+        gap=gap//2
+    return values
+
+def middle(sorted: list[f64]) -> f64:
+    n=len(sorted)
+    assert n>0
+    if n%2==1:
+        return sorted[n//2]
+    return (sorted[n//2-1]+sorted[n//2])/2
+
+def median(values: list[f64]) -> f64:
+    return middle(order(values))
+
+def positive(text: str) -> f64:
+    v=f64(text)
+    assert isfinite(v) and v>0
+    return v

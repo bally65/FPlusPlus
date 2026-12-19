@@ -1,0 +1,77 @@
+# UTF-8 CSV and TSV with a unique header. Cells stay text until the caller
+# selects a type. Offsets are byte positions. Accept CR, LF and CRLF records.
+struct Table:
+    columns: dict[str,i64]
+    data: list[str]
+    rows: i64
+
+def parse_table(source: str, separator: str) -> Table:
+    delim=ord(separator)
+    assert delim>0 and delim<128 and delim!=34 and delim!=10 and delim!=13
+    raw=bytes(source)
+    header=dict[str,i64]()
+    data=list[str]()
+    i=i64(0)
+    items=i64(0)
+    rows=i64(-1)
+    n=len(raw)
+    while i<n:
+        if raw[i]==10 or raw[i]==13:
+            i=i+1
+            continue
+        items=i64(0)
+        while 1:
+            value=""
+            if i<n and raw[i]==34:
+                i=i+1
+                begin=i
+                while 1:
+                    assert i<n
+                    if raw[i]!=34:
+                        i=i+1
+                        continue
+                    value=value+str(raw[begin:i])
+                    i=i+1
+                    if i>=n or raw[i]!=34:
+                        break
+                    begin=i
+                    i=i+1
+            else:
+                begin=i
+                while i<n:
+                    c=raw[i]
+                    if c==delim or c==10 or c==13:
+                        break
+                    assert c!=34
+                    i=i+1
+                value=str(raw[begin:i])
+            if rows<0:
+                assert len(value)>0 and not has(header,value)
+                header[value]=items
+            else:
+                data.append(value)
+            items=items+1
+            if i==n or raw[i]==10 or raw[i]==13:
+                break
+            assert raw[i]==delim
+            i=i+1
+        assert items==len(header)
+        rows=rows+1
+    assert rows>=0 and len(header)>0
+    return Table(header,data,rows)
+
+def read_csv(path: str) -> Table:
+    return parse_table(read_text(path),",")
+
+def read_tsv(path: str) -> Table:
+    return parse_table(read_text(path),chr(9))
+
+def cell(t: Table, row: i64, column: str) -> str:
+    assert row>=0 and row<t.rows
+    return t.data[row*len(t.columns)+t.columns[column]]
+
+def csv_field(value: str) -> str:
+    q=chr(34)
+    if find(value,",")<0 and find(value,q)<0 and find(value,chr(10))<0 and find(value,chr(13))<0:
+        return value
+    return q+join(value.split(q),q+q)+q

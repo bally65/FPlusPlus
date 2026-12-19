@@ -1,0 +1,99 @@
+# Generate the historical 48-entry register. The publishing wrapper checks
+# resolved link destinations before replacing the dashboard.
+import delimited as csv
+import reporting as html
+
+def pair(name: str, value: str) -> str:
+    if value=="":
+        return ""
+    return "<div><dt>"+name+"</dt><dd>"+html.escape(value)+"</dd></div>"
+
+def detail(key: str, threshold: str, goal: str) -> str:
+    if key[0]=="B" or key[0]=="V":
+        return pair("判定門檻",threshold)+pair("比較對象",goal)
+    return pair("原始缺口",threshold)+pair("要求",goal)
+
+def link_to(path: str) -> str:
+    if path=="—":
+        return '<span class="hint">尚無獨立證據檔</span>'
+    assert len(path)>0 and path[0]!="/"
+    for component in path.split("/"):
+        assert len(component)>0 and component!="." and component!=".."
+    for code in [0,9,10,13,35,37,58,63,92]:
+        assert find(path,chr(i64(code)))<0
+    assert file_exists(path)
+    return '<a class="evidence" href="../'+html.escape(path)+'">查看證據 <span aria-hidden="true">↗</span></a>'
+
+def entry(key: str, label: str, stage: str, status: str, note: str, extra: str, target: str) -> str:
+    nl=chr(10)
+    result='<details class="entry '+status+'" id="'+key+'" data-area="'+key[0]+'" data-status="'+status+'">'+nl
+    result=result+'<summary><span class="id">'+key+'</span><span class="title">'+html.escape(label)+'</span>'
+    result=result+'<span class="tag">'+stage+'</span><span class="angle" aria-hidden="true"></span></summary>'+nl
+    return result+'<div class="body"><p>'+html.escape(note)+'</p><dl>'+extra+'</dl>'+target+'</div></details>'
+
+def option(code: str, text: str) -> str:
+    return '<option value="'+code+'">'+text+'</option>'
+
+groups=dict[str,str]()
+groups["L"]="語言與編譯器"
+groups["S"]="系統與平台"
+groups["A"]="AI 與裝置"
+groups["E"]="開發工具"
+groups["B"]="量化門檻"
+groups["V"]="代表性工程"
+states=dict[str,str]()
+states["局部達標"]="ok"
+states["部分完成"]="part"
+states["未達標"]="miss"
+states["未驗收"]="open"
+records=csv.read_tsv("docs/acceptance.tsv")
+assert records.rows==48 and len(records.columns)==7
+seen=set[str]()
+counts=dict[str,i64]()
+marks=list[str]()
+cards=list[str]()
+links=list[str]()
+for i: i64 in range(records.rows):
+    key=csv.cell(records,i,"代碼")
+    assert len(key)==3 and has(groups,key[0]) and not has(seen,key)
+    assert find("0123456789",key[1])>=0 and find("0123456789",key[2])>=0
+    seen.add(key)
+    label=csv.cell(records,i,"項目")
+    stage=csv.cell(records,i,"目前狀態")
+    extra=detail(key,csv.cell(records,i,"原評估或門檻"),csv.cell(records,i,"原標準或對照"))
+    note=csv.cell(records,i,"本機證據與缺口")
+    path=csv.cell(records,i,"範例或測試")
+    if path!="—":
+        links.append(path)
+    status=states[stage]
+    counts[stage]=counts.get(stage,i64(0))+1
+    cards.append(entry(key,label,stage,status,note,extra,link_to(path)))
+    marks.append('<span class="'+status+'" title="'+key+' '+stage+'"></span>')
+nav=""
+legend=""
+options=""
+for group in groups:
+    nav=nav+option(group,groups[group])
+for name in states:
+    count=str(counts.get(name,i64(0)))
+    legend=legend+'<li class="'+states[name]+'"><i></i>'+name+' <b>'+count+'</b></li>'
+    options=options+option(states[name],name+"（"+count+"）")
+scoped=counts.get("局部達標",i64(0))
+partial=counts.get("部分完成",i64(0))
+score=format_fixed((f64(scoped)+f64(0.5)*f64(partial))/48*100,1)+"%"
+page=read_text("tools/report/template.html")
+page=html.replace_all(page,"%%NAV%%",nav)
+page=html.replace_all(page,"%%MARKS%%",join(marks,""))
+page=html.replace_all(page,"%%KEY%%",legend)
+page=html.replace_all(page,"%%OPTIONS%%",options)
+page=html.replace_all(page,"%%SCOPED%%",str(scoped))
+page=html.replace_all(page,"%%TODO%%",str(48-scoped))
+page=html.replace_all(page,"%%SCORE%%",score)
+page=html.replace_all(page,"%%CARDS%%",join(cards,chr(10)))
+assert find(page,"%%")<0
+write_text(text_arg(2),join(links,chr(10))+chr(10))
+write_text(text_arg(1),page)
+items=list[str]()
+for name in counts:
+    items.append("'"+name+"': "+str(counts[name]))
+print("48 entries "+score+" {"+join(items,", ")+"}")

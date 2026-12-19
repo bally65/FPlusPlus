@@ -59,7 +59,7 @@ def load_archive(archive, index="MANIFEST.sha256"):
 
 def file_type(path):
     ext=PurePosixPath(path).suffix.lower()
-    if ext in {".f90",".inc",".h",".hpp",".c",".cpp",".cc",".mm",".fplus",".fxx",".sh",".py",
+    if ext in {".f90",".inc",".h",".hpp",".c",".cpp",".cc",".m",".mm",".fplus",".fxx",".sh",".py",
                ".go",".rs",".command",".mjs",".js",".metal",".swift",".ps1",".bat",".cmd",".zsh",".s",".ld"}:
         return "SOURCE"
     if PurePosixPath(path).name in {"fpp","fgpu","fxx","Makefile"}:return "SOURCE"

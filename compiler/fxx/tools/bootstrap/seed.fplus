@@ -7,13 +7,15 @@ def value_type(name: str) -> str:
         return "i"
     if name=="str":
         return "s"
+    if name=="bytes":
+        return "b"
     if name=="f64":
         return "r"
     assert 0
     return ""
 
 def type_name(tag: str, parameter: i64) -> str:
-    if tag=="s":
+    if tag=="s" or tag=="b":
         if parameter==1:
             return "character(*)"
         return "character(:),allocatable"
@@ -123,12 +125,12 @@ def binary(op: str, left: str, right: str) -> str:
     b=right[1:]
     ty=left[0]
     assert ty==right[0]
-    if op=="+" and ty=="s":
-        return "s("+a+"//"+b+")"
+    if op=="+" and (ty=="s" or ty=="b"):
+        return ty+"fx_join("+a+","+b+")"
     # Conditions perform their own short-circuit lowering.
     assert precedence(op)>=3
     if precedence(op)==3:
-        if ty=="s":
+        if ty=="s" or ty=="b":
             assert op=="==" or op=="!="
             comparison="fx_equal("+a+","+b+")"
             if op=="!=":
@@ -156,7 +158,24 @@ def binary(op: str, left: str, right: str) -> str:
     return ty+"("+a+op+b+")"
 
 def builtin(id: str, args: str, types: str, signatures: str) -> str:
+    if id=="bytes":
+        assert types=="s" or types=="b"
+        return "b("+args+")"
+    if id=="byte_chr":
+        assert types=="i"
+        return "bfx_byte("+args+")"
+    if id=="read_bytes":
+        assert types=="s"
+        return "bfx_load("+args+")"
+    if id=="write_bytes":
+        assert types=="sb"
+        return "vcall fx_write("+args+")"
+    if id=="base64_encode":
+        assert types=="b"
+        return "sfx_base64("+args+")"
     if id=="len":
+        if types=="b":
+            return "ilen("+args+",kind=8)"
         assert types=="s"
         return "ifx_len("+args+")"
     if id=="ord":
@@ -166,6 +185,8 @@ def builtin(id: str, args: str, types: str, signatures: str) -> str:
         assert types=="i"
         return "sfx_chr("+args+")"
     if id=="str":
+        if types=="b":
+            return "sfx_decode("+args+")"
         assert types=="i"
         return "sfx_integer("+args+")"
     if id=="read_text":
@@ -178,12 +199,14 @@ def builtin(id: str, args: str, types: str, signatures: str) -> str:
         assert types==""
         return "iint(command_argument_count(),8)"
     if id=="byte_len":
-        assert types=="s"
+        assert types=="s" or types=="b"
         return "ilen("+args+",kind=8)"
     if id=="text_arg":
         assert types=="i"
         return "sfx_arg("+args+")"
     if id=="find":
+        if types=="bb":
+            return "i(index("+args+",kind=8)-1_8)"
         assert types=="ss"
         return "ifx_find("+args+")"
     if id=="i64":
@@ -313,21 +336,28 @@ def expression(raw: str, env: str, sigs: str) -> str:
     if pos>0:
         assert s[n-1]=="]"
         label=strip(s[:pos])
-        assert lookup(env,label)=="s"
+        tp=lookup(env,label)
+        assert tp=="s" or tp=="b"
         name="x_"+label
         index_text=s[pos+1:n-1]
         cut=top(index_text,":")
         if cut<0:
             location=expression(index_text,env,sigs)
             assert location[0]=="i"
+            if tp=="b":
+                return "ifx_byte_at("+name+","+location[1:]+")"
             return "sfx_at("+name+","+location[1:]+")"
         lo="i0_8"
         hi="ifx_len("+name+")"
+        if tp=="b":
+            hi="ilen("+name+",kind=8)"
         if cut>0:
             lo=expression(index_text[:cut],env,sigs)
         if cut+1<len(index_text):
             hi=expression(index_text[cut+1:],env,sigs)
         assert lo[0]=="i" and hi[0]=="i"
+        if tp=="b":
+            return "bfx_subbytes("+name+","+lo[1:]+","+hi[1:]+")"
         return "sfx_piece("+name+","+lo[1:]+","+hi[1:]+")"
     assert valid(s)==1
     ty=lookup(env,s)
@@ -389,12 +419,16 @@ def margin(s: str) -> i64:
     return i
 
 def signatures(source: str) -> str:
-    page=source+chr(10)
+    # LF cannot occur inside a multibyte UTF-8 scalar. Keep byte offsets
+    # and decode complete lines, without copying the unread suffix.
+    page=bytes(source)+bytes(chr(10))
     env="|"
-    while len(page)>0:
-        end=find(page,chr(10))
-        raw=note(page[:end])
-        page=page[end+1:]
+    begin=i64(0)
+    for end: i64 in range(len(page)):
+        if page[end]!=10:
+            continue
+        raw=note(str(page[begin:end]))
+        begin=end+1
         line=strip(raw)
         if prefix(line,"def ")==1:
             assert margin(raw)==0
@@ -472,7 +506,7 @@ def range_call(text: str, env: str, sigs: str) -> str:
 
 def compile_block(fragment: str, sigs: str, head: str, first: i64) -> str:
     nl=chr(10)
-    page=fragment+nl
+    page=bytes(fragment)+bytes(chr(10))
     env="|"
     parameters="|"
     header=""
@@ -494,11 +528,13 @@ def compile_block(fragment: str, sigs: str, head: str, first: i64) -> str:
         sig=parse_header(head,2)
         expected=sig[0]
     declared=env
-    while len(page)>0:
+    begin=i64(0)
+    for end: i64 in range(len(page)):
+        if page[end]!=10:
+            continue
         row=row+1
-        end=find(page,nl)
-        raw=note(page[:end])
-        page=page[end+1:]
+        raw=note(str(page[begin:end]))
+        begin=end+1
         line=strip(raw)
         if len(line)==0:
             continue
@@ -583,7 +619,7 @@ def compile_block(fragment: str, sigs: str, head: str, first: i64) -> str:
         elif prefix(line,"print(")==1:
             assert line[-1]==")"
             item=expression(line[6:len(line)-1],env,sigs)
-            assert item[0]!="v"
+            assert item[0]!="v" and item[0]!="b"
             body="print *, "+item[1:]
             if item[0]=="s":
                 body="write(*,'(a)') "+item[1:]
@@ -628,18 +664,20 @@ def compile_block(fragment: str, sigs: str, head: str, first: i64) -> str:
 
 def compile_unit(source: str, sigs: str, linked: str, module_only: i64) -> str:
     nl=chr(10)
-    page=source+nl
+    page=bytes(source)+bytes(chr(10))
     head=""
     fragment=""
     functions=linked
     started=i64(0)
     offset=i64(0)
     row=i64(0)
-    while len(page)>0:
+    begin=i64(0)
+    for end: i64 in range(len(page)):
+        if page[end]!=10:
+            continue
         row=row+1
-        end=find(page,nl)
-        raw=page[:end]
-        page=page[end+1:]
+        raw=str(page[begin:end])
+        begin=end+1
         line=strip(note(raw))
         if len(line)>0 and margin(raw)==0:
             if prefix(line,"from "):
@@ -721,11 +759,13 @@ def compile_program(source: str, path: str) -> str:
     sigs=signatures(source)
     seen=sigs
     functions=""
-    page=source+chr(10)
-    while len(page)>0:
-        end=find(page,chr(10))
-        line=strip(note(page[:end]))
-        page=page[end+1:]
+    page=bytes(source)+bytes(chr(10))
+    begin=i64(0)
+    for end: i64 in range(len(page)):
+        if page[end]!=10:
+            continue
+        line=strip(note(str(page[begin:end])))
+        begin=end+1
         if len(line)==0:
             continue
         if prefix(line,"from ")==0:

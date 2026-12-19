@@ -7,6 +7,7 @@ import re
 import runpy
 import subprocess as sp
 import sys
+from xml.etree import ElementTree
 
 ROOT=Path(__file__).resolve().parents[2]
 EVIDENCE=ROOT/"docs/results/m1"
@@ -136,7 +137,7 @@ def arrays():
 
 def library():
     modules=sorted((ROOT/"compiler/fxx/stdlib").glob("*.fplus"))
-    need(len(modules)==21 and [m.stem for m in modules]==[r["module"]for r in read(M1/"library/contracts.json")],
+    need(len(modules)==24 and [m.stem for m in modules]==[r["module"]for r in read(M1/"library/contracts.json")],
          "library inventory")
     for mode in ["cpu","llvm"]:
         tested=read(CHECKS/"library"/(mode+".json"))
@@ -159,7 +160,7 @@ def library():
             else:
                 need(counts["y_pass"]==93 and counts["y_fail"]==2 and meta["strict_object_contract"] and
                      meta["accept_reparse_problem"]==0,"strict object mapping")
-    print("PASS 21 library modules and both JSON policies with two recorded duplicate-key deviations per backend")
+    print("PASS 24 library modules and both JSON policies with two recorded duplicate-key deviations per backend")
 
 
 def frequency(values,rounds):
@@ -283,16 +284,43 @@ def quality():
            if r["programs"]=="32" and r["success"]=="1"}=={(i,m)for i in range(1,11) for m in MODES},"property groups")
     for r in rows(QUALITY/"coverage/corpus.csv"):
         if not r["source"].startswith("temporary/"):
-            need(digest(ROOT/r["source"])==r["source_sha256"],r["source"])
+            old=ROOT/"benchmarks/results/preview12"/(r["source"]+".source")
+            need(digest(old if old.is_file() else ROOT/r["source"])==r["source_sha256"],r["source"])
     checks=(QUALITY/"sanitizers.log").read_text()
     need(checks.count("0 handles, 0 live or retained buffer bytes")==2 and
          checks.count("inserted access checks, 10 runs")==6,"native sanitizers")
     print("PASS 38 core groups, 12 QA stages, compiler coverage, 10000 generated cases, 50 executable batches and sanitizers")
 
 
+def check_chart():
+    # Keep the historical evidence checker usable without a compiler. The F++
+    # renderer is exercised separately against exactly these published bytes.
+    chart=ROOT/"assets/m1-matrix.svg"
+    need(digest(chart)=="4e09cc2e2398bd0e759d2e76a3bd72e586e626d2bdd6b76caf52472d465b73c3","published chart")
+    svg=ElementTree.parse(chart)
+    dots=[(p.get("cx"),p.get("cy")) for p in svg.findall("{*}circle") if p.get("cy")!="165"]
+    lines=[p.get("d") for p in svg.findall("{*}path") if p.get("stroke-width")=="2.6"]
+    labels={(p.get("x"),p.get("y")):p.text for p in svg.findall("{*}text")}
+    need(len(dots)==len(lines)==24,"paired chart geometry")
+    for i in range(3):
+        folder=ROOT/f"benchmarks/results/m1/round{i+1}"
+        cpu=read(folder/"setup.json")["machine"]["cpu"].split()[2]
+        need(labels[str(60+205*i),"171"]=="EPYC "+cpu,"host label")
+        block=[r for r in rows(folder/"summary.csv") if r["language"]=="fpp" and r["variant"]!="packed"]
+        need(len(block)==8 and all(r["threshold"]=="strong" for r in block),"chart coverage")
+        for row in block:
+            dim=(128,256,512,1024).index(int(row["n"]))
+            variant=("naive","reordered").index(row["variant"])
+            index=6*dim+3*variant+i
+            y=275+86*dim+40*variant+10*(i-1)
+            a,x,b=(212+33*float(row[k]) for k in ("lower","paired_speedup","upper"))
+            need(212<=a<=x<=b<=641 and dots[index]==(f"{x:.2f}",str(y)),"chart point")
+            need(lines[index]==f"M{a:.2f} {y:.1f}L{b:.2f} {y:.1f}","chart interval")
+
+
 def performance():
     replay("conformance/m1/matmul/replay.py")
-    replay("tools/report/m1_chart.py")
+    check_chart()
     reordered=[]
     for i in range(1,4):
         table=rows(ROOT/f"benchmarks/results/m1/round{i}/summary.csv")

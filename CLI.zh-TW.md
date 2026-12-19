@@ -109,7 +109,7 @@ fpp test demo
 
 測試會執行專案程式，只對信任的專案使用。每個測試檔以 CPU 執行，任何一個失敗都會讓整體回傳非零狀態，其餘測試仍會完成。找不到測試也會傳回非零狀態。多檔模式以指定專案目錄為工作目錄，單檔模式以該檔的父目錄為工作目錄。
 
-doctor 的成功狀態由 CPU 實測決定。LLVM 另需 Flang 與 opt、llc，可設定 LLVM_BIN。Metal 另需 Xcode Metal Toolchain，可設定 METAL_BIN。匯出 Core ML 模型可設定 CORE_PY 指向安裝了 coremltools 與 NumPy 的 Python。選用工具的檢查只代表能找到相關程式或套件。硬體活動仍須透過相應的裝置測試確認。
+doctor 的成功狀態由 CPU 實測決定。LLVM 另需 Flang 與 opt、llc，可設定 LLVM_BIN。Metal 另需 Xcode Metal Toolchain，可設定 METAL_BIN。混合與自適應模式採用 [F++ 投影封裝器](compiler/fxx/src/tri/pack.fplus)、Xcode 的 Core ML 編譯器和小型 Objective-C 配置檢查程式。獨立對照實驗仍會使用 Python 套件。硬體活動仍須透過相應的裝置測試確認。
 
 ## 驗收腳本
 

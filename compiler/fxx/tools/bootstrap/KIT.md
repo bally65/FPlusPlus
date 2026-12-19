@@ -38,9 +38,12 @@ Only the native Fortran compiler generates machine code. F++ implements lexical 
 - Direct sibling imports use `from example import fn_one, fn_two` before all other declarations. A library contains only typed functions and comments. A function can call helpers from its own file. Only the requested names are callable by the main file. Aliases, transitive imports and duplicate function names across files are excluded. The compiler itself imports eight routines from `scanner.fplus`.
 - Strings support negative indices, simple slices, doubled quotes, `len`, `byte_len`, `find`, `chr` and `ord`. Use `read_text`, `write_text`, `text_arg`, `int_arg`, `argc` and `print` for files and arguments. Text input is limited to 64 MiB. Arithmetic includes checked signed integers, `min`, `max`, `abs`, `sqrt`, `exp`, `log`, `sin`, `cos` and `tanh`. The seed does not implement the general tensor language, nested imports, generics, networking, native interfaces or device execution.
 - `migrate.fplus` rewrites direct negative decimal literals in `f64` calls. Give the input, a new output and 0 for explicit binary64 or 1 for the 1.3 rounding behavior. The standalone program rewrites text only. The full project command can also validate the result with the original import directory.
+- The `bytes` type supports `byte_chr(0)` through `byte_chr(255)`, `read_bytes`, `write_bytes`, `base64_encode`, `find`, simple slices and zero-based indexing. A byte subscript returns an integer. `str(data)` rejects malformed UTF-8. File inputs, concatenation and encoded output are limited to 64 MiB. Writes require a new file.
 - Compiler checks may report an assertion inside `seed.fplus`. The complete compiler provides more precise source locations. Avoid using the standalone subset to compile untrusted input.
 
 ## 中文說明
+
+純量版可用 `bytes` 讀寫原始位元組與輸出 Base64。位元組索引傳回整數。轉成 `str` 時會驗證 UTF-8。檔案輸入、串接與編碼後輸出上限為 64 MiB。寫入只接受新檔名。
 
 從上方命令開始。`verify` 在全新的暫存目錄建置，連續兩次重建後逐位元組核對產生的程式。`check` 只檢查，`build` 產生可執行檔，`run` 直接執行，`emit` 產生連同執行期的 Fortran。程式引數放在 `--` 後。`FC` 可指定 GNU Fortran 執行檔。
 

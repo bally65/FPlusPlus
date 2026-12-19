@@ -1,0 +1,746 @@
+# F++ seed compiler. It only needs the language features it compiles itself.
+# Expressions carry one type letter followed by the generated expression.
+from scanner import strip, prefix, letter, digit, valid, encoded, note, top
+
+def value_type(name: str) -> str:
+    if name=="i64":
+        return "i"
+    if name=="str":
+        return "s"
+    if name=="f64":
+        return "r"
+    assert 0
+    return ""
+
+def type_name(tag: str, parameter: i64) -> str:
+    if tag=="s":
+        if parameter==1:
+            return "character(*)"
+        return "character(:),allocatable"
+    if tag=="i":
+        return "integer(8)"
+    assert tag=="r"
+    return "real(8)"
+
+def lookup(env: str, id: str) -> str:
+    pattern="|"+id+"="
+    start=find(env,pattern)
+    if start<0:
+        return ""
+    mark=start+len(pattern)
+    tail=env[mark:]
+    stop=find(tail,"|")
+    assert stop>=0
+    return tail[:stop]
+
+def register(env: str, id: str, tp: str) -> str:
+    assert valid(id)==1
+    assert lookup(env,id)==""
+    return env+id+"="+tp+"|"
+
+def precedence(op: str) -> i64:
+    if op==" or ":
+        return 1
+    if op==" and ":
+        return 2
+    if op=="==" or op=="!=" or op=="<" or op==">" or op=="<=" or op==">=":
+        return 3
+    if op=="+" or op=="-":
+        return 4
+    if op=="*" or op=="/" or op=="//" or op=="%":
+        return 5
+    return 99
+
+def operation(s: str, i: i64) -> str:
+    if s[i:i+5]==" and ":
+        return " and "
+    if s[i:i+4]==" or ":
+        return " or "
+    pair=s[i:i+2]
+    if pair=="==" or pair=="!=" or pair=="<=" or pair==">=" or pair=="//":
+        return pair
+    return s[i]
+
+def exponent_sign(text: str, pos: i64) -> i64:
+    if pos<2:
+        return 0
+    if text[pos-1]!="e" and text[pos-1]!="E":
+        return 0
+    k=pos-2
+    seen=i64(0)
+    while k>=0:
+        c=text[k]
+        if digit(c):
+            seen=i64(1)
+        elif c!=".":
+            if letter(c):
+                return 0
+            break
+        k=k-1
+    return seen
+
+def split_op(s: str) -> i64:
+    i=i64(0)
+    pos=i64(-1)
+    level=i64(0)
+    best=i64(90)
+    q=""
+    last="("
+    while i<len(s):
+        c=s[i]
+        if len(q)>0:
+            if c==q:
+                q=""
+                last="q"
+        elif c==chr(34) or c==chr(39):
+            q=c
+        elif c=="(" or c=="[":
+            level=level+1
+        elif c==")" or c=="]":
+            level=level-1
+            assert level>=0
+            last=")"
+        elif level==0:
+            op=operation(s,i)
+            rank=precedence(op)
+            if op=="-" or op=="+":
+                if find("(=<>!-+*/%,",last)>=0 or exponent_sign(s,i):
+                    rank=i64(99)
+            if rank<=best:
+                pos=i
+                best=rank
+            if c!=" ":
+                last=c
+            if len(op)>1:
+                i=i+len(op)-1
+                last="="
+        i=i+1
+    assert level==0 and len(q)==0
+    return pos
+
+def binary(op: str, left: str, right: str) -> str:
+    a=left[1:]
+    b=right[1:]
+    ty=left[0]
+    assert ty==right[0]
+    if op=="+" and ty=="s":
+        return "s("+a+"//"+b+")"
+    # Conditions perform their own short-circuit lowering.
+    assert precedence(op)>=3
+    if precedence(op)==3:
+        if ty=="s":
+            assert op=="==" or op=="!="
+            comparison="fx_equal("+a+","+b+")"
+            if op=="!=":
+                comparison=".not."+comparison
+            return "imerge(1_8,0_8,"+comparison+")"
+        cmp=op
+        if op=="!=":
+            cmp="/="
+        return "imerge(1_8,0_8,"+a+cmp+b+")"
+    assert ty=="i" or ty=="r"
+    if ty=="i":
+        if op=="+":
+            return "ifx_math(1,"+a+","+b+")"
+        if op=="-":
+            return "ifx_math(2,"+a+","+b+")"
+        if op=="*":
+            return "ifx_math(3,"+a+","+b+")"
+        if op=="//":
+            return "ifx_math(4,"+a+","+b+")"
+        if op=="/":
+            return "r(real("+a+",8)/real("+b+",8))"
+        assert op=="%"
+        return "ifx_math(5,"+a+","+b+")"
+    assert op!="//" and op!="%"
+    return ty+"("+a+op+b+")"
+
+def builtin(id: str, args: str, types: str, signatures: str) -> str:
+    if id=="len":
+        assert types=="s"
+        return "ifx_len("+args+")"
+    if id=="ord":
+        assert types=="s"
+        return "ifx_ord("+args+")"
+    if id=="chr":
+        assert types=="i"
+        return "sfx_chr("+args+")"
+    if id=="str":
+        assert types=="i"
+        return "sfx_integer("+args+")"
+    if id=="read_text":
+        assert types=="s"
+        return "sfx_read("+args+")"
+    if id=="int_arg":
+        assert types=="i"
+        return "ifx_int(fx_arg("+args+"))"
+    if id=="argc":
+        assert types==""
+        return "iint(command_argument_count(),8)"
+    if id=="byte_len":
+        assert types=="s"
+        return "ilen("+args+",kind=8)"
+    if id=="text_arg":
+        assert types=="i"
+        return "sfx_arg("+args+")"
+    if id=="find":
+        assert types=="ss"
+        return "ifx_find("+args+")"
+    if id=="i64":
+        if types=="s":
+            return "ifx_int("+args+")"
+        assert types=="i"
+        return "i("+args+")"
+    if id=="f64":
+        assert types=="i" or types=="r"
+        return "rreal("+args+",8)"
+    if id=="sqrt" or id=="exp" or id=="log" or id=="sin" or id=="cos" or id=="tanh":
+        assert types=="r"
+        return "r"+id+"("+args+")"
+    if id=="abs":
+        assert types=="i" or types=="r"
+        if types=="i":
+            return "ifx_abs("+args+")"
+        return "rabs("+args+")"
+    if id=="min" or id=="max":
+        assert types=="ii" or types=="rr"
+        return types[0]+id+"("+args+")"
+    if id=="write_text":
+        assert types=="ss"
+        return "vcall fx_write("+args+")"
+    sig=lookup(signatures,id)
+    assert len(sig)>0
+    assert sig[1:]==types
+    return sig[0]+"g_"+id+"("+args+")"
+
+# Numbers become Fortran tokens only after their complete spelling is checked.
+def numeric(s: str) -> str:
+    n=len(s)
+    k=i64(0)
+    count=i64(0)
+    decimal=i64(0)
+    while k<n and digit(s[k]):
+        count=count+1
+        k=k+1
+    if k<n and s[k]==".":
+        k=k+1
+        decimal=i64(1)
+        while k<n and digit(s[k]):
+            count=count+1
+            k=k+1
+    assert count>0
+    if k<n and (s[k]=="e" or s[k]=="E"):
+        decimal=i64(1)
+        k=k+1
+        if k<n and (s[k]=="+" or s[k]=="-"):
+            k=k+1
+        first=k
+        while k<n and digit(s[k]):
+            k=k+1
+        assert k>first
+    assert k==n
+    if decimal:
+        return "r"+s+"_8"
+    limit="9223372036854775807"
+    k=i64(0)
+    while k+1<n and s[k]=="0":
+        k=k+1
+    text=s[k:]
+    assert len(text)<=len(limit)
+    if len(text)==len(limit):
+        for j: i64 in range(len(limit)):
+            if ord(text[j])<ord(limit[j]):
+                break
+            assert text[j]==limit[j]
+    return "i"+text+"_8"
+
+def expression(raw: str, env: str, sigs: str) -> str:
+    s=strip(raw)
+    n=len(s)
+    assert n>0
+    p=split_op(s)
+    if p>=0:
+        op=operation(s,p)
+        left=expression(s[:p],env,sigs)
+        right=expression(s[p+len(op):],env,sigs)
+        return binary(op,left,right)
+    if s=="-9223372036854775808":
+        return "i(-9223372036854775807_8-1_8)"
+    if s[0]=="-" or s[0]=="+":
+        term=expression(s[1:],env,sigs)
+        assert term[0]=="i" or term[0]=="r"
+        if s[0]=="+":
+            return term
+        if term[0]=="i":
+            return "ifx_math(2,0_8,"+term[1:]+")"
+        return "r(-"+term[1:]+")"
+    if s[0]=="(":
+        assert s[n-1]==")"
+        return expression(s[1:n-1],env,sigs)
+    if s[0]==chr(39) or s[0]==chr(34):
+        assert n>=2 and s[n-1]==s[0]
+        literal=""
+        i=i64(1)
+        while i<n-1:
+            if s[i]==s[0]:
+                i=i+1
+                assert i<n-1 and s[i]==s[0]
+            literal=literal+s[i]
+            i=i+1
+        return "s"+encoded(literal)
+    if digit(s[0]) or s[0]==".":
+        return numeric(s)
+    start=top(s,"(")
+    if start>0:
+        assert s[n-1]==")"
+        fn=strip(s[:start])
+        assert valid(fn)==1
+        tail=strip(s[start+1:n-1])
+        values=""
+        types=""
+        while len(tail)>0:
+            comma=top(tail,",")
+            if comma<0:
+                comma=len(tail)
+            arg=expression(tail[:comma],env,sigs)
+            if len(values)>0:
+                values=values+","
+            values=values+arg[1:]
+            types=types+arg[0]
+            tail=strip(tail[comma+1:])
+        return builtin(fn,values,types,sigs)
+    pos=top(s,"[")
+    if pos>0:
+        assert s[n-1]=="]"
+        label=strip(s[:pos])
+        assert lookup(env,label)=="s"
+        name="x_"+label
+        index_text=s[pos+1:n-1]
+        cut=top(index_text,":")
+        if cut<0:
+            location=expression(index_text,env,sigs)
+            assert location[0]=="i"
+            return "sfx_at("+name+","+location[1:]+")"
+        lo="i0_8"
+        hi="ifx_len("+name+")"
+        if cut>0:
+            lo=expression(index_text[:cut],env,sigs)
+        if cut+1<len(index_text):
+            hi=expression(index_text[cut+1:],env,sigs)
+        assert lo[0]=="i" and hi[0]=="i"
+        return "sfx_piece("+name+","+lo[1:]+","+hi[1:]+")"
+    assert valid(s)==1
+    ty=lookup(env,s)
+    assert len(ty)==1
+    return ty+"x_"+s
+
+# A header supplies a symbol, compact signature, declaration and argument scope.
+def parse_header(text: str, part: i64) -> str:
+    assert prefix(text,"def ")==1
+    assert text[-1]==":"
+    p=top(text,"(")
+    q=find(text,")")
+    assert p>4 and q>p
+    name=strip(text[4:p])
+    assert valid(name)==1
+    mark=strip(text[q+1:len(text)-1])
+    assert prefix(mark,"->")==1
+    kind=value_type(strip(mark[2:]))
+    signature=kind
+    params=""
+    env="|"
+    nl=chr(10)
+    decls=""
+    tail=strip(text[p+1:q])
+    while len(tail)>0:
+        comma=top(tail,",")
+        if comma<0:
+            comma=len(tail)
+        item=strip(tail[:comma])
+        pos=top(item,":")
+        assert pos>0
+        label=strip(item[:pos])
+        tag=value_type(strip(item[pos+1:]))
+        env=register(env,label,tag)
+        signature=signature+tag
+        if len(params)>0:
+            params=params+","
+        params=params+"x_"+label
+        decls=decls+type_name(tag,1)+",intent(in) :: x_"+label+nl
+        tail=strip(tail[comma+1:])
+    if part==1:
+        return name
+    if part==2:
+        return signature
+    if part==3:
+        begin="recursive function g_"+name+"("+params+") result(r_out)"+nl
+        return begin+"implicit none"+nl+decls+type_name(kind,0)+" :: r_out"+nl
+    assert part==4
+    return env
+
+def margin(s: str) -> i64:
+    i=i64(0)
+    while i<len(s):
+        if s[i]!=" ":
+            break
+        i=i+1
+    if i<len(s):
+        assert ord(s[i])>32
+    return i
+
+def signatures(source: str) -> str:
+    page=source+chr(10)
+    env="|"
+    while len(page)>0:
+        end=find(page,chr(10))
+        raw=note(page[:end])
+        page=page[end+1:]
+        line=strip(raw)
+        if prefix(line,"def ")==1:
+            assert margin(raw)==0
+            env=register(env,parse_header(line,1),parse_header(line,2))
+    return env
+
+def pop_frame(history: str) -> str:
+    # The separator cannot occur in a symbol or a signature.
+    n=len(history)
+    while n>0:
+        n=n-1
+        if history[n]=="@":
+            return history[:n]
+    assert 0
+    return ""
+
+def close_stack(code: str, levels: str) -> str:
+    if code=="w":
+        return "end do"+chr(10)
+    assert code=="i" or code=="e"
+    out="end if"+chr(10)
+    i=len(levels)
+    while i>0:
+        i=i-1
+        if levels[i]=="@":
+            break
+        out=out+"end if"+chr(10)
+    return out
+
+def predicate(raw: str, env: str, sigs: str) -> str:
+    s=strip(raw)
+    nl=chr(10)
+    pos=split_op(s)
+    if pos>=0:
+        op=operation(s,pos)
+        if op==" and " or op==" or ":
+            left=predicate(s[:pos],env,sigs)
+            right=predicate(s[pos+len(op):],env,sigs)
+            gate="if (b_test) then"
+            if op==" or ":
+                gate="if (.not.b_test) then"
+            return left+gate+nl+right+"end if"+nl
+    elif prefix(s,"(")==1:
+        assert s[-1]==")"
+        return predicate(s[1:len(s)-1],env,sigs)
+    if prefix(s,"not ")==1:
+        return predicate(s[4:],env,sigs)+"b_test=.not.b_test"+nl
+    test=expression(s,env,sigs)
+    assert test[0]=="i"
+    return "b_test=("+test[1:]+"/=0_8)"+nl
+
+# Split only on commas outside nested calls and string literals.
+def range_expr(text: str, env: str, sigs: str) -> str:
+    arg=expression(strip(text),env,sigs)
+    assert arg[0]=="i"
+    return arg[1:]
+
+def range_call(text: str, env: str, sigs: str) -> str:
+    clause=strip(text)
+    assert prefix(clause,"range(")==1 and clause[-1]==")"
+    args=strip(clause[6:len(clause)-1])
+    lo="0_8"
+    step="1_8"
+    comma=top(args,",")
+    if comma>=0:
+        lo=range_expr(args[:comma],env,sigs)
+        args=strip(args[comma+1:])
+    comma=top(args,",")
+    if comma>=0:
+        step=range_expr(args[comma+1:],env,sigs)
+        assert step!="0_8"
+        args=strip(args[:comma])
+    hi=range_expr(args,env,sigs)
+    return "fx_range("+lo+","+hi+","+step+")"
+
+def compile_block(fragment: str, sigs: str, head: str, first: i64) -> str:
+    nl=chr(10)
+    page=fragment+nl
+    env="|"
+    parameters="|"
+    header=""
+    expected=""
+    decls="logical :: b_test"+nl
+    statements=""
+    levels=""
+    depth=i64(0)
+    level=i64(0)
+    row=first
+    stack=""
+    pending=i64(0)
+    seen_return=i64(0)
+    if len(head)>0:
+        depth=i64(4)
+        header=parse_header(head,3)
+        env=parse_header(head,4)
+        parameters=env
+        sig=parse_header(head,2)
+        expected=sig[0]
+    declared=env
+    while len(page)>0:
+        row=row+1
+        end=find(page,nl)
+        raw=note(page[:end])
+        page=page[end+1:]
+        line=strip(raw)
+        if len(line)==0:
+            continue
+        indent=margin(raw)-depth
+        assert indent>=0 and indent%4==0
+        level=indent//4
+        if pending==1:
+            assert level==len(stack)
+            pending=i64(0)
+        branch=i64(0)
+        if prefix(line,"elif ")==1 or line=="else:":
+            branch=i64(1)
+        assert level+branch<=len(stack)
+        while len(stack)>level+branch:
+            statements=statements+close_stack(stack[-1],levels)
+            levels=pop_frame(levels)
+            env=pop_frame(env)
+            stack=stack[:len(stack)-1]
+        body=""
+        target=""
+        if branch==1:
+            env=pop_frame(env)
+            assert stack[-1]=="i"
+            assert line[-1]==":"
+            if line=="else:":
+                body="else"
+                stack=stack[:len(stack)-1]+"e"
+            else:
+                body="else"+nl+predicate(line[5:len(line)-1],env,sigs)+"if (b_test) then"
+                levels=levels+"+"
+            pending=i64(1)
+        elif prefix(line,"if ")==1:
+            assert line[-1]==":"
+            body=predicate(line[3:len(line)-1],env,sigs)+"if (b_test) then"
+            levels=levels+"@"
+            stack=stack+"i"
+            pending=i64(1)
+        elif prefix(line,"for ")==1:
+            assert line[-1]==":"
+            cut=find(line," in ")
+            assert cut>=5
+            target=strip(line[4:cut])
+            tag=top(target,":")
+            if tag>=0:
+                assert strip(target[tag+1:])=="i64"
+                target=strip(target[:tag])
+            assert valid(target)==1 and lookup(parameters,target)==""
+            old=lookup(declared,target)
+            if len(old)==0:
+                declared=register(declared,target,"i")
+                decls=decls+"integer(8) :: x_"+target+nl
+            else:
+                assert old=="i"
+            cursor="iter_"+str(row)
+            decls=decls+"type(fx_iterator) :: "+cursor+nl
+            call=range_call(line[cut+4:len(line)-1],env,sigs)
+            body=cursor+"="+call+nl+"do"+nl+"if (.not.fx_active("+cursor+")) exit"+nl
+            body=body+"x_"+target+"=fx_take("+cursor+")"
+            levels=levels+"@"
+            stack=stack+"w"
+            pending=i64(1)
+        elif prefix(line,"while ")==1:
+            assert line[-1]==":"
+            body="do"+nl+predicate(line[6:len(line)-1],env,sigs)+"if (.not.b_test) exit"
+            levels=levels+"@"
+            stack=stack+"w"
+            pending=i64(1)
+        elif line=="break" or line=="continue":
+            assert find(stack,"w")>=0
+            body="exit"
+            if line=="continue":
+                body="cycle"
+        elif prefix(line,"assert ")==1:
+            body=predicate(line[7:],env,sigs)+"if (.not.b_test) error stop 'assertion at line "+str(row)+"'"
+        elif prefix(line,"return ")==1:
+            assert len(head)>0
+            val=expression(line[7:],env,sigs)
+            assert val[0]==expected
+            body="r_out="+val[1:]+nl+"return"
+            if level==0:
+                seen_return=i64(1)
+        elif prefix(line,"print(")==1:
+            assert line[-1]==")"
+            item=expression(line[6:len(line)-1],env,sigs)
+            assert item[0]!="v"
+            body="print *, "+item[1:]
+            if item[0]=="s":
+                body="write(*,'(a)') "+item[1:]
+        else:
+            eq=top(line,"=")
+            if eq>0:
+                label=strip(line[:eq])
+                assert valid(label)==1
+                assert lookup(parameters,label)==""
+                rhs=expression(line[eq+1:],env,sigs)
+                kind=rhs[0]
+                assert kind!="v"
+                old=lookup(declared,label)
+                if lookup(env,label)=="":
+                    env=register(env,label,kind)
+                if len(old)==0:
+                    declared=register(declared,label,kind)
+                    decls=decls+type_name(kind,0)+" :: x_"+label+nl
+                else:
+                    assert old==kind
+                body="x_"+label+"="+rhs[1:]
+            else:
+                action=expression(line,env,sigs)
+                assert action[0]=="v"
+                body=action[1:]
+        if pending==1:
+            env=env+"@|"
+            if len(target)>0 and lookup(env,target)=="":
+                env=register(env,target,"i")
+        statements=statements+body+nl
+    assert pending==0
+    while len(stack)>0:
+        statements=statements+close_stack(stack[-1],levels)
+        levels=pop_frame(levels)
+        env=pop_frame(env)
+        stack=stack[:len(stack)-1]
+    if len(head)>0:
+        assert seen_return==1
+        statements=statements+"error stop 'function ended without return'"+nl+"end function"+nl
+    return header+decls+statements
+
+
+def compile_unit(source: str, sigs: str, linked: str, module_only: i64) -> str:
+    nl=chr(10)
+    page=source+nl
+    head=""
+    fragment=""
+    functions=linked
+    started=i64(0)
+    offset=i64(0)
+    row=i64(0)
+    while len(page)>0:
+        row=row+1
+        end=find(page,nl)
+        raw=page[:end]
+        page=page[end+1:]
+        line=strip(note(raw))
+        if len(line)>0 and margin(raw)==0:
+            if prefix(line,"from "):
+                assert module_only==0 and started==0 and len(head)==0
+                fragment=fragment+nl
+                continue
+            if len(head)>0:
+                functions=functions+compile_block(fragment,sigs,head,offset)
+                fragment=""
+                head=""
+                offset=row-1
+            if prefix(line,"def ")==1:
+                assert started==0
+                head=line
+                fragment=""
+                offset=row
+                continue
+            assert module_only==0
+            started=i64(1)
+        if len(head)==0 and started==0:
+            assert len(line)==0
+        fragment=fragment+raw+nl
+    if len(head)>0:
+        functions=functions+compile_block(fragment,sigs,head,offset)
+        fragment=""
+    if module_only:
+        assert len(functions)>0
+        return functions
+    program="program stage"+nl+"use seed_runtime"+nl+"implicit none"+nl
+    program=program+compile_block(fragment,sigs,"",offset)
+    if len(functions)>0:
+        program=program+"contains"+nl+functions
+    return program+"end program"+nl
+
+def file_root(path: str) -> str:
+    last=len(path)
+    while last>0:
+        if path[last-1]=="/" or path[last-1]==chr(92):
+            break
+        last=last-1
+    return path[:last]
+
+# A library is a sibling file of typed functions. A private helper stays
+# private to the library. Reserve all names to prevent a link-time collision.
+def reserve_names(declared: str, entries: str) -> str:
+    remaining=entries[1:]
+    seen=declared
+    while len(remaining)>0:
+        stop=find(remaining,"|")
+        assert stop>0
+        item=remaining[:stop]
+        split=find(item,"=")
+        assert split>0
+        seen=register(seen,item[:split],item[split+1:])
+        remaining=remaining[stop+1:]
+    return seen
+
+def import_names(current: str, entries: str, fields: str) -> str:
+    remaining=strip(fields)
+    assert len(remaining)>0
+    visible=current
+    while len(remaining)>0:
+        comma=find(remaining,",")
+        if comma<0:
+            comma=len(remaining)
+        id=strip(remaining[:comma])
+        assert valid(id)
+        signature=lookup(entries,id)
+        assert len(signature)>0
+        visible=register(visible,id,signature)
+        if comma==len(remaining):
+            break
+        remaining=strip(remaining[comma+1:])
+        assert len(remaining)>0
+    return visible
+
+def compile_program(source: str, path: str) -> str:
+    directory=file_root(path)
+    sigs=signatures(source)
+    seen=sigs
+    functions=""
+    page=source+chr(10)
+    while len(page)>0:
+        end=find(page,chr(10))
+        line=strip(note(page[:end]))
+        page=page[end+1:]
+        if len(line)==0:
+            continue
+        if prefix(line,"from ")==0:
+            break
+        at=find(line," import ")
+        assert at>5
+        module_name=strip(line[5:at])
+        assert valid(module_name)
+        contents=read_text(directory+module_name+".fplus")
+        entries=signatures(contents)
+        seen=reserve_names(seen,entries)
+        sigs=import_names(sigs,entries,line[at+8:])
+        functions=functions+compile_unit(contents,entries,"",1)
+    return compile_unit(source,sigs,functions,0)
+
+seed_input=read_text(text_arg(1))
+seed_result=compile_program(seed_input,text_arg(1))
+write_text(text_arg(2),seed_result)

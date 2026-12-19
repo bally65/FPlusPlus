@@ -1,0 +1,74 @@
+# Stable byte denominator. Input is NUL-delimited "size TAB path" from Git.
+# Every item in the scope contributes, even if its language is unknown.
+def source_kind(path: str) -> str:
+    root="compiler/fxx/src/"
+    assert path=="compiler/fxx/fxx.f90" or path[:len(root)]==root
+    if path[-4:]==".inc":
+        if find(path,"/src/system/")>=0:
+            return "C"
+        return "Fortran"
+    if path[-4:]==".f90" or path[-4:]==".F90":
+        return "Fortran"
+    if path[-2:]==".c" or path[-2:]==".h":
+        return "C"
+    if path[-2:]==".m":
+        return "Objective-C"
+    if path[-3:]==".sh":
+        return "Shell"
+    if path[-3:]==".py":
+        return "Python"
+    if path[-6:]==".fplus":
+        return "F++"
+    return "Other"
+
+def line(label: str, size: i64, total: i64) -> str:
+    units=(100000*size+total//2)//total
+    frac=str(1000+units%1000)
+    return label+chr(9)+str(size)+chr(9)+str(units//1000)+"."+frac[1:]+"%"
+
+records=read_bytes(text_arg(1))
+f=i64(0)
+cbytes=i64(0)
+shell=i64(0)
+py=i64(0)
+objc=i64(0)
+other=i64(0)
+native=i64(0)
+total=i64(0)
+begin=i64(0)
+for i: i64 in range(len(records)):
+    if records[i]!=0:
+        continue
+    row=str(records[begin:i])
+    begin=i+1
+    sep=find(row,chr(9))
+    assert sep>0
+    length=i64(row[:sep])
+    assert length>=0
+    total=total+length
+    kind=source_kind(row[sep+1:])
+    if kind=="Fortran":
+        f=f+length
+    elif kind=="C":
+        cbytes=cbytes+length
+    elif kind=="Shell":
+        shell=shell+length
+    elif kind=="Python":
+        py=py+length
+    elif kind=="Objective-C":
+        objc=objc+length
+    elif kind=="F++":
+        native=native+length
+    else:
+        other=other+length
+assert begin==len(records) and total>0
+assert f+cbytes+shell+py+objc+native+other==total
+print("Language"+chr(9)+"Bytes"+chr(9)+"Share")
+print(line("Fortran",f,total))
+print(line("F++",native,total))
+print(line("C",cbytes,total))
+print(line("Objective-C",objc,total))
+print(line("Shell",shell,total))
+print(line("Python",py,total))
+print(line("Other",other,total))
+print(line("Total",total,total))

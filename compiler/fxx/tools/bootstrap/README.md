@@ -43,7 +43,11 @@ python3 compiler/fxx/tests/bootstrap/standalone.py --trials 100
 python3 compiler/fxx/tests/v14/range64.py --m5 --seed
 ```
 
-## M5 實際結果
+## 主分支的二進位處理
+
+現在可以用 `bytes` 讀寫原始資料。編譯器也使用這組功能，先尋找換行位元組，再把每個完整行轉回 UTF-8。自舉測試逐代核對輸出。請參考[驗收方式與支援範圍](../../../../docs/native-tools.zh-TW.md)。
+
+## 先前版本的 M5 結果
 
 - [本輪重建紀錄](../../results/bootstrap/modules.log)包含 10 條獨立建置鏈、每條三代。兩份 F++ 原始碼有 844 行、34 個函式。30 份生成原始碼各為 61,396 bytes，SHA-256 皆為 `00926c8fde4282c5bc3c763c37ee28fee7dad442c7aeac8568455395c87dbfba`。另外驗了 20 個可執行案例、54 個無效來源和 10 個執行期錯誤。
 - [獨立工具包](../../results/bootstrap/standalone.log)先重建編譯器，再編譯統計與遷移程式。100 組資料同時比較獨立程式、匯出 Fortran 後的程式、日常版與獨立統計結果。另有 13 組不合法輸入和 200 組文字轉換。工具拒絕覆寫既有檔案，也拒絕一份能編譯但內容不符的啟動原始碼。
