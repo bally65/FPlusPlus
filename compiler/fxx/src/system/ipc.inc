@@ -19,6 +19,7 @@ fpp_bytes fpp_message_copy(int64_t id) {
 }
 fpp_result fpp_message_drop(int64_t id){return retire(id,PARCEL);}
 
+#ifndef _WIN32
 #include <poll.h>
 #include <spawn.h>
 #include <signal.h>
@@ -162,3 +163,4 @@ finish:
     result.code=rc;
     return result;
 }
+#endif

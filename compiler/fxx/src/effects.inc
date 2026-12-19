@@ -216,6 +216,8 @@
       if(any(v(:nn)%ty<=-11))call runtime_part('session_store.inc')
     end if
     if(uses_text)call runtime_part('strings.inc')
+    if(any((v(:nn)%op=='fp_probe'.or.v(:nn)%op=='fma').and.v(:nn)%prec==4))call runtime_part('ieee_ops.inc',real_kind=4)
+    if(any((v(:nn)%op=='fp_probe'.or.v(:nn)%op=='fma').and.v(:nn)%prec==8))call runtime_part('ieee_ops.inc',real_kind=8)
     if(uses_tensor)call runtime_part('tensor.inc')
     if(any(v(:nn)%op=='tensor_axis'))call runtime_part('axis.inc')
     if(any(v(:nn)%op=='tensor_pack'.or.v(:nn)%op=='tensor_unpack'.or.v(:nn)%op=='tensor_qlinear')) &

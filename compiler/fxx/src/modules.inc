@@ -13,8 +13,8 @@
     nfiles=nfiles+1
     files(nfiles)=path;modnames(nfiles)=id;modfirst(nfiles)=ns+1
     if(borrow_check.and.any(id==[character(13)::'system_status','threads','memory']))then
-      if(.not.trusted_storage_unit(nfiles))call fail('borrow check forbids shadowing '//id,1504)
-      if(.not.system_mode.and..not.checking)call fail('add --system for the checked runtime',1504)
+      if(.not.trusted_storage_unit(nfiles))call fail('borrow check forbids shadowing '//id,1604)
+      if(.not.system_mode.and..not.checking)call fail('add --system for the checked runtime',1604)
     end if
     modstate(nfiles)=1
     row=0

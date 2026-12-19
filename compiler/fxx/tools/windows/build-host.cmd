@@ -26,6 +26,11 @@ copy /b "%root%\stdlib\*.fplus" stdlib\ >nul || goto failed
 copy /b "%root%\..\..\LICENSE" LICENSE >nul || goto failed
 copy /b "%root%\..\..\THIRD_PARTY_NOTICES.md" THIRD_PARTY_NOTICES.md >nul || goto failed
 pushd objects || goto failed
+if "%~2"=="--flang" (
+  clang.exe -std=gnu11 -O2 -ffp-contract=off -fno-fast-math -c "%src%\system\runtime.c" -o ..\system.o || goto compilefailed
+) else (
+  gcc.exe -std=gnu11 -O2 -ffp-contract=off -fno-fast-math -c "%src%\system\runtime.c" -o ..\system.o || goto compilefailed
+)
 for %%F in (tree parser lower llvm main) do (
   echo Building %%F
   "%compiler%" %flags% -I"%src%" -c "%src%\%%F.f90" -o %%F.o || goto compilefailed

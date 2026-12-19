@@ -1,6 +1,7 @@
   ! The launcher supplies the installed runtime directory. Emit a self-contained
   ! program, so an exported host source does not depend on the installation.
-  subroutine runtime_part(file,leaf)
+  subroutine runtime_part(file,leaf,real_kind)
+    integer,intent(in),optional::real_kind
     character(*),intent(in),optional::leaf
     logical omit
     integer pos
@@ -16,6 +17,11 @@
       read(fd,'(a)',iostat=rc)buffer
       if(rc<0)exit
       if(rc>0)call fail('cannot read runtime file '//file)
+      if(present(real_kind))then
+        do pos=1,len_trim(buffer)
+          if(buffer(pos:pos)=='@')buffer(pos:pos)=achar(48+real_kind)
+        end do
+      end if
       if(present(leaf))then
         ! Specialize the CPU leaf at emission time. No address of a nested
         ! procedure is taken and the resulting host needs no stack trampoline.

@@ -27,7 +27,7 @@ module tree
   type record_spec
     character(symbol_width)::name=''
     character(symbol_width),allocatable::fields(:)
-    logical::interop=.false.
+    logical::interop=.false.,observation=.false.
     logical::enumeration=.false.,contract=.false.,callable=.false.,bound=.false.,is_result=.false.
     integer,allocatable::arg_ty(:),arg_prec(:)
     integer::n=0

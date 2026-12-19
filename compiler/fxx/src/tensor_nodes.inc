@@ -202,7 +202,9 @@
       do j=first,n
         call require_index(args(j))
         if(v(args(j))%op=='const'.and.v(args(j))%prec==0)then
-          if(array_preview.and.v(args(j))%x==0)then
+          if(array_preview.and.first==2.and.v(args(j))%x==-1)then
+            dynamic=.true.
+          else if(array_preview.and.v(args(j))%x==0)then
             ! Zero is a padding sentinel in static shapes. Materialize a descriptor.
             dynamic=.true.
           else if(v(args(j))%x<=0)then

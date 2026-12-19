@@ -15,6 +15,25 @@ integer function tensor_count(d,line)result(n)
   end do
   if(array_preview.and.any(d==0))n=0
 end function
+subroutine tensor_reshape(t,d,precision,elements,line)
+  type(fpp_tensor),intent(inout)::t
+  integer(8),intent(in)::d(:)
+  integer,intent(in)::precision,elements,line
+  integer(8) shape(size(d))
+  integer k,rest
+  shape=d
+  if(array_preview.and.any(d==-1))then
+    if(count(d==-1)>1)call fpp_error("only one inferred reshape dimension is allowed",line)
+    k=findloc(d,-1_8,dim=1)
+    shape(k)=1
+    rest=tensor_count(shape,line)
+    if(rest==0)call fpp_error("cannot infer a reshape dimension from a zero product",line)
+    if(mod(elements,rest)/=0)call fpp_error("reshape changes element count",line)
+    shape(k)=elements/rest
+  end if
+  if(tensor_count(shape,line)/=elements)call fpp_error("reshape changes element count",line)
+  call tensor_allocate(t,shape,precision,line)
+end subroutine
 subroutine tensor_allocate(t,d,precision,line)
   type(fpp_tensor),intent(inout)::t
   integer(8),intent(in)::d(:)

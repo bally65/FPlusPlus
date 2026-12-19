@@ -59,10 +59,10 @@ def exercise(front,folder,reports):
     # Negative cases are checked separately and do not count as successes.
     experimental={"FPP_M1":"1","FPP_BORROW_CHECK":"1","FPP_STABLE_OUTPUT":"1","FPP_ARRAY_PREVIEW":"1"}
     for part in ("language/cleanup","language/cleanup_fatal","feedback/sample_pi","feedback/reciprocals",
-                 "feedback/hydrogen","feedback/solve","feedback/sum32","feedback/unicode","feedback/case_names",
+                 "feedback/hydrogen","feedback/solve","feedback/sum32","feedback/unicode","feedback/case_names","numeric/smoke","numeric/probe",
                  "matmul/rectangular","matmul/packed","arrays/array_ok","arrays/array_errors","arrays/slice_diff"):
         invoke("conformance/m1/"+part+".fplus","cpu",experimental)
-    for part in ("borrow/valid","borrow/checked_range","language/cancel","language/loop_ownership"):
+    for part in ("borrow/valid","borrow/checked_range","language/cancel","language/loop_ownership","system/litmus"):
         invoke("conformance/m1/"+part+".fplus","cpu",{**experimental,"FPLUS_SYSTEM":"1"})
     invoke("benchmarks/matrix_i32/checked.fplus","cpu",{"FPP_GNU_SIGNED_LOWERING":"1"})
     for suite in ("v14","ai","system"):

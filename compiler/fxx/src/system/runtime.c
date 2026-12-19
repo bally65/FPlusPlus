@@ -27,7 +27,13 @@ static fpp_result status(int code,int64_t value) {
 static fpp_result ok(int64_t value) {return status(FPP_OK,value);}
 static fpp_result err(int code) {return status(code,0);}
 
-enum {MEMORY=1,ATOMIC,CHANNEL,MUTEX,TASK,STREAM,FOLDER,JOB,SOCKET,TLS,DB,QUERY,EVENTS,PARCEL};
+enum {MEMORY=1,ATOMIC,CHANNEL,MUTEX,TASK,STREAM,FOLDER,JOB,
+#ifdef _WIN32
+      NETWORK_SLOT,
+#else
+      SOCKET,
+#endif
+      TLS,DB,QUERY,EVENTS,PARCEL};
 typedef struct resource resource;
 struct resource {
     int type;

@@ -1,0 +1,6 @@
+from json_syntax import json_syntax
+test=json_syntax(read_text(text_arg(1)))
+if test.ok:
+    print("ACCEPT_SYNTAX")
+else:
+    print("REJECT",test.offset,test.message)

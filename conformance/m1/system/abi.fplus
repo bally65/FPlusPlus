@@ -1,0 +1,9 @@
+unsafe extern def bump(x: i64) -> i64 = "m1_bump"
+unsafe extern def transform(f: fn[i64,i64], x: i64) -> i64 = "m1_transform"
+
+def twice(x: i64) -> i64:
+    return x+x
+
+assert bump(i64(9007199254740992))==i64(9007199254740993)
+assert transform(twice,21)==42
+print("M1-ABI-OK")

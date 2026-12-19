@@ -1,0 +1,71 @@
+[
+  [
+    "broadcast",
+    "n=int_arg(1)\nx=reshape(arange(n*3),n,3)\ny=ones(n,1)\nassert dim(x+y,1)==3 and sum(x+y)==21\nprint('OK')\n",
+    [
+      "2"
+    ]
+  ],
+  [
+    "reverse",
+    "v=arange(4)\nassert v[::-1]==[3,2,1,0]\nprint('OK')\n",
+    []
+  ],
+  [
+    "negative-static",
+    "v=arange(4)\nassert v[-1]==3\nprint('OK')\n",
+    []
+  ],
+  [
+    "negative-dynamic",
+    "v=arange(int_arg(1))\nassert v[-1]==3\nprint('OK')\n",
+    [
+      "4"
+    ]
+  ],
+  [
+    "zero-static",
+    "a=zeros(0,3)\nassert size(a)==0 and dim(a,1)==3\nprint('OK')\n",
+    []
+  ],
+  [
+    "zero-dynamic",
+    "a=zeros(int_arg(1),3)\nassert size(a)==0 and dim(a,1)==3\nprint('OK')\n",
+    [
+      "0"
+    ]
+  ],
+  [
+    "empty-slice",
+    "x=arange(int_arg(1))\ny=x[2:2]\nassert size(y)==0\nprint('OK')\n",
+    [
+      "4"
+    ]
+  ],
+  [
+    "zero-reduction",
+    "x=zeros(int_arg(1),3)\nassert sum(x)==0\nprint('OK')\n",
+    [
+      "0"
+    ]
+  ],
+  [
+    "empty-inner-product",
+    "k=int_arg(1)\nx=zeros(2,k)@zeros(k,3)\nassert dim(x,0)==2 and dim(x,1)==3 and sum(x)==0\nprint('OK')\n",
+    [
+      "0"
+    ]
+  ],
+  [
+    "broadcast-zero",
+    "x=zeros(int_arg(1),3)+ones(1,3)\nassert size(x)==0 and dim(x,1)==3\nprint('OK')\n",
+    [
+      "0"
+    ]
+  ],
+  [
+    "rank-zero",
+    "x=zeros(())\nassert size(x)==1\nprint('OK')\n",
+    []
+  ]
+]

@@ -22,6 +22,7 @@ contains
   include 'constant_text.inc'
   include 'container_emit.inc'
   include 'record_emit.inc'
+  include 'ieee_emit.inc'
   include 'session_emit.inc'
   include 'effects.inc'
   include 'tensors.inc'
@@ -142,6 +143,8 @@ contains
     case('text','concat','repeat','byte_len','text_len','ord','chr','text_at','text_slice','text_cmp','text_arg', &
          'read_text','read_bytes','str','bytes','hex','find','file_exists','parse_int','parse_real','writefile')
       barrier=.true.;v(i)%material=.true.
+    case('fp_probe','fp_bits','fp_from_bits','fma')
+      barrier=.true.;v(i)%material=.true.
     case('iop','icast','iabs','isum','int_arg','call','formal','nresult','monotime')
       barrier=.true.;v(i)%material=.true.
     case('rangestart','body','endbody','setret','break','continue','result','iterator')
@@ -186,7 +189,7 @@ contains
          'tensor_guarded','tensor_xor_ok','tensor_walsh','tensor_xor','tensor_fft','tensor_csr','tensor_band', &
              'csv','tensor_csv','tensor_init','tensor_at','tensor_bin','tensor_mat','tensor_slice','tensor_dim')
           call mark(j,.true.)
-        case('deferred','try_value','fields','join_fields','count_fields','strip_text')
+        case('fp_probe','fma','deferred','try_value','fields','join_fields','count_fields','strip_text')
           call mark(j,.true.)
         case('member')
           if(aux(j)==3.and.records(record_key-v(v(j)%a)%ty)%is_result)call mark(j,.true.)
@@ -568,6 +571,8 @@ contains
       call put(z//'=merge(0._8,1._8,c_associated('//name(a)//'))')
     case('deferred')
       return
+    case('fp_probe','fp_bits','fp_from_bits','fma')
+      call emit_ieee(i)
     case('result_ok','result_err')
       call build_result(i)
     case('try_value')

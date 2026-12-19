@@ -88,11 +88,12 @@ program fpp_windows
   end interface
   character(*),parameter::nul=c_null_char
   character(260) buf
-  character(512) args(20)
+  character(512) args(32)
+  character(:),allocatable::extra
   character(:),allocatable::directory,mode,input,destination,tmp,host,device,binary,operator,action
   integer n,i,count
   integer(c_intptr_t) rc
-  logical exists,deny,use_flang
+  logical exists,deny,use_flang,m1,stable,native,borrow,selected
   host=''
   device=''
   binary=''
@@ -113,13 +114,30 @@ program fpp_windows
   if(mode/="check".and.mode/="emit".and.mode/="build")call usage()
   input=full_name(arg(2))
   deny=.false.
-  use_flang=.false.
+  use_flang=.false.;m1=.false.;stable=.false.;native=.false.;borrow=.false.;selected=.false.
+  extra=''
   i=3
   do while(i<=count)
     select case(arg(i))
     case("--flang")
       if(mode/="build")call usage()
       use_flang=.true.
+    case("--std=m1","--std=1.4")
+      if(selected)call fail("choose a single standard")
+      selected=.true.;m1=arg(i)=="--std=m1"
+    case("--stable-output")
+      stable=.true.
+    case("--system")
+      native=.true.
+    case("--borrow-check")
+      native=.true.;borrow=.true.
+    case("--link")
+      if(i==count.or.len(extra)>0.or.mode/="build")call usage()
+      i=i+1;extra=full_name(arg(i))
+      if(len(extra)<3)call usage()
+      if(extra(len(extra)-1:)/=".o".and.extra(len(extra)-1:)/=".a")call fail("expected native .o or .a")
+      inquire(file=extra,exist=exists)
+      if(.not.exists)call fail("missing native input")
     case("--deny-unsafe")
       deny=.true.
     case("-o")
@@ -141,7 +159,14 @@ program fpp_windows
   call environment("FPLUS_MODULE_DIR","")
   call environment("FPLUS_LSP_OVERLAY","")
   call environment("FPLUS_PACKAGE_DIR","")
-  call environment("FPLUS_SYSTEM","")
+  if((m1.or.borrow.or.deny).and.len(extra)>0)call fail("checked programs cannot link native inputs")
+  call environment("FPP_M1",merge("1","0",m1))
+  call environment("FPP_ARRAY_PREVIEW",merge("1","0",m1))
+  call environment("FPP_STABLE_OUTPUT",merge("1","0",stable.or.m1))
+  call environment("FPP_BORROW_CHECK",merge("1","0",borrow.or.m1))
+  call environment("FPLUS_SYSTEM",merge("1","0",native))
+  call environment("FPLUS_FLANG_ARM_ABI",merge("1","0",use_flang))
+  call environment("FPP_GNU_SIGNED_LOWERING",merge("1","0",.not.use_flang))
   call environment("FPP_DENY_UNSAFE",merge("1","0",deny))
   n=temp_path(len(buf),buf)
   if(n<1.or.n>=len(buf))call fail("cannot resolve temporary folder")
@@ -177,17 +202,28 @@ program fpp_windows
       args(:10)=[character(512)::"flang.exe","-O2","-ffree-form","-ffp-contract=off","-fno-fast-math", &
                   "--rtlib=compiler-rt","-fuse-ld=lld","-static","-x","f95"]
       args(11)=host
-      args(12:16)=[character(512)::"-lc++","-lc++abi","-lunwind","-lwinpthread","-o"]
-      args(17)=binary
-      rc=invoke(args(:17))
+      n=11
+      call native_objects()
+      args(n+1:n+5)=[character(512)::"-lc++","-lc++abi","-lunwind","-lwinpthread","-o"]
+      args(n+6)=binary
+      rc=invoke(args(:n+6))
       if(rc/=0)call fail("native build failed with flang.exe")
     else
       args(:10)=[character(512)::"gfortran.exe","-std=f2018","-ffree-form","-ffree-line-length-none", &
                   "-O3","-ffp-contract=off","-fno-fast-math","-static","-x","f95"]
       args(11)=host
-      args(12)="-o"
-      args(13)=binary
-      rc=invoke(args(:13))
+      n=11
+      call native_objects()
+      if(native)then
+        n=n+1;args(n)="-lwinpthread"
+      end if
+      if(m1)then
+        args(n+1:n+3)=[character(512)::"-frounding-math","-fsignaling-nans","-fprotect-parens"]
+        n=n+3
+      end if
+      args(n+1)="-o"
+      args(n+2)=binary
+      rc=invoke(args(:n+2))
       if(rc/=0)call fail("native build failed with gfortran.exe")
     end if
     if(publish(binary//nul,destination//nul)==0)call fail("could not publish executable")
@@ -195,6 +231,17 @@ program fpp_windows
   end select
   call cleanup()
 contains
+  subroutine native_objects()
+    if(.not.native.and.len(extra)==0)return
+    args(n+1)="-x";args(n+2)="none";n=n+2
+    if(native)then
+      n=n+1;args(n)=directory//"system.o"
+    end if
+    if(len(extra)>0)then
+      n=n+1;args(n)=extra
+    end if
+  end subroutine
+
   subroutine cleanup()
     integer ignored
     if(len(host)>0)ignored=remove_file(host//nul)
@@ -213,7 +260,7 @@ contains
   end subroutine
 
   subroutine usage()
-    call fail('use check SOURCE or emit|build SOURCE -o NEW_FILE [--flang] [--deny-unsafe]')
+    call fail('use check SOURCE or emit|build SOURCE -o NEW_FILE [--flang] [--std=m1] [--system] [--borrow-check]')
   end subroutine
 
   function arg(position) result(s)

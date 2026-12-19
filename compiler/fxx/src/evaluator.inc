@@ -37,7 +37,9 @@ contains
     character(*),intent(in)::message
     integer,intent(in)::row
     write(error_unit,'(a,i0)')'F++ '//message//' at line ',row
-    stop 1
+    write(error_unit,'(a,i0)')'  in main at interactive.fplus:',row
+    flush(error_unit)
+    stop 1,quiet=.true.
   end subroutine
 
   logical function can_evaluate()

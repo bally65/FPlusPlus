@@ -62,6 +62,7 @@ contains
   include 'text_parser.inc'
   include 'container_parser.inc'
   include 'record_parser.inc'
+  include 'ieee_nodes.inc'
   include 'session_parser.inc'
   subroutine ws()
     do while(idx<=len_trim(line(ln)%text))
@@ -308,6 +309,22 @@ contains
             if(m>=maxarg)call fail('too many arguments, check FPP_MAX_PARAMS, FPP_MAX_FIELDS and FPP_MAX_RANK')
             m=m+1
             if(m==2)then
+              if(array_preview.and.id=='reshape'.and.resolve(id,owner(ln))==0)then
+                if(.not.callable_value(find_binding(id)))then
+                  base=idx
+                  if(eat('('))then
+                    if(eat(')'))then
+                      call need(')')
+                      t=max(4,v(args(1))%prec)
+                      a=runtime_value(args(1),t)
+                      k=add(node(op='tensor_init',a=a,ty=tensor_type(0,t),prec=t))
+                      text_of(k)%text=id
+                      goto 120
+                    end if
+                  end if
+                  idx=base
+                end if
+              end if
               named_axis=named_argument('axis')
               if(.not.named_axis)named_lanes=named_argument('lanes')
             end if
@@ -331,6 +348,8 @@ contains
           k=indirect_call(a,args,m)
         else if(j>0)then
           k=invoke(j,args,m)
+        else if(m1_profile.and.any(id==[character(12)::'fp_probe','fp_bits','fp_from_bits','fma']))then
+          k=ieee_node(id,args,m)
         else if(id=='ok'.or.id=='err'.or.id=='try')then
           k=result_builtin(id,args,m)
         else if(id=='bind')then

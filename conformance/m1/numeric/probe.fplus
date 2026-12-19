@@ -1,0 +1,48 @@
+def nearest32(op: i32, a: f32, b: f32, c: f32) -> f32:
+    if op==1:
+        return a+b
+    if op==2:
+        return a-b
+    if op==3:
+        return a*b
+    if op==4:
+        return a/b
+    if op==5:
+        return fma(a,b,c)
+    if op==6:
+        return sqrt(a)
+    return a
+
+def nearest64(op: i32, a: f64, b: f64, c: f64) -> f64:
+    if op==1:
+        return a+b
+    if op==2:
+        return a-b
+    if op==3:
+        return a*b
+    if op==4:
+        return a/b
+    if op==5:
+        return fma(a,b,c)
+    if op==6:
+        return sqrt(a)
+    return f64(f32(a))
+
+data=read_text(text_arg(1)).split()
+assert len(data)%6==0
+for i: i64 in range(0,len(data),6):
+    width=i32(data[i])
+    op=i32(data[i+1])
+    mode=i32(data[i+2])
+    if width==32:
+        a=fp_from_bits(u32(data[i+3]))
+        b=fp_from_bits(u32(data[i+4]))
+        c=fp_from_bits(u32(data[i+5]))
+        observed=fp_probe(op,a,b,c,mode)
+        print(fp_bits(observed.value),observed.flags,fp_bits(nearest32(op,a,b,c)),fp_bits(a))
+    else:
+        x=fp_from_bits(u64(data[i+3]))
+        y=fp_from_bits(u64(data[i+4]))
+        z=fp_from_bits(u64(data[i+5]))
+        sample=fp_probe(op,x,y,z,mode)
+        print(fp_bits(sample.value),sample.flags,fp_bits(nearest64(op,x,y,z)),fp_bits(x))

@@ -1,0 +1,16 @@
+# The test executable receives a fixture path only. No fixture is compiled.
+from json import json_parse, json_encode
+
+doc=json_parse(read_text(text_arg(1)))
+if doc.ok:
+    encoded=json_encode(doc)
+    if encoded.ok:
+        rescan=json_parse(encoded.text)
+        if rescan.ok:
+            print("ACCEPT_REPARSED")
+        else:
+            print("ACCEPT_NO_REPARSE")
+    else:
+        print("ACCEPT_NO_ENCODING")
+else:
+    print("REJECT",doc.offset,doc.error)

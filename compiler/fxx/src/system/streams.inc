@@ -1,11 +1,15 @@
 /* Regular files and directory iterators. New output is exclusive. */
+#ifndef _WIN32
 #include <dirent.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#endif
 enum {MAX_CHUNK=16777216};
 static _Atomic int64_t byte_payloads;
+
+#ifndef _WIN32
 static int io_code(int code) {
     switch(code) {
     case ENOENT:return FPP_MISSING;
@@ -16,6 +20,7 @@ static int io_code(int code) {
     default:return FPP_IO;
     }
 }
+#endif
 static fpp_bytes bytes_error(int code){return (fpp_bytes){code,0,NULL};}
 static fpp_bytes bytes_owned(void *payload,int32_t n) {
     if(payload)atomic_fetch_add(&byte_payloads,1);
@@ -32,6 +37,8 @@ void fpp_bytes_release(void *p) {
     if(p) {atomic_fetch_sub(&byte_payloads,1);free(p);}
 }
 int64_t fpp_bytes_in_use(void){return atomic_load(&byte_payloads);}
+
+#ifndef _WIN32
 typedef struct {
     resource base;
     pthread_mutex_t lock;
@@ -175,3 +182,4 @@ fpp_bytes fpp_folder_next(int64_t id){
     unpin(&f->base);return r;
 }
 fpp_result fpp_folder_close(int64_t id){return retire(id,FOLDER);}
+#endif

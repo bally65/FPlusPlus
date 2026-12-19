@@ -67,6 +67,32 @@ jobs:
           if (!$obs.Contains("北站") -or !$obs.Contains("南站")) { throw "Missing UTF-8 output" }
           if (!(Select-String -Quiet -SimpleMatch "FPP1404" -Path (Join-Path $work "checks\denied.txt"))) { throw "Expected native declaration rejection" }
           Write-Output "PASS UTF-8, diagnostics and architecture on Windows $arch"
+      - name: Exercise M1 Windows runtime and verify native images
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $work = Join-Path $env:RUNNER_TEMP "F++ verified"
+          if ("${{ matrix.provider }}" -eq "flang") {
+            & .\ci\m1-windows.cmd $work --flang
+          } else {
+            & .\ci\m1-windows.cmd $work
+          }
+          if ($LASTEXITCODE) { throw "M1 Windows tests failed ($LASTEXITCODE)" }
+          $files = @(Get-ChildItem -Path (Join-Path $work "checks") -Filter "m1*.exe")
+          if ($files.Count -ne 12) { throw "Missing M1 Windows executable" }
+          foreach ($file in $files) {
+            $data = [IO.File]::ReadAllBytes($file.FullName)
+            $offset = [BitConverter]::ToInt32($data, 60)
+            $id = [BitConverter]::ToUInt16($data, $offset+4).ToString("X4")
+            if ($id -ne "${{ matrix.pe }}") { throw "Incorrect target for $($file.Name)" }
+            Write-Output "PASS M1 PE $($file.Name) $id"
+          }
+          $hist = @(Get-Content -Path (Join-Path $work "checks\m1order.txt") | ForEach-Object { [int]$_ })
+          if ($hist.Count -ne 24 -or $hist[0] -or $hist[6] -or $hist[18]) { throw "Illegal order" }
+          foreach ($sample in @(@(0,3),@(4,7),@(8,23))) {
+            if (($hist[($sample[0])..($sample[1])] | Measure-Object -Sum).Sum -ne 1024) { throw "Missing orders" }
+          }
+          Write-Output "M1_HIST $($hist -join ',')"
 
   linux:
     name: Linux ${{ matrix.runner }}
@@ -94,6 +120,10 @@ jobs:
           python3 -B tools/report/verify.py
           python3 -B tools/release/test_release.py
           ci/check_extensions.sh
+      - name: Checked M1 language, system and services
+        run: ci/m1-host.sh
+      - name: TSan on the generated application and runtime
+        run: conformance/m1/system/sanitize.sh
 
   mac:
     name: macOS ${{ matrix.runner }}
@@ -142,3 +172,14 @@ jobs:
             ./fpp self verify
             /bin/sh compiler/fxx/tests/platform/host_cache.sh "$RUNNER_TEMP/check"
           fi
+      - name: Checked M1 language, system and services
+        run: |
+          set -eu
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+          for package in pkgconf libpq openssl@3 sqlite; do
+            if ! brew list --versions "$package" >/dev/null 2>&1; then
+              brew install --force-bottle "$package"
+            fi
+          done
+          export PKG_CONFIG_PATH="$(brew --prefix libpq)/lib/pkgconfig:$(brew --prefix openssl@3)/lib/pkgconfig:$(brew --prefix sqlite)/lib/pkgconfig"
+          ci/m1-host.sh

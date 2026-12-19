@@ -89,4 +89,14 @@ assert size(zeros(0,1,3,n)@ones(1,2,n,4))==0
 col=zeros(n,z)@zeros(z,1)
 assert dim(col,0)==n and dim(col,1)==1 and sum(col)==0
 assert sum(ones(n,2)@ones(2,3))==f32(6*n)
+single=reshape(f64(ones(1)),())
+assert rank(single)==0 and size(single)==1 and sum(single)==1
+restored=reshape(single,1,1)
+assert size(restored)==1 and restored[0,0]==1
+q=reshape(arange(24),2,-1,3)
+assert dim(q,1)==4 and q[1,3,2]==23
+r=reshape(arange(n,3),-1,n)
+assert dim(r,0)==3 and dim(r,1)==n
+e=reshape(v,-1,2)
+assert dim(e,0)==0 and dim(e,1)==2
 print("ARRAY-OK",n)

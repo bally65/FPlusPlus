@@ -34,7 +34,7 @@
     logical,allocatable :: trusted(:)
     saved_ln=ln;saved_idx=idx
     allocate(trusted(nfiles),category(0:nrecords),stat=rc)
-    if(rc/=0)call fail('borrow type table exceeds memory budget',1506)
+    if(rc/=0)call fail('borrow type table exceeds memory budget',1606)
     mem=0
     do u=1,nfiles
       trusted(u)=trusted_storage_unit(u)
@@ -64,21 +64,21 @@
       end do
     end do
     allocate(kind(0:nn),root(0:nn),state(0:nn),scope_at(0:nn),bound(0:nn),opens(0:nn),stat=rc)
-    if(rc/=0)call fail('borrow analysis exceeds memory budget',1506)
+    if(rc/=0)call fail('borrow analysis exceeds memory budget',1606)
     kind=0;root=0;state=0;scope_at=0;bound=-1;opens=0
     do j=1,nn
       t=record_key-v(j)%ty
       if(t>0.and.t<=nrecords)kind(j)=category(t)
     end do
     allocate(loan(0:nn),last_use(0:nn),offset_of(0:nn),parent(0:nn),next_loan(0:nn),active(0:nn),stat=rc)
-    if(rc/=0)call fail('loan liveness exceeds memory budget',1506)
+    if(rc/=0)call fail('loan liveness exceeds memory budget',1606)
     loan=0;last_use=0;offset_of=-1;parent=0;next_loan=0;active=0
     credit=max_steps
     call view_liveness()
     do h=1,nproc
       u=owner(procs(h)%header)
       if(trusted(u))cycle
-      if(procs(h)%foreign.or.procs(h)%exposed)call borrow_error(procs(h)%first,'untrusted native interface',1504)
+      if(procs(h)%foreign.or.procs(h)%exposed)call borrow_error(procs(h)%first,'untrusted native interface',1604)
       call inspect_region(procs(h)%first,procs(h)%last)
     end do
     call inspect_region(1,main_end)
@@ -172,11 +172,11 @@
       r=root(id);q=active(r);keep=0;current=loan(id)
       do while(q>0)
         credit=credit-1
-        if(credit<0)call borrow_error(at,'borrow analysis work limit (FPP_MAX_STEPS)',1506)
+        if(credit<0)call borrow_error(at,'borrow analysis work limit (FPP_MAX_STEPS)',1606)
         nxt=next_loan(q)
         if(last_use(q)>=at)then
           if(.not.ancestor(q,current).and..not.apart(q,id)) &
-            call borrow_error(at,'writable views may overlap, end the previous borrow or prove disjoint ranges',1508)
+            call borrow_error(at,'writable views may overlap, end the previous borrow or prove disjoint ranges',1608)
           next_loan(q)=keep;keep=q
         end if
         q=nxt
@@ -192,8 +192,8 @@
       integer r
       if(id==0.or.kind(id)==0)return
       r=root(id)
-      if(r==0)call borrow_error(at,'cannot prove the origin of this storage value',1506)
-      if(state(r)==released)call borrow_error(at,'storage used after release or transfer',1502)
+      if(r==0)call borrow_error(at,'cannot prove the origin of this storage value',1606)
+      if(state(r)==released)call borrow_error(at,'storage used after release or transfer',1602)
     end subroutine
 
     integer(int64) function extent(id)result(n)
@@ -218,7 +218,7 @@
       live_count=0;d=0;opens(0)=0
       do i=first,last
         a=v(i)%a;b=v(i)%b
-        if(kind(i)==aggregate)call borrow_error(i,'storage cannot be captured in a record or closure',1501)
+        if(kind(i)==aggregate)call borrow_error(i,'storage cannot be captured in a record or closure',1601)
         select case(v(i)%op)
         case('formal')
           if(kind(i)>0)then
@@ -228,33 +228,33 @@
         case('nresult','result_err','unused','item')
           cycle
         case('construct')
-          if(kind(i)>0)call borrow_error(i,'use checked allocation or borrowing instead of a storage constructor',1504)
+          if(kind(i)>0)call borrow_error(i,'use checked allocation or borrowing instead of a storage constructor',1604)
         case('native_bytes')
-          call borrow_error(i,'raw pointer access is outside the borrow profile',1504)
+          call borrow_error(i,'raw pointer access is outside the borrow profile',1604)
         case('cleanup')
           proc_id=aux(a)
           if(owner(procs(proc_id)%header)==mem.and.procs(proc_id)%name=='release_buffer')then
             r=root(v(v(a)%a)%b)
-            if(r==0.or.state(r)/=guarded)call borrow_error(i,'unbalanced lexical cleanup',1503)
+            if(r==0.or.state(r)/=guarded)call borrow_error(i,'unbalanced lexical cleanup',1603)
             state(r)=released
           end if
         case('branch','loopstart','rangestart')
           d=d+1;opens(d)=live_count
         case('loopguard','otherwise','endbranch','loopend')
-          if(d<=0)call borrow_error(i,'unbalanced control flow in borrow checker',1506)
-          if(live_count/=opens(d))call borrow_error(i,'a control-flow path leaves an owner without cleanup',1505)
+          if(d<=0)call borrow_error(i,'unbalanced control flow in borrow checker',1606)
+          if(live_count/=opens(d))call borrow_error(i,'a control-flow path leaves an owner without cleanup',1605)
           if(v(i)%op=='endbranch'.or.v(i)%op=='loopend')d=d-1
         case('break','continue')
           ! A transfer may skip a lexical release in an enclosing block.
-          if(live_count/=0)call borrow_error(i,'protect owners before transferring loop control',1505)
+          if(live_count/=0)call borrow_error(i,'protect owners before transferring loop control',1605)
         case('fnvalue')
-          if(kind(a)>0)call borrow_error(i,'a borrowed value cannot be captured',1509)
-          if(trusted(owner(procs(aux(i))%header)))call borrow_error(i,'native wrappers require direct calls',1504)
+          if(kind(a)>0)call borrow_error(i,'a borrowed value cannot be captured',1609)
+          if(trusted(owner(procs(aux(i))%header)))call borrow_error(i,'native wrappers require direct calls',1604)
         case('invoke_fn')
-          if(kind(i)>0)call borrow_error(i,'cannot prove the ownership of an indirect result',1506)
+          if(kind(i)>0)call borrow_error(i,'cannot prove the ownership of an indirect result',1606)
           k=b
           do while(k>0)
-            if(kind(v(k)%b)>0)call borrow_error(i,'cannot pass storage to an indirect call',1509)
+            if(kind(v(k)%b)>0)call borrow_error(i,'cannot pass storage to an indirect call',1609)
             k=v(k)%a
           end do
         case('call','deferred')
@@ -265,7 +265,7 @@
           late=v(i)%op=='deferred'
           if(procs(proc_id)%foreign)then
             if(.not.trusted(unit_id).or..not.any(callee==[character(9)::'clock_ns','counter','cancelled'])) &
-              call borrow_error(i,'raw runtime calls are outside the borrow profile',1504)
+              call borrow_error(i,'raw runtime calls are outside the borrow profile',1604)
           end if
           n=procs(proc_id)%argc;k=a
           do j=n,1,-1
@@ -280,33 +280,33 @@
               do base=1,j-1
                 if(root(argv(base))/=root(q))cycle
                 if(loan(argv(base))==0.or.loan(q)==0.or..not.apart(argv(base),q)) &
-                  call borrow_error(i,'the same writable storage cannot alias two parameters',1508)
+                  call borrow_error(i,'the same writable storage cannot alias two parameters',1608)
               end do
             end if
-            if(late.and..not.drop)call borrow_error(i,'deferred calls may only consume a local owner',1509)
-            if(trusted(unit_id).and..not.native_memory)call borrow_error(i,'storage cannot cross a task boundary',1509)
+            if(late.and..not.drop)call borrow_error(i,'deferred calls may only consume a local owner',1609)
+            if(trusted(unit_id).and..not.native_memory)call borrow_error(i,'storage cannot cross a task boundary',1609)
           end do
           if(drop)then
             r=root(argv(1))
-            if(r==0.or.state(r)/=local)call borrow_error(i,'release requires a unique, unguarded local owner',1503)
-            if(scope_at(r)/=d)call borrow_error(i,'conditional release of an outer owner is not proven',1506)
+            if(r==0.or.state(r)/=local)call borrow_error(i,'release requires a unique, unguarded local owner',1603)
+            if(scope_at(r)/=d)call borrow_error(i,'conditional release of an outer owner is not proven',1606)
             state(r)=merge(guarded,released,late)
             live_count=live_count-1
           else if(kind(i)==buffer.or.kind(i)==matrix)then
-            if(late)call borrow_error(i,'deferred allocation would discard ownership',1505)
+            if(late)call borrow_error(i,'deferred allocation would discard ownership',1605)
             if(native_memory.and.callee/='allocate_buffer'.and.callee/='allocate_matrix') &
-              call borrow_error(i,'unexpected owner origin',1506)
+              call borrow_error(i,'unexpected owner origin',1606)
             root(i)=i;state(i)=local;scope_at(i)=d;live_count=live_count+1
             if(native_memory.and.callee=='allocate_buffer')bound(i)=extent(argv(1))
           else if(kind(i)==view)then
             if(.not.native_memory.or.(callee/='borrow'.and.callee/='subview')) &
-              call borrow_error(i,'a view cannot leave its checked scope',1501)
+              call borrow_error(i,'a view cannot leave its checked scope',1601)
             base=argv(1);root(i)=root(base)
             offset=extent(argv(2));length=extent(argv(3))
-            if(offset==-2.or.length==-2)call borrow_error(i,'negative borrow offset or length',1507)
+            if(offset==-2.or.length==-2)call borrow_error(i,'negative borrow offset or length',1607)
             if(bound(base)>=0)then
-              if(offset>bound(base).or.length>bound(base))call borrow_error(i,'borrow exceeds parent bounds',1507)
-              if(offset>=0.and.length>bound(base)-offset)call borrow_error(i,'borrow exceeds parent bounds',1507)
+              if(offset>bound(base).or.length>bound(base))call borrow_error(i,'borrow exceeds parent bounds',1607)
+              if(offset>=0.and.length>bound(base)-offset)call borrow_error(i,'borrow exceeds parent bounds',1607)
             end if
             bound(i)=length;parent(i)=loan(base)
             if(offset>=0)then
@@ -324,35 +324,35 @@
             ! live owner must already have a cleanup on the error path.
             pending=live_count
             if(root(a)==a.and.state(a)==local.and.v(a)%op=='call')pending=pending-1
-            if(pending/=0)call borrow_error(i,'try may exit before release, register a defer first',1505)
+            if(pending/=0)call borrow_error(i,'try may exit before release, register a defer first',1605)
           end if
           if(kind(a)>0)call ensure_live(a,i)
           if(v(i)%op=='member'.and.kind(a)>0.and..not.is_result_node(a))then
-            if(kind(a)==buffer.and.aux(i)==1)call borrow_error(i,'raw storage handles cannot be extracted or sent',1504)
-            if(kind(a)==view.and.aux(i)==1)call borrow_error(i,'a view cannot recover its owner',1504)
+            if(kind(a)==buffer.and.aux(i)==1)call borrow_error(i,'raw storage handles cannot be extracted or sent',1604)
+            if(kind(a)==view.and.aux(i)==1)call borrow_error(i,'a view cannot recover its owner',1604)
           end if
           if(kind(i)>0)then
             root(i)=root(a);bound(i)=bound(a);offset_of(i)=offset_of(a)
-            if(root(i)==0)call borrow_error(i,'cannot identify resource origin',1506)
+            if(root(i)==0)call borrow_error(i,'cannot identify resource origin',1606)
           end if
         case('setret')
           if(aux(i)/=0)then
-            if(kind(a)>0)call borrow_error(i,'storage cannot cross an untyped return boundary',1501)
+            if(kind(a)>0)call borrow_error(i,'storage cannot cross an untyped return boundary',1601)
             cycle
           end if
           if(kind(a)>0.and.v(a)%op/='result_err')then
-            if(kind(a)==view)call borrow_error(i,'a borrowed View cannot escape its owner',1501)
+            if(kind(a)==view)call borrow_error(i,'a borrowed View cannot escape its owner',1601)
             call ensure_live(a,i)
             r=root(a)
-            if(state(r)/=local.or.scope_at(r)/=d)call borrow_error(i,'cannot return a borrowed or deferred owner',1501)
+            if(state(r)/=local.or.scope_at(r)/=d)call borrow_error(i,'cannot return a borrowed or deferred owner',1601)
             state(r)=released;live_count=live_count-1
           end if
-          if(live_count/=0)call borrow_error(i,'return leaves a local owner without cleanup',1505)
+          if(live_count/=0)call borrow_error(i,'return leaves a local owner without cleanup',1605)
         case default
-          if(kind(i)>0)call borrow_error(i,'cannot prove storage provenance through this expression',1506)
+          if(kind(i)>0)call borrow_error(i,'cannot prove storage provenance through this expression',1606)
         end select
       end do
-      if(live_count/=0)call borrow_error(last,'missing release or ownership transfer',1505)
-      if(d/=0)call borrow_error(last,'unbalanced storage scope',1506)
+      if(live_count/=0)call borrow_error(last,'missing release or ownership transfer',1605)
+      if(d/=0)call borrow_error(last,'unbalanced storage scope',1606)
     end subroutine
   end subroutine

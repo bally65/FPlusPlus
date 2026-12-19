@@ -371,9 +371,10 @@
     case('tensor_init')
       d=tensor_params(b,r,where)
       if(a>0)then
-        call put('if(tensor_count('//d//','//where//')/=size('//x//'))call fpp_error("reshape changes element count",'//where//')')
+        call put('call tensor_reshape('//name(i)//','//d//','//str(p)//',size('//x//'),'//where//')')
+      else
+        call put('call tensor_allocate('//name(i)//','//d//','//str(p)//','//where//')')
       end if
-      call put('call tensor_allocate('//name(i)//','//d//','//str(p)//','//where//')')
       select case(text_of(i)%text)
       case('reshape')
         call put(z//'(:)='//x//'(:)')

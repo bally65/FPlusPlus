@@ -10,7 +10,7 @@ FPP_FRONT_CHECKS=1 python3 conformance/m1/borrow/verify.py --modes cpu debug
 python3 conformance/m1/language/verify_cleanup.py --modes cpu debug
 ```
 
-The third command must exit 1 with FPP1501. The same source under `--system` alone checks that stale views cannot access a recycled allocation at runtime. Extend `--modes` with `llvm incremental lto` on a suitable Apple Silicon host.
+The third command must exit 1 with FPP1601. The same source under `--system` alone checks that stale views cannot access a recycled allocation at runtime. Extend `--modes` with `llvm incremental lto` on a suitable Apple Silicon host.
 
 ## Scope of the guarantee
 
@@ -23,12 +23,12 @@ The [Fortran checker](../../../compiler/fxx/src/borrow_check.inc) runs on the ty
 
 | Code | Diagnostic class |
 | --- | --- |
-| FPP1501 | Storage escape, aggregate or capture |
-| FPP1502 | Use after release or transfer |
-| FPP1503 | Release of a parameter, a deferred owner or a released owner |
-| FPP1504 | Untrusted storage constructor, raw access, module or handle |
-| FPP1505 | Missing cleanup or propagation before release |
-| FPP1506 | Unproven origin, control flow or analysis limit |
-| FPP1507 | Constant borrow outside parent bounds |
-| FPP1508 | Writable ranges overlap or disjointness cannot be proved |
-| FPP1509 | Unsupported deferred argument, indirect call or task transfer |
+| FPP1601 | Storage escape, aggregate or capture |
+| FPP1602 | Use after release or transfer |
+| FPP1603 | Release of a parameter, a deferred owner or a released owner |
+| FPP1604 | Untrusted storage constructor, raw access, module or handle |
+| FPP1605 | Missing cleanup or propagation before release |
+| FPP1606 | Unproven origin, control flow or analysis limit |
+| FPP1607 | Constant borrow outside parent bounds |
+| FPP1608 | Writable ranges overlap or disjointness cannot be proved |
+| FPP1609 | Unsupported deferred argument, indirect call or task transfer |

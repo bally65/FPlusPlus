@@ -565,7 +565,7 @@ def cache_results():
                 "32 alternating checks","14 units","five rejected internal module records",
                 "cached syntax","compiler, REPL, package resolver and language server")),"missing cache tests")
     for r in rows(QA/"coverage/clients.csv"):
-        require(sha(ROOT/"compiler/fxx/tests"/r["client"])==r["sha256"] and int(r["passed"])>0,r["client"])
+        require(sha(preview_input("compiler/fxx/tests/"+r["client"]))==r["sha256"] and int(r["passed"])>0,r["client"])
     for name in ("intel","linux-aarch64","linux-x86_64"):
         record=(RESULTS/"platform"/("cache-"+name+".log")).read_text()
         require("PASS verified tool directory" in record and "standalone compiler" in record,name)
@@ -581,7 +581,7 @@ def cache_results():
             require(info["trials"]==10 and info["flags"]==["--locked","--offline","--incremental","--jobs","4","--stats"],
                     "module comparison settings")
             for relative,digest in info["tool_inputs"].items():
-                require(sha(preview_driver if relative=="compiler/fxx/fpp" else ROOT/relative)==digest,relative)
+                require(sha(preview_input(relative))==digest,relative)
             initial=json.loads((base/"initial.json").read_text())
             require(initial["compiled"]==114 and initial["text_sha"]==info["reference_sha"] and
                     initial["fp64"]==initial["reference"] and initial["affected_values"]==0,"reference program")

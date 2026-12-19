@@ -131,6 +131,7 @@ case $mode in
     print '  run or build SOURCE --llvm               CPU via Flang, opt, llc'
     print '  adaptive SOURCE --weights W.bin -o NEW_DIR    tuned FP32 matrix multiply'
     print '  hybrid SOURCE --weights W.bin -o NEW_DIR'
+    print '  emit SOURCE --llvm     Fortran with the Flang target ABI for instrumentation'
     print '  emit: Fortran source     llvm: full program via Flang'
     print '  kernel: C ABI Fortran    ir: fused pointwise LLVM IR'
     print '  build: native binary     run: compile then execute [-- arg1 arg2 ...]'
@@ -317,7 +318,7 @@ if (( debug ));then
   backend=cpu
 fi
 if (( jit )); then
-  [[ ( $mode == build || $mode == run ) && $backend != gpu ]] || exit 2
+  [[ ( $mode == build || $mode == run || $mode == emit ) && $backend != gpu ]] || exit 2
   backend=cpu
 fi
 if [[ -n "$symbols" ]];then
@@ -545,6 +546,9 @@ if [[ $mode != build && $mode != run ]]; then
 fi
 flags=(-O3 -fno-fast-math -ffp-contract=off -J "$tmp")
 if ((debug));then flags=(-O0 -g -fcheck=all -ftrapv -ffp-contract=off -J "$tmp");fi
+if [[ -n ${FPP_M1:-} && $jit == 0 && ${fc:t} == (gfortran|gfortran-<->) ]];then
+  flags+=(-fno-unsafe-math-optimizations -frounding-math -fsignaling-nans -fprotect-parens)
+fi
 if [[ $backend == sme_host ]]; then
   export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-27.2}
   sme_objects=()
