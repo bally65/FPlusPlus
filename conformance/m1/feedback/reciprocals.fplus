@@ -1,0 +1,9 @@
+n=int_arg(1,50000000)
+assert n>0
+s=f64(0)
+start=monotime()
+for j: i64 in range(n):
+    x=f64(j+1)
+    s=s+f64(1)/(x*x)
+elapsed=monotime()-start
+print(s,elapsed)

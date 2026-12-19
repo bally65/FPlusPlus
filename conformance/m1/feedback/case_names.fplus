@@ -1,0 +1,9 @@
+T=int_arg(1,1)
+t=T+1
+P=t+1
+p=P+1
+L=p+1
+l=L+1
+K=l+1
+k=K+1
+print(T,t,P,p,L,l,K,k)

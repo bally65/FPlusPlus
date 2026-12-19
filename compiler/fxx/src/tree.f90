@@ -10,7 +10,7 @@ module tree
   integer :: maxarg,max_rank,text_cap,container_cap,max_identifier,max_fields,max_params,max_power
   logical::system_mode=.false.,flang_arm_abi=.false.
   logical :: separate=.false.
-  logical :: deny_unsafe=.false.,array_preview=.false.
+  logical :: deny_unsafe=.false.,array_preview=.false.,stable_output=.false.
   logical :: checking=.false.,auditing=.false.,session=.false.,save_frame=.false.,sme_host=.false.
   integer,allocatable::sme_src(:),sme_code(:)
   type frame_info

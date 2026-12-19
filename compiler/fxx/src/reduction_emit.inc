@@ -10,6 +10,19 @@
       if(.not.v(i)%live.or.v(i)%op/='tensor_reduce')cycle
       if(text_of(i)%text/='sum'.and.text_of(i)%text/='mean')cycle
       k=v(i)%a;next_value=i
+      ! A one-use contiguous f32 -> f64 widening cannot fail on a value.
+      ! Keep the producer in storage. Widen only the element being added,
+      ! preserving the selected accumulation order without a second tensor.
+      if(v(k)%op=='tensor_unary'.and.v(k)%refs==1.and.v(k)%origin==v(i)%origin)then
+        a=v(k)%a
+        if(text_of(k)%text=='f64'.and.v(k)%prec==8.and.v(a)%prec==4.and.v(a)%material)then
+          if(is_dynamic(a).and.k==i-1.and.v(i)%prec==8)then
+            v(k)%material=.false.
+            fused_maps=fused_maps+1
+            cycle
+          end if
+        end if
+      end if
       do level=1,6
         if(k<=0.or.k>=next_value)exit
         if(v(k)%op/='tensor_bin'.or.v(k)%refs/=2)exit
@@ -45,6 +58,11 @@
     integer k,n,chain(6),left,right,m
     character(:),allocatable::s,op
     k=a;n=0
+    if(v(a)%op=='tensor_unary'.and..not.v(a)%material)then
+      base=v(a)%a
+      s='real('//buffer_name(base)//'('//ix//'),8)'
+      return
+    end if
     do while(v(k)%op=='tensor_bin'.and..not.v(k)%material)
       n=n+1
       if(n>size(chain))call fail('internal map reduction depth')

@@ -214,7 +214,7 @@ contains
   recursive integer function expr(minp,bp)result(k)
     integer,intent(in)::minp
     integer,optional,intent(in)::bp
-    integer levelbp,zero,one,truth,lhs
+    integer levelbp,zero,one,truth,lhs,op_column,after_rhs
     logical named_axis,named_lanes
     integer::a,b,j,m,pr,t,pwr,base,ca,cb
     integer,allocatable::args(:),sub(:)
@@ -423,14 +423,16 @@ contains
     c=next()
     if(c=='*'.and.idx<len(line(ln)%text))then
       if(line(ln)%text(idx:idx+1)=='**')then
-        idx=idx+2
-        b=expr(3);pwr=whole(b,.false.)
+        op_column=idx;idx=idx+2
+        b=expr(3);after_rhs=idx;idx=op_column
+        pwr=whole(b,.false.)
         if(pwr>max_power)call fail('power must be between 1 and FPP_MAX_POWER='//str(max_power))
         if(v(k)%ty<0.and..not.is_dynamic(k))call fail('power requires numbers')
         base=k
         do j=2,pwr
           k=binary('*',k,base)
         end do
+        idx=after_rhs
       end if
     end if
     do
@@ -438,30 +440,31 @@ contains
       if(index('+-*/@%',c)==0)exit
       pr=merge(1,2,index('+-',c)>0)
       if(pr<minp)exit
-      id=c;idx=idx+1
+      op_column=idx;id=c;idx=idx+1
       if(c=='/'.and.idx<=len(line(ln)%text))then
         if(line(ln)%text(idx:idx)=='/')then
           idx=idx+1;id='//'
         end if
       end if
-      b=expr(pr+1)
+      b=expr(pr+1);after_rhs=idx;idx=op_column
       if(c=='@')then
         k=mat_node(k,b)
       else
         k=binary(id,k,b)
       end if
+      idx=after_rhs
     end do
     if(minp==1.and.levelbp<=3)then
       c=next()
       if(index('=<>!',c)>0)then
-        id=c;idx=idx+1
+        op_column=idx;id=c;idx=idx+1
         if(idx<=len(line(ln)%text))then
           if(line(ln)%text(idx:idx)=='=')then
             id=id//'=';idx=idx+1
           end if
         end if
         if(id=='='.or.id=='!')call fail('expected == or !=')
-        b=expr(1,4)
+        b=expr(1,4);after_rhs=idx;idx=op_column
         if(v(k)%ty==ptr_kind.or.v(b)%ty==ptr_kind)call fail('test a pointer with is_null')
         if(is_store(k).or.is_store(b))call fail('collections cannot be compared directly')
         if(is_record(k))then
@@ -480,6 +483,7 @@ contains
             k=add(node(op='cmp'//id,a=ca,b=cb,prec=max(4,v(ca)%prec,v(cb)%prec),d=sub))
           end if
         end if
+        idx=after_rhs
       end if
     end if
 140 if(minp==1.and.levelbp<=2)then

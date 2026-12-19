@@ -4,5 +4,6 @@ subroutine fpp_error(message,line)
   integer,intent(in)::line
   write(error_unit,'(a,i0)') "F++ "//message//" at line ",line
   call fpp_traceback(line)
-  error stop 1
+  flush(error_unit)
+  stop 1,quiet=.true.
 end subroutine

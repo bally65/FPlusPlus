@@ -1,0 +1,4 @@
+n=int_arg(1,40)
+for i in range(n):
+    if i < n - 1:
+        print(i)

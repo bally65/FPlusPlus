@@ -55,6 +55,8 @@ program compiler
   deny_unsafe=rc==0.and.system_option=='1'
   call get_environment_variable('FPP_ARRAY_PREVIEW',system_option,status=rc)
   array_preview=rc==0.and.system_option=='1'
+  call get_environment_variable('FPP_STABLE_OUTPUT',system_option,status=rc)
+  stable_output=rc==0.and.system_option=='1'
   call initialize_tree()
   call parse()
   if(auditing)then

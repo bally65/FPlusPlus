@@ -20,6 +20,36 @@
     end if
   end function
 
+  subroutine print_number(id,expression,more)
+    integer,intent(in) :: id
+    character(*),intent(in) :: expression
+    logical,intent(in) :: more
+    character(:),allocatable :: edit,tail
+    if(.not.stable_output)then
+      if(more)then
+        call put("write(*,'(1x,g0,1x)',advance='no') "//expression)
+      else
+        call put("print *, "//expression)
+      end if
+      return
+    end if
+    ! Explicit decimal point, nearest rounding and exponent width. 9 and
+    ! 17 significant digits allow exact finite binary32/64 round trips.
+    if(v(id)%ty>0.or.(v(id)%op=='const'.and.v(id)%prec==0))then
+      edit='i0'
+    else if(v(id)%prec==8)then
+      edit='es24.16e3'
+    else
+      edit='es16.8e3'
+    end if
+    tail=''
+    if(more)then
+      edit=edit//',1x'
+      tail=",advance='no'"
+    end if
+    call put("write(*,'(dp,rn,ss,*(1x,"//edit//"))'"//tail//") "//expression)
+  end subroutine
+
   function filepath(i)result(s)
     integer,intent(in)::i
     character(:),allocatable::s
@@ -57,7 +87,7 @@
           s='max(1,'//name(a)//'%dims('//str(axes(a))//'))'
         end if
         call put('do i=0,size('//buffer_name(a)//')-1,'//s)
-        call put('print *, '//buffer_name(a)//'(i:i+'//s//'-1)')
+        call print_number(a,buffer_name(a)//'(i:i+'//s//'-1)',aux(i)>0)
         call put('end do')
         return
       end if
@@ -69,23 +99,19 @@
           call put("write(*,'(a)') "//ref(a))
         end if
       else if(aux(i)>0)then
-        call put("write(*,'(1x,g0,1x)',advance='no') "//ref(a))
+        call print_number(a,ref(a),.true.)
       else if(h>=2)then
         call put('do i=0,'//str(v(a)%n-1)//','//str(v(a)%d(h)))
-        call put('print *, '//name(a)//'(i:i+'//str(v(a)%d(h)-1)//')')
+        call print_number(a,name(a)//'(i:i+'//str(v(a)%d(h)-1)//')',.false.)
         call put('end do')
       else
-        call put('print *, '//ref(a))
+        call print_number(a,ref(a),.false.)
       end if
     case('assertion')
       s='('//ref(a)//'==0)'
       if(v(a)%d(1)>0)s='any('//s//')'
       if(is_dynamic(a))s='any('//buffer_name(a)//'==0)'
-      if(nproc>0)then
-        call put('if('//s//')call fpp_error("assertion failed",'//location(i)//')')
-      else
-        call put('if('//s//')error stop "F++ assertion failed at line '//str(source_line(ln))//'"')
-      end if
+      call put('if('//s//')call fpp_error("assertion failed",'//location(i)//')')
     case('branch')
       call put('if('//ref(a)//'/=0)then')
     case('otherwise')
@@ -156,10 +182,11 @@
   end function
 
   subroutine io_helpers()
-    logical uses_int,uses_text
+    logical uses_int,uses_text,needs_errors
+    needs_errors=any(v(:nn)%op=='assertion')
     uses_text=any(v(:nn)%ty<0)
     uses_int=any(v(:nn)%ty>0).or.uses_text
-    if(.not.split_trig.and..not.session.and.nproc==0.and..not.uses_int.and..not.any(use_seven).and. &
+    if(.not.needs_errors.and..not.split_trig.and..not.session.and.nproc==0.and..not.uses_int.and..not.any(use_seven).and. &
         .not.any(v(:nn)%op=='arg'.or.v(:nn)%op=='csv'.or.v(:nn)%op=='save'.or.v(:nn)%op=='rangestart'))return
     call put('contains')
     if(uses_ffi)call ffi_helpers()
@@ -167,7 +194,7 @@
     if(split_trig)call runtime_part('trig.inc')
     if(watchpoints)call runtime_part('watch.inc')
     if(profiling)call runtime_part('profile.inc')
-    if(uses_int.or.nproc>0.or.watchpoints)then
+    if(uses_int.or.nproc>0.or.watchpoints.or.needs_errors)then
       call traceback_body()
       call runtime_part('errors.inc')
     end if

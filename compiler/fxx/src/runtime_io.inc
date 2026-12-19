@@ -57,6 +57,32 @@
     integer,intent(in)::i
     character(*),intent(in)::x,y
     character(:),allocatable::s,tail
+    integer b,width,bits,count
+    ! A scalar literal has no effects. Only valid shifts bypass the dynamic
+    ! check. In particular, an unreachable invalid count must not trap here.
+    if(v(i)%op=='iop'.and.aux(i)>=9.and.aux(i)<=11)then
+      b=v(i)%b;width=mod(v(i)%ty,16);bits=8*width;count=-1
+      if(v(b)%op=='iconst')then
+        if(v(b)%ival>=0.and.v(b)%ival<bits)count=int(v(b)%ival)
+      else if(v(b)%op=='const'.and.v(b)%prec==0)then
+        if(v(b)%x>=0.and.v(b)%x<bits)count=int(v(b)%x)
+      end if
+      if(count>=0)then
+        if(v(i)%ty>16)then
+          ! The internal unsigned representation has zero high bits.
+          s='shiftr(int('//x//',16),'//str(count)//')'
+          if(aux(i)==9)s='ibits(shiftl(int('//x//',16),'//str(count)//'),0,'//str(bits)//')'
+        else
+          select case(aux(i))
+          case(9);s='shiftl'
+          case(10);s='shiftr'
+          case(11);s='shifta'
+          end select
+          s=s//'(int('//x//','//str(width)//'),'//str(count)//')'
+        end if
+        return
+      end if
+    end if
     if(v(i)%ty>16)then
       tail=','//str(v(i)%ty-16)//','//location(i)//')'
       select case(v(i)%op)

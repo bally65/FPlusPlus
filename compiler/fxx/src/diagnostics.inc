@@ -42,5 +42,5 @@
       write(error_unit,'(a)')trim(line(ln)%text)
       write(error_unit,'(a)')repeat(' ',min(linecap,max(0,idx-1)))//'^'
     end if
-    stop 1
+    stop 1,quiet=.true.
   end subroutine

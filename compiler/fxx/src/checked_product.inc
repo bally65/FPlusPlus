@@ -5,7 +5,7 @@
     integer i,j
     character(8) setting
     integer rc
-    checked_end=0
+    checked_end=0;count_last=0
     if(allocated(last_read))deallocate(last_read)
     if(library.or.session.or.profiling.or.watchpoints.or.export_module)return
     if(.not.any(v(1:nn)%ty==-13))return
@@ -29,6 +29,8 @@
   subroutine generate(i)
     integer,intent(in) :: i
     if(allocated(last_read).and.checked_end==0.and.v(i)%op=="rangestart")call open_checked_product(i)
+    if(i>count_last-5.and.i<=count_last)return
+    if(emit_checked_count(i))return
     call generate_node(i)
     if(i==checked_end)then
       call put("end if ! checked i32 matrix")

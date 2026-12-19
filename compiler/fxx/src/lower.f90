@@ -3,10 +3,10 @@ module lower
   implicit none
   integer::unit,gu,ng,leaves(16),nl,ops,current_first=1,unit_offset=0
   integer,allocatable :: last_read(:)
-  integer :: checked_end=0
+  integer :: checked_end=0,count_last=0
   logical::eligible,split_trig
   logical::gnu_signed_lowering=.false.
-  logical,allocatable :: read_only(:)
+  logical,allocatable :: read_only(:),emit_body(:)
   integer,allocatable::fixed_text(:),destination(:)
   integer::map_h,map_w,period,fused_maps=0
 contains
@@ -533,6 +533,7 @@ contains
       call put('end if')
       call put('end block')
   end subroutine
+  include 'count_emit.inc'
   include 'checked_product.inc'
   subroutine generate_node(i)
     integer,intent(in)::i
@@ -812,6 +813,7 @@ contains
     call plan_text_joins()
     call plan_destinations()
     call plan_checked_products()
+    call plan_bodies()
     open(newunit=gu,file=device,status='replace')
     if(separate)then
       open(newunit=unit,file=host//'.api.f90',status='replace')

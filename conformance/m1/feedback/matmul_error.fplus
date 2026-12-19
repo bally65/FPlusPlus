@@ -1,0 +1,4 @@
+a = zeros(3,2)
+b = zeros(4,3)
+c = a @ b
+print(c)

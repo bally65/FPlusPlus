@@ -225,6 +225,8 @@ print(sum(x*f64(0.5)+f64(1),lanes=8))
 
 需要逐位元重現時，請把加總順序列入數值契約。以 `[1e16,1,-1e16,1]` 為例，循序加總得到 1，兩路得到 2。參見[逐位驗證](tests/v14/lanes.py)、[NumPy 軸向對照](tests/v14/axis.py)與[建置及執行成本](../../benchmarks/tradeoffs/README.md)。
 
+**大陣列的 FP32 誤差**　累積值到 2²³ 時，0.5 可能在每次加法時都被捨去。先用 `sum(f64(x))` 把元素轉成 FP64 再累加。`f64(sum(x))` 已經太晚。`sum(x,lanes=32)` 可降低某些輸入的誤差，但不能保證消除抵銷或捨入誤差。參見 [1,677 萬項反例](../../conformance/m1/feedback/sum32.fplus)。
+
 ## 限制原生介面
 
 `./fpp check SOURCE --deny-unsafe` 會檢查載入的模組及尚未呼叫的函式。`unsafe extern`、`unsafe export` 或 `unsafe_bytes` 會產生 FPP1404。命令列禁止同時指定 `--link`。這個限制會拒絕含原生宣告的系統模組。一般檔案操作仍可使用，執行來源不明的程式仍需要作業系統隔離。

@@ -1,0 +1,10 @@
+atoms=dict[str,i32]()
+atoms["氫"]=i32(1)
+atoms["碳"]=i32(6)
+atoms["氧"]=i32(8)
+sample="氧氫碳"
+assert len(sample)==3 and byte_len(sample)==9
+parts="氧::氫::碳".split("::")
+assert len(parts)==3 and parts[0]==sample[0]
+assert "".join(parts)==sample
+print(sample[::-1],atoms[parts[0]]+atoms[parts[1]]+atoms[parts[2]],len(sample),byte_len(sample))

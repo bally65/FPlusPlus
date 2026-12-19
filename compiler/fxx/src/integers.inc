@@ -51,6 +51,10 @@
   subroutine fit_scalar(k,width)
     integer,intent(in)::k,width
     if(v(k)%ty==width)return
+    if(v(k)%op=='iterator'.and.v(k)%ty==0.and.width==8)then
+      if(allocated(text_of(k)%text))call fail('incompatible types, range defaults to f64. Try for '// &
+        text_of(k)%text//': i64 in range(...)',1201)
+    end if
     if(v(k)%ty==0.and.v(k)%prec==0.and.width>0)then
       if(int_fits(int(v(k)%x,int64),width))return
     end if

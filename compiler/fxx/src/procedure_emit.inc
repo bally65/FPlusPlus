@@ -16,11 +16,42 @@
       call put(name(i)//'=func'//str(aux(i))//'('//depth//args//')')
     end if
   end subroutine
+  subroutine plan_bodies()
+    ! All declarations and bodies have already been checked. Keep the full
+    ! set whenever a procedure can be reached through another entry point,
+    ! an indirect call, a different compilation unit or a source observer.
+    integer,allocatable :: queue(:)
+    integer first,last,head,tail,i,h
+    if(allocated(emit_body))deallocate(emit_body)
+    allocate(emit_body(nproc));emit_body=.true.
+    if(nproc==0.or.library.or.checking.or.separate.or.session.or.export_module)return
+    if(profiling.or.watchpoints.or.uses_ffi.or.any(procs(:nproc)%foreign))return
+    if(any(v(:nn)%op=='invoke_fn'.or.v(:nn)%op=='fnvalue'))return
+    allocate(queue(nproc));emit_body=.false.
+    first=1;last=main_end;head=1;tail=0
+    do
+      do i=first,last
+        if(v(i)%op/='call'.and.v(i)%op/='deferred')cycle
+        h=aux(i)
+        if(h<1.or.h>nproc)then
+          emit_body=.true.
+          return
+        end if
+        if(emit_body(h))cycle
+        tail=tail+1;queue(tail)=h;emit_body(h)=.true.
+      end do
+      if(head>tail)exit
+      h=queue(head);head=head+1
+      first=procs(h)%first;last=procs(h)%last
+    end do
+  end subroutine
+
   subroutine procedure_bodies(file_id)
     integer,intent(in),optional::file_id
     integer h,i
     character(:),allocatable::args,head
     do h=1,nproc
+      if(.not.emit_body(h))cycle
       associate(spec=>procs(h))
         if(present(file_id))then
           if(owner(spec%header)/=file_id)cycle
