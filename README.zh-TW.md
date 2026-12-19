@@ -23,7 +23,7 @@ print(energy([3, 4]))
 
 上面的[程式](compiler/fxx/samples/quick.fplus)會輸出兩列矩陣 `22 28`、`49 64` 和兩個平方和 `91`、`25`。
 
-**[下載完整整合包](https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/FPlusPlus-1.4.0-preview12-bundle.zip)**　解壓後開啟 `START-HERE.md`。下載包保留第 12 版的原始 M5 紀錄。主分支另有 GNU Fortran 13 的 CUDA 相容性修正與後續雲端驗證。這是預覽版。
+**[下載雲端補驗版原始碼](https://github.com/bally65/FPlusPlus/archive/1a59f2197210691ce689554ce4e6864a8e873607.zip) · [下載原始完整整合包](https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/FPlusPlus-1.4.0-preview12-bundle.zip)**　完整整合包解壓後可開啟 `START-HERE.md`。整合包保留第 12 版的原始 M5 紀錄。主分支另有 GNU Fortran 13 的 CUDA 相容性修正與後續雲端驗證。這是預覽版。
 
 ## Apple M5 實測
 
@@ -39,8 +39,8 @@ print(energy([3, 4]))
 
 ## 實際跑過哪些硬體
 
-- **Apple M5**　[38 組測試](compiler/fxx/results/v14/acceptance.log)通過。[三裝置追蹤](benchmarks/results/ai/heterogeneous/wide/trace/cpu_summary.csv)在 672 批的 GPU 與 ANE 硬體重疊期間取樣到 CPU 工作。頁首展示其中一批。
-- **Windows、Linux、macOS**　[六組託管主機測試](https://github.com/bally65/FPlusPlus/actions/runs/50449305759)全數通過。每種系統都測了 x86-64 和 ARM64，驗證 CPU 建置、執行與純量自舉。
+- **Apple M5**　[38 組測試](docs/results/m5-1a59f21.json)通過。[三裝置追蹤](benchmarks/results/ai/heterogeneous/wide/trace/cpu_summary.csv)在 672 批的 GPU 與 ANE 硬體重疊期間取樣到 CPU 工作。頁首展示其中一批。
+- **Windows、Linux、macOS**　[六組託管主機測試](https://github.com/bally65/FPlusPlus/actions/runs/50451870171)全數通過。每種系統都測了 x86-64 和 ARM64，驗證 CPU 建置、執行與純量自舉。
 - **NVIDIA Tesla T4**　[Colab 實測](docs/cloud.zh-TW.md)以 1,000 筆合成影像跑十輪，778 萬個 FP32 值逐位元比對零差異。另一組 30 次配對中，共用 CUDA 環境相對十次分開呼叫的中位加速為 9.12×。[在專用 GPU 執行階段重跑](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb)，完成或失敗時會釋放執行階段。
 - **發行驗證**　[GitHub 簽署聲明](https://github.com/bally65/FPlusPlus/actions/runs/50449564463)涵蓋十個下載檔的核對與來源 SPDX 清單。[48 項中有 47 項](docs/FPlusPlus_General_Language_Review.md)在所列範圍達標，獨立審查和外部採用仍待證明。
 

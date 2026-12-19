@@ -1,0 +1,476 @@
+{
+  "source": "1a59f2197210691ce689554ce4e6864a8e873607",
+  "source_manifest_sha256": "4efd0c2f56791adcf631e0e079defc3b5c8ca5378d33a76d8e5593be601f9130",
+  "host": "Apple M5",
+  "arch": "arm64",
+  "memory_gib": 32,
+  "macOS": "27.2.1",
+  "begin_utc": "2026-12-19T06:00:45Z",
+  "end_utc": "2026-12-19T06:21:39Z",
+  "invocation": "ci/verify.sh m5 NEW_FOLDER",
+  "macosx_deployment_target": "27.2",
+  "note": "All stage summaries from a clean HTTPS checkout after a successful manifest check. The local output directory line was removed from core.log. The new matrix experiment and earlier training and power measurements are separate.",
+  "stages": {
+    "boundary": {
+      "status": "PASS",
+      "lines": [
+        "PASS source location, strings, comments, unused body, direct and transitive imports, separate cache keys",
+        "PASS explicit link refusal, locked package check and cache separation",
+        "PASS verified ordinary, JSON, tensor and bootstrap programs"
+      ]
+    },
+    "scopes": {
+      "status": "PASS",
+      "lines": [
+        "PASS modules with deliberate name collisions",
+        "PASS scopes with deliberate name collisions",
+        "PASS 5 scope and alias rejections"
+      ]
+    },
+    "cache": {
+      "status": "PASS",
+      "lines": [
+        "PASS live args, equal-size equal-mtime edit, budget, error location, damage, symlink and removal",
+        "PASS added and removed standard library shadow",
+        "geometry-1.1.0.fpk",
+        "distances-1.0.1.fpk",
+        "resolved 2 packages, choices 2",
+        "PASS lock and vendored content checked even on project hit"
+      ]
+    },
+    "core": {
+      "status": "PASS",
+      "lines": [
+        "PASS compiler",
+        "PASS control",
+        "PASS language14",
+        "PASS types",
+        "PASS ai",
+        "PASS interop",
+        "PASS system",
+        "PASS compatibility",
+        "PASS scopes",
+        "PASS parallel",
+        "PASS snapshot",
+        "PASS host_tools",
+        "PASS reproducible",
+        "PASS packages",
+        "PASS server_lsp",
+        "PASS debugger",
+        "PASS bootstrap",
+        "PASS seed_tools",
+        "PASS range64",
+        "PASS native_tensor",
+        "PASS safety_policy",
+        "PASS strings",
+        "PASS axis",
+        "PASS lanes",
+        "PASS strides",
+        "PASS scientific",
+        "PASS science",
+        "PASS math",
+        "PASS cli",
+        "PASS project",
+        "PASS templates",
+        "PASS ptx",
+        "PASS services",
+        "PASS vector",
+        "PASS reductions",
+        "PASS metal",
+        "PASS cache",
+        "PASS adaptive",
+        "38 passed, 0 failed"
+      ]
+    },
+    "manuals": {
+      "status": "PASS",
+      "lines": [
+        "PASS compiler/fxx/LANGUAGE.md Strings, iteration and JSON access",
+        "PASS compiler/fxx/LANGUAGE.zh-TW.md 文字欄位、走訪與 JSON",
+        "PASS compiler/fxx/LANGUAGE.md Axis selection and summation order",
+        "PASS compiler/fxx/LANGUAGE.zh-TW.md 按軸歸約與加總順序",
+        "PASS docs/runtime.md 借用範圍與自動清理",
+        "PASS cpu observations with LF and CRLF, eight corruptions rejected",
+        "PASS llvm observations with LF and CRLF, eight corruptions rejected"
+      ]
+    },
+    "differential": {
+      "status": "PASS",
+      "lines": [
+        "cpu JSON PASS 245 accepted and serialized 86 rejected 1303 pointers 2fed43b4cbe575509512c8b9eb8a6678e45f2b836ff30734594ee0ea8547a3af",
+        "cpu arrays PASS 248 assertions eb8ba3d006aaf9d6433721f2469ea51613b42cfa35a8755e80e0178757bc143b",
+        "cpu runtime PASS 248 assertions dab665e83e76e2797c2c47b9e514db16a4a25ef7f1c5a5704553cc6cfce89718",
+        "cpu integers PASS 1152 assertions 64fa79b4e07808bcca7e26ad6cbd8ff6a40573b2324c7230d1c994fe485ede46",
+        "llvm JSON PASS 245 accepted and serialized 86 rejected 1303 pointers 2fed43b4cbe575509512c8b9eb8a6678e45f2b836ff30734594ee0ea8547a3af",
+        "llvm arrays PASS 248 assertions eb8ba3d006aaf9d6433721f2469ea51613b42cfa35a8755e80e0178757bc143b",
+        "llvm runtime PASS 248 assertions dab665e83e76e2797c2c47b9e514db16a4a25ef7f1c5a5704553cc6cfce89718",
+        "llvm integers PASS 1152 assertions 64fa79b4e07808bcca7e26ad6cbd8ff6a40573b2324c7230d1c994fe485ede46"
+      ]
+    },
+    "generated": {
+      "status": "PASS",
+      "lines": [
+        "checked 1000 inputs",
+        "checked 2000 inputs",
+        "checked 3000 inputs",
+        "checked 4000 inputs",
+        "checked 5000 inputs",
+        "checked 6000 inputs",
+        "checked 7000 inputs",
+        "checked 8000 inputs",
+        "checked 9000 inputs",
+        "checked 10000 inputs",
+        "PASS 5000 positive and 5000 negative cases",
+        "PASS executable batch 1 seeds 142000 through 142031",
+        "PASS executable batch 2 seeds 142032 through 142063",
+        "PASS executable batch 3 seeds 142064 through 142095",
+        "PASS executable batch 4 seeds 142096 through 142127",
+        "PASS executable batch 5 seeds 142128 through 142159",
+        "PASS executable batch 6 seeds 142160 through 142191",
+        "PASS executable batch 7 seeds 142192 through 142223",
+        "PASS executable batch 8 seeds 142224 through 142255",
+        "PASS executable batch 9 seeds 142256 through 142287",
+        "PASS executable batch 10 seeds 142288 through 142319"
+      ]
+    },
+    "coverage": {
+      "status": "PASS",
+      "lines": [
+        "exercised 114 sources 156 translations",
+        "generated cases 220",
+        "PASS instrumented v14/arrays_session.py",
+        "PASS instrumented v14/repl_compare.py",
+        "PASS instrumented quality/safe_source.py",
+        "{'compiler': 'GNU Fortran (Homebrew GCC 16.2.0) 16.2.0', 'gcov': 'gcov (Homebrew GCC 16.2.0) 16.2.0', 'options': ['-std=f2018', '-ffp-contract=off', '-O0', '--coverage'], 'lines': 6754, 'covered': 6246, 'functions': 338, 'called': 303, 'branches': 16370, 'taken': 8716, 'source_files': 55, 'programs': 114, 'translations': 156, 'generated': 220, 'line_percent': 92.47853124074622, 'function_percent': 89.64497041420118, 'branch_percent': 53.24373854612095, 'rules': {'minimum_executable_line_percent': 90, 'minimum_function_percent': 85, 'minimum_taken_branch_percent': 50, 'minimum_distinct_translation_files': 50, 'minimum_successful_programs': 100}, 'passed': True}"
+      ]
+    },
+    "literals": {
+      "status": "PASS",
+      "lines": [
+        "PASS gnu 2048 finite literal bit patterns including signed zeros and subnormals",
+        "PASS llvm 2048 finite literal bit patterns including signed zeros and subnormals",
+        "PASS 9 identical GNU and LLVM host translations"
+      ]
+    },
+    "numerical": {
+      "status": "PASS",
+      "lines": [
+        "PASS checked 350 systems and bands 13970 exact solution elements 12645 swaps 19 guards maximum backward error 6.882119169179783e-16 8d730cee438b723b77f161f225ccfe2ad305355ae172701a7abb90d1d58a269b",
+        "PASS 170 LDL solves, 340 exact residuals and 54 numerical or shape edge cases f117593c2988c282b7c144f2d28d9056bb2ce4de3cd5bf4c817e51092afc84fc",
+        "PASS release 350 systems and bands 13970 exact solution elements 12645 swaps 19 guards maximum backward error 6.882119169179783e-16 8d730cee438b723b77f161f225ccfe2ad305355ae172701a7abb90d1d58a269b",
+        "PASS 170 LDL solves, 340 exact residuals and 54 numerical or shape edge cases f117593c2988c282b7c144f2d28d9056bb2ce4de3cd5bf4c817e51092afc84fc",
+        "PASS bits 350 systems and bands 13970 exact solution elements 12645 swaps 19 guards maximum backward error 6.882119169179783e-16 8d730cee438b723b77f161f225ccfe2ad305355ae172701a7abb90d1d58a269b",
+        "PASS 170 LDL solves, 340 exact residuals and 54 numerical or shape edge cases f117593c2988c282b7c144f2d28d9056bb2ce4de3cd5bf4c817e51092afc84fc"
+      ]
+    },
+    "release": {
+      "status": "PASS",
+      "lines": [
+        "PASS local-example 39 source files 69 packages 136 relationships",
+        "PASS rejected incorrect publisher pin",
+        "PASS rejected publisher identical to preview",
+        "PASS rejected publisher signature for different evidence",
+        "PASS rejected modified publisher signature",
+        "PASS rejected truncated publisher signature",
+        "PASS rejected multiple publisher keys",
+        "PASS offline publisher test fixture and six independent negative controls",
+        "PASS rejected wrong public key",
+        "PASS rejected changed patch",
+        "PASS rejected changed ZIP",
+        "PASS rejected modified snapshot.json",
+        "PASS rejected modified snapshot.sig",
+        "PASS rejected modified source.spdx.json",
+        "PASS rejected unlisted file",
+        "PASS reproducible source inventory and seven negative controls"
+      ]
+    },
+    "sanitizers": {
+      "status": "PASS",
+      "lines": [
+        "OK",
+        "Homebrew clang version 23.1.7",
+        "Homebrew flang version 23.1.7",
+        "C boundary address,undefined",
+        "PASS 100 rounds, 3300 joined tasks, 0 handles, 0 live or retained buffer bytes",
+        "PASS thread_cases address 1806 inserted access checks, 10 runs",
+        "PASS memory_cases address 1399 inserted access checks, 10 runs",
+        "PASS scoped address 1213 inserted access checks, 10 runs",
+        "C boundary thread",
+        "PASS 100 rounds, 3300 joined tasks, 0 handles, 0 live or retained buffer bytes",
+        "PASS thread_cases thread 3609 inserted access checks, 10 runs",
+        "PASS memory_cases thread 2775 inserted access checks, 10 runs",
+        "PASS scoped thread 2727 inserted access checks, 10 runs"
+      ]
+    }
+  },
+  "coverage": {
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "gcov": "gcov (Homebrew GCC 16.2.0) 16.2.0",
+    "options": [
+      "-std=f2018",
+      "-ffp-contract=off",
+      "-O0",
+      "--coverage"
+    ],
+    "lines": 6754,
+    "covered": 6246,
+    "functions": 338,
+    "called": 303,
+    "branches": 16370,
+    "taken": 8716,
+    "source_files": 55,
+    "programs": 114,
+    "translations": 156,
+    "generated": 220,
+    "line_percent": 92.47853124074622,
+    "function_percent": 89.64497041420118,
+    "branch_percent": 53.24373854612095,
+    "rules": {
+      "minimum_executable_line_percent": 90,
+      "minimum_function_percent": 85,
+      "minimum_taken_branch_percent": 50,
+      "minimum_distinct_translation_files": 50,
+      "minimum_successful_programs": 100
+    },
+    "passed": true
+  },
+  "hosts": [
+    {
+      "completed_at": "2026-12-19T06:02:16Z",
+      "conclusion": "success",
+      "head_sha": "1a59f2197210691ce689554ce4e6864a8e873607",
+      "html_url": "https://github.com/bally65/FPlusPlus/actions/runs/50451870171/job/155671628075",
+      "id": 155671628075,
+      "labels": [
+        "macos-15-intel"
+      ],
+      "name": "macOS macos-15-intel",
+      "started_at": "2026-12-19T06:00:37Z",
+      "status": "completed",
+      "checks": [
+        "15.8.3",
+        "GNU Fortran (Homebrew GCC 15.3.0) 15.3.0",
+        "ProductVersion:\t\t15.8.3",
+        "x86_64",
+        "PASS intel",
+        "macOS 15.8.3, host x86_64, target x86_64-apple-darwin24",
+        "PASS x86-64 compiler",
+        "PASS rejected native boundary",
+        "PASS x86-64 control x10",
+        "PASS x86-64 fields x10",
+        "PASS x86-64 integers x10",
+        "PASS x86-64 generic x10",
+        "PASS x86-64 recursive x10",
+        "PASS x86-64 unsigned x10",
+        "PASS x86-64 tensors x10",
+        "PASS x86-64 containers x10",
+        "PASS x86-64 axis x10",
+        "PASS x86-64 lanes x10",
+        "PASS x86-64 tensor_paths x10",
+        "PASS x86-64 science x10",
+        "PASS x86-64 offline packages, parallel build, identical cache hit",
+        "PASS F++ bootstrap subset, identical source from three generations",
+        "PASS signed i64 range",
+        "PASS standalone seed, two regenerated translations match the supplied stage 0",
+        "PASS standalone compiler built x86-64 statistics application",
+        "PASS verified tool directory, legacy file preserved, syntax miss and hit, scalar-to-batch reuse",
+        "PASS macOS Intel CPU host and three x86-64 bootstrap stages"
+      ]
+    },
+    {
+      "completed_at": "2026-12-19T06:01:59Z",
+      "conclusion": "success",
+      "head_sha": "1a59f2197210691ce689554ce4e6864a8e873607",
+      "html_url": "https://github.com/bally65/FPlusPlus/actions/runs/50451870171/job/155671628321",
+      "id": 155671628321,
+      "labels": [
+        "windows-2025"
+      ],
+      "name": "Windows X64",
+      "started_at": "2026-12-19T06:00:37Z",
+      "status": "completed",
+      "checks": [
+        "Microsoft Windows Server 2025",
+        "10.0.26100",
+        "GNU Fortran (Rev7, Built by MSYS2 project) 16.2.0",
+        "Windows OS X64, runner X64, commit 1a59f2197210691ce689554ce4e6864a8e873607",
+        "PASS built F++ CPU launcher and compiler locally",
+        "PASS compiled control from source",
+        "PASS compiled integers from source",
+        "PASS compiled recursive from source",
+        "PASS compiled fields from source",
+        "PASS compiled tensor_paths from source",
+        "PASS compiled axis from source",
+        "PASS compiled lanes from source",
+        "PASS compiled range64 from source",
+        "PASS compiled observations from source",
+        "PASS compiled inspect_observations from source",
+        "PASS i64 above the FP64 integer boundary",
+        "PASS UTF-8 names, counts, means, reversed channel and three i64 identifiers",
+        "PASS Unicode observations and exact identifiers",
+        "PASS rejected unknown name, unsafe extern and existing output",
+        "PASS repeated translation and differing source control",
+        "PASS self-hosted compiler comparison and statistics sum 15",
+        "PASS Windows CPU validation built entirely from sources",
+        "PASS PE fpp.exe 8664",
+        "PASS PE fplus.exe 8664",
+        "PASS PE checks\\observations.exe 8664",
+        "PASS PE checks\\next.exe 8664",
+        "PASS PE checks\\stats.exe 8664",
+        "PASS UTF-8, diagnostics and architecture on Windows X64"
+      ]
+    },
+    {
+      "completed_at": "2026-12-19T06:02:09Z",
+      "conclusion": "success",
+      "head_sha": "1a59f2197210691ce689554ce4e6864a8e873607",
+      "html_url": "https://github.com/bally65/FPlusPlus/actions/runs/50451870171/job/155671628322",
+      "id": 155671628322,
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "name": "Linux ubuntu-24.04-arm",
+      "started_at": "2026-12-19T06:00:39Z",
+      "status": "completed",
+      "checks": [
+        "24.04.5",
+        "PASS source manifest 1a59f2197210691ce689554ce4e6864a8e873607",
+        "PASS linux",
+        "Linux 7.0.0-1020-azure aarch64",
+        "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "PASS native boundary",
+        "PASS lane reduction",
+        "PASS Unicode, JSON, enumerate and axis reduction",
+        "PASS control x10",
+        "PASS integers x10",
+        "PASS generic x10",
+        "PASS recursive x10",
+        "PASS unsigned x10",
+        "PASS tensors x10",
+        "PASS containers x10",
+        "PASS native result, band, pivot, matrix and scoped memory x10",
+        "PASS local archive, lockfile, offline parallel build and verified project hit",
+        "PASS F++ bootstrap subset, identical source from three generations",
+        "PASS signed i64 range",
+        "PASS standalone seed, two regenerated translations match the supplied stage 0",
+        "PASS standalone compiler built statistics application",
+        "PASS verified tool directory, legacy file preserved, syntax miss and hit, scalar-to-batch reuse",
+        "PASS portable Linux",
+        "PASS offline evidence checks",
+        "PASS reproducible source inventory and seven negative controls",
+        "PASS compiled both CUDA request paths without a GPU",
+        "PASS 200698 guard controls",
+        "PASS F++ and GNU Fortran rounding smoke, all nine operations"
+      ]
+    },
+    {
+      "completed_at": "2026-12-19T06:03:13Z",
+      "conclusion": "success",
+      "head_sha": "1a59f2197210691ce689554ce4e6864a8e873607",
+      "html_url": "https://github.com/bally65/FPlusPlus/actions/runs/50451870171/job/155671628329",
+      "id": 155671628329,
+      "labels": [
+        "windows-11-arm"
+      ],
+      "name": "Windows ARM64",
+      "started_at": "2026-12-19T06:00:37Z",
+      "status": "completed",
+      "checks": [
+        "Microsoft Windows 11",
+        "10.0.26200",
+        "flang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)",
+        "Target: aarch64-w64-windows-gnu",
+        "Windows OS Arm64, runner ARM64, commit 1a59f2197210691ce689554ce4e6864a8e873607",
+        "PASS built F++ CPU launcher and compiler locally",
+        "PASS compiled control from source",
+        "PASS compiled integers from source",
+        "PASS compiled recursive from source",
+        "PASS compiled fields from source",
+        "PASS compiled tensor_paths from source",
+        "PASS compiled axis from source",
+        "PASS compiled lanes from source",
+        "PASS compiled range64 from source",
+        "PASS compiled observations from source",
+        "PASS compiled inspect_observations from source",
+        "PASS i64 above the FP64 integer boundary",
+        "PASS UTF-8 names, counts, means, reversed channel and three i64 identifiers",
+        "PASS Unicode observations and exact identifiers",
+        "PASS rejected unknown name, unsafe extern and existing output",
+        "PASS repeated translation and differing source control",
+        "PASS self-hosted compiler comparison and statistics sum 15",
+        "PASS Windows CPU validation built entirely from sources",
+        "PASS PE fpp.exe AA64",
+        "PASS PE fplus.exe AA64",
+        "PASS PE checks\\observations.exe AA64",
+        "PASS PE checks\\next.exe AA64",
+        "PASS PE checks\\stats.exe AA64",
+        "PASS UTF-8, diagnostics and architecture on Windows Arm64"
+      ]
+    },
+    {
+      "completed_at": "2026-12-19T06:01:58Z",
+      "conclusion": "success",
+      "head_sha": "1a59f2197210691ce689554ce4e6864a8e873607",
+      "html_url": "https://github.com/bally65/FPlusPlus/actions/runs/50451870171/job/155671628350",
+      "id": 155671628350,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "name": "Linux ubuntu-24.04",
+      "started_at": "2026-12-19T06:00:37Z",
+      "status": "completed",
+      "checks": [
+        "24.04.5",
+        "PASS source manifest 1a59f2197210691ce689554ce4e6864a8e873607",
+        "PASS linux",
+        "Linux 7.0.0-1018-aws x86_64",
+        "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "PASS native boundary",
+        "PASS lane reduction",
+        "PASS Unicode, JSON, enumerate and axis reduction",
+        "PASS control x10",
+        "PASS integers x10",
+        "PASS generic x10",
+        "PASS recursive x10",
+        "PASS unsigned x10",
+        "PASS tensors x10",
+        "PASS containers x10",
+        "PASS native result, band, pivot, matrix and scoped memory x10",
+        "PASS local archive, lockfile, offline parallel build and verified project hit",
+        "PASS F++ bootstrap subset, identical source from three generations",
+        "PASS signed i64 range",
+        "PASS standalone seed, two regenerated translations match the supplied stage 0",
+        "PASS standalone compiler built statistics application",
+        "PASS verified tool directory, legacy file preserved, syntax miss and hit, scalar-to-batch reuse",
+        "PASS portable Linux",
+        "PASS offline evidence checks",
+        "PASS reproducible source inventory and seven negative controls",
+        "PASS compiled both CUDA request paths without a GPU",
+        "PASS 200698 guard controls",
+        "PASS F++ and GNU Fortran rounding smoke, all nine operations"
+      ]
+    },
+    {
+      "completed_at": "2026-12-19T06:01:28Z",
+      "conclusion": "success",
+      "head_sha": "1a59f2197210691ce689554ce4e6864a8e873607",
+      "html_url": "https://github.com/bally65/FPlusPlus/actions/runs/50451870171/job/155671628399",
+      "id": 155671628399,
+      "labels": [
+        "macos-15"
+      ],
+      "name": "macOS macos-15",
+      "started_at": "2026-12-19T06:00:41Z",
+      "status": "completed",
+      "checks": [
+        "15.8.3",
+        "GNU Fortran (Homebrew GCC 15.3.0) 15.3.0",
+        "ProductVersion:\t\t15.8.3",
+        "arm64",
+        "PASS UTF-8 names, counts, means, reversed channel and three i64 identifiers",
+        "PASS standalone seed, two regenerated translations match the supplied stage 0",
+        "PASS verified tool directory, legacy file preserved, syntax miss and hit, scalar-to-batch reuse"
+      ]
+    }
+  ]
+}

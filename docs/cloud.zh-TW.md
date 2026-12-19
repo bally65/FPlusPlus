@@ -4,6 +4,12 @@
 
 [第 12 版原始紀錄](https://github.com/bally65/FPlusPlus/tree/326962b32749bbc56e4c2d032d5de0240fd8590a)有 45 項符合當時的測試範圍。2026 年 12 月 19 日補上 S07 平台與 A05 裝置測試後，[48 項清單](acceptance.tsv)中 **47 項在所列範圍達標**，E04 仍部分完成。
 
+## 從公開原始碼重新建置
+
+[1a59f21 的完整測試紀錄](results/m5-1a59f21.json) · [六個雲端工作](https://github.com/bally65/FPlusPlus/actions/runs/50451870171) · [受測原始碼 ZIP](https://github.com/bally65/FPlusPlus/archive/1a59f2197210691ce689554ce4e6864a8e873607.zip)
+
+從 GitHub HTTPS 重新下載乾淨的 [1a59f21](https://github.com/bally65/FPlusPlus/tree/1a59f2197210691ce689554ce4e6864a8e873607)，核對完整清單後，在 M5 執行 `ci/verify.sh m5`。12 個階段均通過，含 38 組核心測試、10,000 個語法輸入、兩條後端的差分、數值與清理檢查。前端覆蓋率為執行行 92.48%、函式 89.64%、分支 53.24%。同一版本在雲端六組主機重跑成功，兩組 Linux 另編譯 CUDA 主機端並通過 200,698 個捨入判斷控制案例。這次沒有重新訓練模型或重測舊的功耗數據。
+
 ## S07　六個主機環境
 
 三種作業系統各兩種架構，全部在 [2340d07](https://github.com/bally65/FPlusPlus/tree/2340d07a2716a94ff91e56f6a7dc41ecc83b732d) 從原始碼建置與執行。這次使用 GitHub 託管的虛擬機，在對應系統與 CPU 架構上原生執行。它能驗證這些 CPU 工具的功能，尚無法證明所有實體機種的效能、驅動和全部語法均相容。

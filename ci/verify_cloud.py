@@ -29,26 +29,26 @@ def need(condition, message):
         raise ValueError(message)
 
 
-def cpu(records):
+def cpu(records, revision=REV, prefix=RUN, jobs=JOBS):
     need(
-        len(records) == 6 and {r["labels"][0] for r in records} == set(JOBS),
+        len(records) == 6 and {r["labels"][0] for r in records} == set(jobs),
         "platform set",
     )
     for row in records:
         (label,) = row["labels"]
-        job, arch, pe = JOBS[label]
+        job, arch, pe = jobs[label]
         checks = row["checks"]
         need(
-            row["head_sha"] == REV
+            row["head_sha"] == revision
             and row["id"] == job
-            and row["html_url"] == RUN + str(job),
+            and row["html_url"] == prefix + str(job),
             label,
         )
         need(row["status"] == "completed" and row["conclusion"] == "success", label)
         if pe:
             need(
                 any(
-                    s.startswith("Windows OS " + arch + ",") and s.endswith(REV)
+                    s.startswith("Windows OS " + arch + ",") and s.endswith(revision)
                     for s in checks
                 ),
                 label,
@@ -76,7 +76,7 @@ def cpu(records):
                 label,
             )
             need(
-                "PASS source manifest " + REV in checks
+                "PASS source manifest " + revision in checks
                 and "PASS portable Linux" in checks,
                 label,
             )
@@ -105,6 +105,84 @@ def cpu(records):
                     label,
                 )
     print("PASS hosted Windows, Linux and macOS, x86-64 and ARM64 on each")
+
+
+def replay_m5():
+    raw = (RESULTS / "m5-1a59f21.json").read_bytes()
+    need(
+        hashlib.sha256(raw).hexdigest()
+        == "7f843b84acbd64166e4f5bc12240d487403204ea5ebebc7927f4d72f50b94761",
+        "fresh M5 snapshot",
+    )
+    data = json.loads(raw)
+    rev = "1a59f2197210691ce689554ce4e6864a8e873607"
+    need(data["source"] == rev and data["host"] == "Apple M5", "host")
+    stages = data["stages"]
+    names = [
+        "boundary",
+        "scopes",
+        "cache",
+        "core",
+        "manuals",
+        "differential",
+        "generated",
+        "coverage",
+        "literals",
+        "numerical",
+        "release",
+        "sanitizers",
+    ]
+    need(
+        set(names) == set(stages) and all(stages[k]["status"] == "PASS" for k in names),
+        "M5 stages",
+    )
+    core = stages["core"]["lines"]
+    need(
+        core[-1] == "38 passed, 0 failed"
+        and len(set(core[:-1])) == 38
+        and all(l.startswith("PASS ") for l in core[:-1]),
+        "core",
+    )
+    need(
+        "PASS 5000 positive and 5000 negative cases" in stages["generated"]["lines"],
+        "grammar",
+    )
+    for host in ("cpu", "llvm"):
+        need(
+            any(
+                s.startswith(host + " integers PASS 1152 assertions")
+                for s in stages["differential"]["lines"]
+            ),
+            host,
+        )
+    cov = data["coverage"]
+    for k, n, d in (
+        ("line", "covered", "lines"),
+        ("function", "called", "functions"),
+        ("branch", "taken", "branches"),
+    ):
+        need(abs(100 * cov[n] / cov[d] - cov[k + "_percent"]) < 1e-9, k)
+    host_ids = {
+        "macos-15-intel": 155671628075,
+        "windows-2025": 155671628321,
+        "ubuntu-24.04-arm": 155671628322,
+        "windows-11-arm": 155671628329,
+        "ubuntu-24.04": 155671628350,
+        "macos-15": 155671628399,
+    }
+    jobs = {name: (num, *JOBS[name][1:]) for name, num in host_ids.items()}
+    cpu(
+        data["hosts"],
+        rev,
+        "https://github.com/bally65/FPlusPlus/actions/runs/50451870171/job/",
+        jobs,
+    )
+    for row in data["hosts"]:
+        if row["labels"][0].startswith("ubuntu"):
+            need("PASS 200698 guard controls" in row["checks"], "guard")
+    print(
+        "PASS fresh checkout, 12 M5 stages, 38 core suites, 10,000 generated cases and six hosted reruns"
+    )
 
 
 def stats(numbers):
@@ -198,6 +276,7 @@ def gpu(data):
 
 if __name__ == "__main__":
     cpu(json.loads((RESULTS / "platforms.json").read_bytes()))
+    replay_m5()
     original = json.loads((RESULTS / "t4.json").read_bytes())
     gpu(original)
     replay = RESULTS / "t4-reuse.json"

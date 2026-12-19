@@ -23,7 +23,7 @@ print(energy([3, 4]))
 
 This [example](compiler/fxx/samples/quick.fplus) prints the matrix rows `22 28` and `49 64`, followed by the sums of squares `91` and `25`.
 
-**[Download the full bundle](https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/FPlusPlus-1.4.0-preview12-bundle.zip)** and open `START-HERE.md`. The archive preserves the original Preview 12 measurements. The main branch adds a GNU Fortran 13 CUDA portability fix and subsequent cloud validation. This is a prerelease.
+**[Get the tested source with cloud updates](https://github.com/bally65/FPlusPlus/archive/1a59f2197210691ce689554ce4e6864a8e873607.zip) · [Original full bundle](https://github.com/bally65/FPlusPlus/releases/download/v1.4.0-preview.12/FPlusPlus-1.4.0-preview12-bundle.zip)**　Open `START-HERE.md` inside the full bundle. It preserves the original Preview 12 measurements. The main branch adds a GNU Fortran 13 CUDA portability fix and subsequent cloud validation. This is a prerelease.
 
 ## Apple M5 measurements
 
@@ -39,8 +39,8 @@ The [Qwen3 BF16 path](benchmarks/results/ai/qwen12/summary.csv) shares MLX and m
 
 ## Hardware and verification
 
-- **Apple M5** passed [38 suites](compiler/fxx/results/v14/acceptance.log). The [wide model trace](benchmarks/results/ai/heterogeneous/wide/trace/cpu_summary.csv) captured CPU work inside the overlap of GPU and ANE execution in 672 batches. The header shows one such batch.
-- **Windows, Linux and macOS** passed [all six hosted jobs](https://github.com/bally65/FPlusPlus/actions/runs/50449305759). Each OS ran CPU builds, execution checks and scalar bootstrapping on x86-64 and ARM64.
+- **Apple M5** passed [38 suites](docs/results/m5-1a59f21.json). The [wide model trace](benchmarks/results/ai/heterogeneous/wide/trace/cpu_summary.csv) captured CPU work inside the overlap of GPU and ANE execution in 672 batches. The header shows one such batch.
+- **Windows, Linux and macOS** passed [all six hosted jobs](https://github.com/bally65/FPlusPlus/actions/runs/50451870171). Each OS ran CPU builds, execution checks and scalar bootstrapping on x86-64 and ARM64.
 - **NVIDIA Tesla T4** matched [7,780,000 FP32 values bit for bit](docs/cloud.md) over ten trials on 1,000 synthetic inputs. A separate 30-pair test measured 9.12× median speedup from retaining the primary context across ten calls. [Run in a dedicated Colab GPU runtime](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb). The notebook releases the runtime on success or failure.
 - **Release checks** include [GitHub attestations](https://github.com/bally65/FPlusPlus/actions/runs/50449564463) for verification of ten downloads and the source SPDX inventory. [47 of 48 criteria](docs/acceptance.tsv) meet their tested scope. Independent review and external adoption remain open.
 

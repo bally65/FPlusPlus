@@ -4,6 +4,12 @@
 
 The [original M5 snapshot](https://github.com/bally65/FPlusPlus/tree/326962b32749bbc56e4c2d032d5de0240fd8590a) met 45 of 48 scoped criteria. Subsequent checks on 19 December 2026 cover **S07** and **A05**, bringing the count to **47 of 48**. **E04** remains partial. Each criterion applies only to the cases listed in the [register](acceptance.tsv).
 
+## Fresh checkout verification
+
+[Recorded M5 and hosted checks](results/m5-1a59f21.json) · [All six hosted jobs](https://github.com/bally65/FPlusPlus/actions/runs/50451870171) · [Tested source ZIP](https://github.com/bally65/FPlusPlus/archive/1a59f2197210691ce689554ce4e6864a8e873607.zip)
+
+A fresh HTTPS checkout of [1a59f21](https://github.com/bally65/FPlusPlus/tree/1a59f2197210691ce689554ce4e6864a8e873607) passed the manifest check and all 12 stages of `ci/verify.sh m5`. These include 38 core suites, 10,000 grammar inputs, differential tests on two backends, numerical controls and sanitizers. Instrumented front-end coverage measured 92.48% of executable lines, 89.64% of functions and 53.24% of branches. All six hosted jobs also passed at this revision. Both Linux hosts compiled the CUDA host code and passed 200,698 rounding decisions. Earlier training and power measurements were not repeated in this run.
+
 ## S07 · Host compilers
 
 All six jobs ran at [2340d07](https://github.com/bally65/FPlusPlus/tree/2340d07a2716a94ff91e56f6a7dc41ecc83b732d) on GitHub-hosted runners. The tests run natively under the listed operating systems. They cover CPU functionality on virtualized hosts. They do not establish portable performance, driver support or conformance of every language feature.
