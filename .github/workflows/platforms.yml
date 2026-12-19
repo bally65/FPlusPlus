@@ -7,7 +7,7 @@ on:
         description: Native target set
         required: true
         default: all
-        options: [all, windows, linux, mac]
+        options: [all, windows, linux, mac, opencl]
 
 permissions:
   contents: read
@@ -195,3 +195,19 @@ jobs:
           done
           export PKG_CONFIG_PATH="$(brew --prefix libpq)/lib/pkgconfig:$(brew --prefix openssl@3)/lib/pkgconfig:$(brew --prefix sqlite)/lib/pkgconfig"
           ci/m1-host.sh
+
+  opencl:
+    name: AMD and Intel offline device compilation
+    if: inputs.suite == 'all' || inputs.suite == 'opencl'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install device compilers and native front end dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gfortran zsh intel-ocloc clang-17 lld-17 llvm-17 rocm-device-libs-17
+      - name: Compile the three F++ layers offline
+        run: ci/opencl-cross.sh

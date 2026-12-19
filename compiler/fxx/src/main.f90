@@ -45,7 +45,7 @@ program compiler
   if(rc/=0)error stop 'path too long'
   call get_command_argument(4,device,status=rc)
   if(rc/=0)error stop 'path too long'
-  library=target=='kernel'.or.target=='ir'.or.target=='split'.or.target=='nvvm'
+  library=target=='opencl'.or.target=='kernel'.or.target=='ir'.or.target=='split'.or.target=='nvvm'
   if(target=='object'.or.target=='adaptive'.or.target=='sme'.or.target=='sme_stride')library=.true.
   call get_environment_variable('FPLUS_SYSTEM',system_option)
   system_mode=system_option=='1'
@@ -103,7 +103,9 @@ program compiler
       stop
     end if
   end if
-  if(target=="nvvm")then
+  if(target=="opencl")then
+    call emit_opencl(trim(host))
+  else if(target=="nvvm")then
     call emit_nvvm(trim(host))
   else if(target=="ir")then
     call emit_ir(trim(host))
