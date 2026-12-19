@@ -1,0 +1,9 @@
+# One diagonal pivot of H - E I, using atomic units and FP64.
+# An initial row has no previous neighbor. Use off2=0 and prev=1.
+step = input64(1)
+row = input64(1)
+energy = input64(1)
+off2 = input64(1)
+prev = input64(1)
+diagonal = 1/(step*step)
+export(diagonal - 1/(row*step) - energy - off2/prev)
