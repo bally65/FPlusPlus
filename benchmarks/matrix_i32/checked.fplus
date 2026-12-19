@@ -1,0 +1,75 @@
+# Same flat row-major storage and bounded integer inputs as the Rattle benchmark.
+# Keep the list preallocated. The timing includes clearing C for reordered loops.
+name = text_arg(1)
+n = int_arg(2)
+repeats = int_arg(3)
+assert name=="naive" or name=="reordered" or name=="packed"
+assert n>=1 and n<=2048 and repeats>=1
+a = list[i32]()
+b = list[i32]()
+c = list[i32]()
+count = n*n
+a.reserve(count)
+b.reserve(count)
+c.reserve(count)
+state = i64(42)
+for k: i64 in range(count):
+    state=(state*i64(1103515245)+12345)%i64(2147483648)
+    a.append(i32((state//65536)%1000))
+for k: i64 in range(count):
+    state=(state*i64(1103515245)+12345)%i64(2147483648)
+    b.append(i32((state//65536)%1000))
+    c.append(i32(0))
+# An extra, non-matched path packs to FP64 only within its timed region.
+# The maximum dot product is 2048*999*999. Every term and sum fits exactly.
+packed=name=="packed"
+side=i64(1)
+if packed:
+    side=n
+left=f64(zeros(side,side))
+right=f64(zeros(side,side))
+timings=list[f64]()
+timings.reserve(repeats)
+naive=name=="naive"
+warm=monotime()
+ready=i64(0)
+measured=i64(0)
+while measured<repeats:
+    started=monotime()
+    if packed:
+        for i: i64 in range(n):
+            for j: i64 in range(n):
+                left[i,j]=f64(a[i*n+j])
+                right[i,j]=f64(b[i*n+j])
+        product=left@right
+        for i: i64 in range(n):
+            for j: i64 in range(n):
+                c[i*n+j]=i32(product[i,j])
+    elif naive:
+        for i: i64 in range(n):
+            for j: i64 in range(n):
+                value=i32(0)
+                for k: i64 in range(n):
+                    value=value+a[i*n+k]*b[k*n+j]
+                c[i*n+j]=value
+    else:
+        for p: i64 in range(count):
+            c[p]=i32(0)
+        for i: i64 in range(n):
+            for k: i64 in range(n):
+                x=a[i*n+k]
+                for j: i64 in range(n):
+                    c[i*n+j]=c[i*n+j]+x*b[k*n+j]
+    elapsed=monotime()-started
+    if ready==1:
+        timings.append(elapsed)
+        measured=measured+1
+    elif monotime()-warm>=f64(1):
+        ready=i64(1)
+
+for k: i64 in range(repeats):
+    print("time",timings[k])
+checksum=i64(0)
+for i: i64 in range(count):
+    checksum=checksum+i64(c[i])
+print("checksum",checksum)
