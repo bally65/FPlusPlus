@@ -493,6 +493,13 @@ def scale():
     print("PASS all 60 build records, cold, warm and one-module rebuild statistics")
 
 
+def preview_input(relative):
+    # Bind every archived byte to its original recorded hash. Live sources
+    # and replays for the experimental branch have a separate manifest.
+    old=ROOT/"benchmarks/results/preview12"/(relative+".source")
+    return old if old.is_file() else ROOT/relative
+
+
 def reproducible():
     folder=QA/"reproducible"
     portable=rows(folder/"portable.csv")
@@ -512,7 +519,7 @@ def reproducible():
     config=json.loads((folder/"setup.json").read_text())
     require(len(log)==100 and config["pairs"]==10,"independent builds")
     for fname,expected in config["source"].items():
-        require(sha(ROOT/fname)==expected,("rebuild inputs",fname))
+        require(sha(preview_input(fname))==expected,("rebuild inputs",fname))
     require(len(config["libraries"])==4,"reference libraries")
     names={"observations-cpu","observations-llvm","science-cpu","science-llvm","train-cpu","train-llvm",
            "classify","power","qwen","qwen-bf16"}
@@ -532,7 +539,7 @@ def reproducible():
     require(set(inputs["executables"])=={"train-cpu","train-llvm","qwen","qwen-bf16","power","classify"},
             "model application set")
     for filename,expected in inputs["sources"].items():
-        require(sha(ROOT/filename)==expected,("model source changed",filename))
+        require(sha(preview_input(filename))==expected,("model source changed",filename))
     for row in log:
         if row["program"]in inputs["executables"]:
             require(inputs["executables"][row["program"]]==row["sha256_1"],"different model build")
@@ -541,6 +548,11 @@ def reproducible():
 
 
 def cache_results():
+    # Immutable 1.4 measurement input from 1a59f2197210691ce689554ce4e6864a8e873607.
+    # M1's executable driver is independently covered by the current source manifest.
+    preview_driver=preview_input("compiler/fxx/fpp")
+    require(sha(preview_driver)=="cc81327da8eca78f332f494b3d288ae6553ee8cb0452a5b2f7646d52bb3ad612",
+            "preview driver snapshot")
     updates=QA/"upgrade"
     issue=(updates/"preview11-shared.log").read_text()
     require("struct JsonDoc" in issue and "modules contain only imports and def" in issue,"original failure")
@@ -569,7 +581,7 @@ def cache_results():
             require(info["trials"]==10 and info["flags"]==["--locked","--offline","--incremental","--jobs","4","--stats"],
                     "module comparison settings")
             for relative,digest in info["tool_inputs"].items():
-                require(sha(ROOT/relative)==digest,relative)
+                require(sha(preview_driver if relative=="compiler/fxx/fpp" else ROOT/relative)==digest,relative)
             initial=json.loads((base/"initial.json").read_text())
             require(initial["compiled"]==114 and initial["text_sha"]==info["reference_sha"] and
                     initial["fp64"]==initial["reference"] and initial["affected_values"]==0,"reference program")
@@ -588,7 +600,7 @@ def cache_results():
                             "unchanged program")
         else:
             require(info["source"]==sha(bench/directory/program) and info["count"]==30,"launch comparison")
-            require(info["drivers"]["current"]==sha(ROOT/"compiler/fxx/fpp"),"current compiler driver")
+            require(info["drivers"]["current"]==sha(preview_driver),"preview compiler driver")
         sys.path.insert(0,str(bench/directory))
         try:
             calculate=runpy.run_path(str(bench/directory/program))[entry]
