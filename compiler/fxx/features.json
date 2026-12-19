@@ -75,7 +75,7 @@
       "experimental",
       "m1",
       "native CPU",
-      "byte_chr, base64_encode and finite format_fixed with 0 to 18 decimal places"
+      "byte_chr, base64_encode, finite format_fixed, format_general and format_shortest at original precision"
     ],
     [
       "seed_bytes",

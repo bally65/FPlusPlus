@@ -1,0 +1,27 @@
+# Cross every finite exponent including subnormal and normal boundaries.
+def emit32(bits: u32) -> str:
+    x=fp_from_bits(bits)
+    s=format_shortest(x)
+    assert fp_bits(f32(s))==bits
+    return s
+
+def emit64(bits: u64) -> str:
+    x=fp_from_bits(bits)
+    s=format_shortest(x)
+    assert fp_bits(f64(s))==bits
+    return s
+
+for i: i64 in range(255):
+    for sign: i64 in range(2):
+        raw=bit_or(shl(u32(sign),31),shl(u32(i),23))
+        print(emit32(raw))
+        print(emit32(raw+u32(1)))
+        print(emit32(raw+u32(4194304)))
+        print(emit32(raw+u32(8388607)))
+for j: i64 in range(2047):
+    for neg: i64 in range(2):
+        word=bit_or(shl(u64(neg),63),shl(u64(j),52))
+        print(emit64(word))
+        print(emit64(word+u64(1)))
+        print(emit64(word+u64(2251799813685248)))
+        print(emit64(word+u64(4503599627370495)))

@@ -495,9 +495,9 @@ python3 compiler/fxx/tests/v14/session.py 10
 python3 examples/science/compare.py /tmp/fpp-science-new --fpp ./fpp --runs 10 --repeat 6
 ./benchmarks/xor/run.sh /tmp/fpp-xor-new
 ./benchmarks/matrix/run.sh /tmp/fpp-matrix-new
-python3 benchmarks/matrix/summarize.py /tmp/fpp-matrix-new
+./fpp run benchmarks/matrix/summarize.fplus --std=m1 --cpu --deny-unsafe -- /tmp/fpp-matrix-new
 FPP_COMPARE_SME7=1 ./benchmarks/matrix/run.sh /tmp/fpp-seven-new
-python3 benchmarks/matrix/summarize.py /tmp/fpp-seven-new
+./fpp run benchmarks/matrix/summarize.fplus --std=m1 --cpu --deny-unsafe -- /tmp/fpp-seven-new
 ```
 
 M5 完整測試需 Xcode Metal、GNU Fortran、Flang、LLVM 與可匯入 NumPy、coremltools 的 Python。C++ 比較另需 Clang++ 和 G++。MLX 對照、資料準備、PyTorch 訓練、統計報表與 Core ML 封裝另用 Python。新增系統測試需要 POSIX、C11、pkg-config、OpenSSL、SQLite 及 libpq 的開發環境。明列的 M5 成績沒有套用到其他 OS 或處理器。檔案清單是內容雜湊，沒有第三方簽章。

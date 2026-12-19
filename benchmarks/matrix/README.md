@@ -22,7 +22,7 @@ Use a current Apple Silicon system with SME support and an LLVM toolchain includ
 ./fpp object compiler/fxx/bench/v1/gemm32.fplus --sme -o mykernel.o
 ./compiler/fxx/tests/v14/sme.sh
 ./benchmarks/matrix/run.sh /tmp/fpp-matrix-new
-python3 benchmarks/matrix/summarize.py /tmp/fpp-matrix-new
+./fpp run benchmarks/matrix/summarize.fplus --std=m1 --cpu --deny-unsafe -- /tmp/fpp-matrix-new
 ```
 
 The SME objects require an arm64 processor with SME and its compiler runtime. A different supported streaming width takes a scalar branch. The direct object API expects two non-overlapping row-major FP32 input matrices followed by a distinct output buffer, with M and N divisible by 32 and K by 16. A shared right matrix can serve a flattened stack of left matrices. The alternative `transpose(a) @ b` uses a K × M input. Its timings exclude the caller's transpose cost. The raw CSV retains this cost separately. Host programs can use eligible static products and leave other operations on the normal CPU path. The tool reports an error when no eligible product exists.
@@ -43,7 +43,7 @@ On the tested M5 a streaming-mode transition disturbed the floating-point except
 
 ```sh
 FPP_COMPARE_SME7=1 ./benchmarks/matrix/run.sh /tmp/fpp-sme-seven
-python3 benchmarks/matrix/summarize.py /tmp/fpp-sme-seven
+./fpp run benchmarks/matrix/summarize.fplus --std=m1 --cpu --deny-unsafe -- /tmp/fpp-sme-seven
 ./fpp run compiler/fxx/tests/v14/seven_sme.fplus --sme --stats
 ```
 

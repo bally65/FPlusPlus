@@ -1,0 +1,225 @@
+# Validate paired FP32 matrix observations, including the unpaired first call.
+import delimited as csv
+import reporting as report
+
+def g(x: f64) -> str:
+    return format_general(x,8)
+
+def summary(values: list[f64]) -> str:
+    a=report.order(values)
+    return g(report.middle(a))+","+g(a[1])+","+g(a[-2])
+
+def nonnegative(s: str) -> f64:
+    v=f64(s)
+    assert isfinite(v) and v>=0
+    return v
+
+def tag(n: i64, method: str) -> str:
+    return str(n)+"/"+method+"/"
+
+def wall(t: dict[str,f64], n: i64, method: str, trial: i64) -> f64:
+    stem=tag(n,method)+str(trial)+"/"
+    if n>1024:
+        return t[stem+"1"]
+    a=t[stem+"1"]
+    b=t[stem+"2"]
+    c=t[stem+"3"]
+    return max(min(a,b),min(max(a,b),c))
+
+def note(method: str) -> str:
+    if method.startswith("Apple-"):
+        return "three reusable quadrants and BLAS"
+    if method.startswith("FPP-scaled-"):
+        return "three quadrants and two scaled matrices per call"
+    if method=="SME-Strassen" or method=="SME-Winograd":
+        return "three reusable quadrants with SME subkernels"
+    if method=="FPP-Strassen" or method=="FPP-Winograd":
+        return "three quadrants per call"
+    if method=="FPP-SME" or method=="SME-inputT":
+        return "panels included; inputT preparation reported separately"
+    if method=="Accelerate":
+        return "vendor internal"
+    return "inline"
+
+def memory(lines: list[str], title: str) -> str:
+    for line in lines:
+        if line.endswith(title):
+            cells=split(line)
+            assert i64(cells[0])>=0
+            return str(i64(cells[0]))
+    assert 0
+    return ""
+
+def pad_left(value: str, width: i64) -> str:
+    return " "*max(i64(0),width-len(value))+value
+
+def settings(s: str, field: str) -> i64:
+    parts=split(s,field+"=")
+    assert len(parts)==2
+    text=split(parts[1])
+    return i64(text[0])
+
+root=text_arg(1)
+option=text_arg(2,"")
+assert argc()<=2 and (option=="" or option=="--numerics-only")
+conf=read_text(root+"/system.txt")
+trials=settings(conf,"trials")
+maximum=settings(conf,"maximum")
+seven=find(conf,"FPP_COMPARE_SME7=1")>=0
+assert trials>=10
+base="Accelerate Apple-Strassen Apple-Winograd FPP-SME SME-inputT"
+full="Accelerate Apple-Strassen Apple-Winograd Clang-tile FPP-SME FPP-Strassen FPP-Winograd FPP-ordered FPP-scaled-S FPP-scaled-W GCC-tile SME-inputT"
+if seven:
+    base="Accelerate Apple-Strassen Apple-Winograd FPP-SME SME-Strassen SME-Winograd"
+    full=base
+sizes=list[f64]()
+found=set[str]()
+observed=dict[str,i64]()
+timings=dict[str,f64]()
+prep=dict[str,f64]()
+raw=csv.read_csv(root+"/raw.csv")
+for row: i64 in range(raw.rows):
+    order=i64(csv.cell(raw,row,"order"))
+    j=i64(csv.cell(raw,row,"trial"))
+    kind=csv.cell(raw,row,"method")
+    r=i64(csv.cell(raw,row,"round"))
+    assert order>=1 and order*order==i64(csv.cell(raw,row,"checked_values"))
+    assert j>=1 and j<=trials and r>=0 and r<=3
+    if order>1024:
+        assert r<=1
+    name=str(order)
+    if not has(found,name):
+        found.add(name)
+        sizes.append(f64(order))
+    start=tag(order,kind)
+    observed[start]=observed.get(start,i64(0))+1
+    id=start+str(j)+"/"+str(r)
+    assert not has(timings,id)
+    cost=nonnegative(csv.cell(raw,row,"microseconds"))
+    assert r==0 or cost>0
+    timings[id]=cost
+    prep[name+"/"+str(j)]=nonnegative(csv.cell(raw,row,"transpose_us"))
+assert len(sizes)>0
+sizes=report.order(sizes)
+errors=csv.read_csv(root+"/error.csv")
+counts=dict[str,i64]()
+maxima=dict[str,f64]()
+for i: i64 in range(errors.rows):
+    key=tag(i64(csv.cell(errors,i,"order")),csv.cell(errors,i,"method"))+str(i64(csv.cell(errors,i,"data")))
+    assert not has(counts,key)
+    counts[key]=i64(csv.cell(errors,i,"vs_accelerate"))
+    maxima[key]=nonnegative(csv.cell(errors,i,"max_absolute"))
+    assert nonnegative(csv.cell(errors,i,"relative_frobenius_sample"))>=0
+    assert nonnegative(csv.cell(errors,i,"max_normalized"))>=0
+
+pairs=list[str]()
+pairs.append("order,method,trials,first_measured_us,median_us,lo_us,hi_us,gflop_equivalent_per_s,relative_to_apple,ratio_lo,ratio_hi,relative_to_strict,vs_apple_input1_count,vs_apple_input2_count,fp64_max_input1,fp64_max_input2,projection_data,workspace_note")
+dimensions=list[str]()
+rows=list[str]()
+rss=list[str]()
+rss.append("order,trial,whole_process_max_rss_bytes,footprint_bytes")
+all_ratios=dict[str,f64]()
+missing=i64(0)
+compared=i64(0)
+matched=i64(0)
+header="order,transpose_once_us"
+methods=split(full)
+if sizes[0]>f64(maximum):
+    methods=split(base)
+for method in methods:
+    header=header+","+method
+    if method=="FPP-SME":
+        header=header+",relative,low,high,vs_strict,different_from_apple,compared"
+dimensions.append(header)
+for dimension in sizes:
+    n=i64(dimension)
+    info=dict[str,str]()
+    sample=list[f64]()
+    for trial: i64 in range(1,trials+1):
+        if option=="":
+            logs=read_lines(root+"/order-"+str(n)+"-"+str(trial)+".log")
+            memory_row=str(n)+","+str(trial)+","+memory(logs,"maximum resident set size")
+            rss.append(memory_row+","+memory(logs,"peak memory footprint"))
+        sample.append(prep[str(n)+"/"+str(trial)])
+    detail=str(n)+","+format_shortest(report.median(sample))
+    ordered=n<=maximum and not seven
+    for impl in methods:
+        group=tag(n,impl)
+        if not ordered and find(" "+base+" "," "+impl+" ")<0:
+            detail=detail+","
+            continue
+        matched=matched+1
+        expected=2*trials
+        if n<=1024:
+            expected=4*trials
+        assert observed[group]==expected
+        first=list[f64]()
+        samples=list[f64]()
+        ratios=list[f64]()
+        strict=list[f64]()
+        for index: i64 in range(1,trials+1):
+            first.append(timings[group+str(index)+"/0"])
+            v=wall(timings,n,impl,index)
+            samples.append(v)
+            relative=wall(timings,n,"Accelerate",index)/v
+            ratios.append(relative)
+            all_ratios[group+str(index)]=relative
+            if ordered:
+                strict.append(wall(timings,n,"FPP-ordered",index)/v)
+        med=report.median(samples)
+        rate=f64(2*n*n*n)/(med*1000)
+        detail=detail+","+format_shortest(med)
+        info[impl]=pad_left(format_fixed(med,3),11)
+        gain=""
+        strict_col=""
+        if ordered:
+            gain=g(report.median(strict))
+            strict_col=format_shortest(report.median(strict))
+        c1=counts[group+"1"]
+        c2=counts[group+"2"]
+        if impl=="FPP-SME":
+            rank_=report.order(ratios)
+            value=report.middle(rank_)
+            detail=detail+","+format_shortest(value)+","+format_shortest(rank_[1])+","+format_shortest(rank_[-2])
+            detail=detail+","+strict_col+","+str(c1+c2)+","+str(2*n*n)
+            missing=missing+c1+c2
+            compared=compared+2*n*n
+            info["relative"]=format_fixed(value,3)
+            info["strict"]="-"
+            if ordered:
+                info["strict"]=format_shortest(f64(format_fixed(report.median(strict),3)))
+            info["differences"]=str(c1+c2)
+        line=str(n)+","+impl+","+str(trials)+","+g(report.median(first))+","+summary(samples)
+        line=line+","+g(rate)+","+summary(ratios)+","+gain+","+str(c1)+","+str(c2)
+        line=line+","+g(maxima[group+"1"])+","+g(maxima[group+"2"])+",dyadic with 3 sign vectors,"+note(impl)
+        pairs.append(line)
+    prefix=pad_left(str(n),4)+" "+info["FPP-SME"]+" "+info["Accelerate"]+" "
+    rows.append(prefix+info["relative"]+" "+info["strict"]+" "+info["differences"])
+    dimensions.append(detail)
+assert matched==len(observed)
+geometric=list[str]()
+geometric.append("method,sizes,geomean_median,lo,hi")
+for candidate in methods:
+    values=list[f64]()
+    num=i64(0)
+    for t: i64 in range(1,trials+1):
+        sequence=list[f64]()
+        for size_ in sizes:
+            name_=tag(i64(size_),candidate)+str(t)
+            if has(all_ratios,name_):
+                sequence.append(all_ratios[name_])
+        num=len(sequence)
+        values.append(report.geometric(sequence))
+    geometric.append(candidate+","+str(num)+","+summary(values))
+nl=chr(10)
+write_text(root+"/paired.csv",join(pairs,nl)+nl)
+write_text(root+"/dimensions.csv",join(dimensions,nl)+nl)
+write_text(root+"/relative.csv",join(geometric,nl)+nl)
+if option=="":
+    write_text(root+"/memory.csv",join(rss,nl)+nl)
+else:
+    print("Numerical replay only. No per-process memory logs requested.")
+print("size, SME us, Accelerate us, vs Accelerate, vs ordered, bit differences from Apple")
+for result in rows:
+    print(result)
+print("SME difference count "+str(missing)+" of "+str(compared))

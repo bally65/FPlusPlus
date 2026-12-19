@@ -206,7 +206,7 @@ def science():
             path=Path(work)
             original=ROOT/"benchmarks/results/language"/folder
             (path/"raw.csv").write_bytes((original/"raw.csv").read_bytes())
-            child([ROOT/"benchmarks/language/summarize.py",path])
+            child([ROOT/"benchmarks/language/summarize.fplus",path])
             for file in ("comparison.csv","strongest.csv","rust.csv","measurements.csv"):
                 same_bytes(path/file,original/file)
     print("PASS native and scientific tables in four experiments, identical outputs on both replays")
@@ -236,7 +236,11 @@ def registry():
 
 
 def child(args):
-    p=sp.run([sys.executable,"-B",*args],cwd=ROOT,capture_output=True,text=True,timeout=180)
+    if args[0].suffix==".fplus":
+        command=[ROOT/"fpp","run",args[0],"--std=m1","--cpu","--deny-unsafe","--cache","--",*args[1:]]
+    else:
+        command=[sys.executable,"-B",*args]
+    p=sp.run(command,cwd=ROOT,capture_output=True,text=True,timeout=180)
     require(p.returncode==0,(args[0].name,p.stderr[-800:]))
 
 

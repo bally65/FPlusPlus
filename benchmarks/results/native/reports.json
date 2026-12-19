@@ -1,0 +1,666 @@
+{
+  "python": "Python 3.15.1",
+  "seed": 349291,
+  "baseline": "4f15ccfb16baae659477518254bb6fa694d342c9",
+  "pairs": 15,
+  "runs": {
+    "benchmarks/summarize": {
+      "build_ms": 940.069542,
+      "hashes": {
+        "stdout": "6071c5c94157fe7fa9858ff157496609327425dff43e4d480ac471cc6f560c4b"
+      },
+      "raw": [
+        {
+          "trial": 0,
+          "first": "py",
+          "py": 23.350625,
+          "fpp": 31.443708
+        },
+        {
+          "trial": 1,
+          "first": "fpp",
+          "fpp": 7.230791,
+          "py": 22.572167
+        },
+        {
+          "trial": 2,
+          "first": "py",
+          "py": 22.620041,
+          "fpp": 6.804292
+        },
+        {
+          "trial": 3,
+          "first": "fpp",
+          "fpp": 6.757625,
+          "py": 22.568375
+        },
+        {
+          "trial": 4,
+          "first": "fpp",
+          "fpp": 6.703708,
+          "py": 22.686958
+        },
+        {
+          "trial": 5,
+          "first": "fpp",
+          "fpp": 6.956916,
+          "py": 22.099709
+        },
+        {
+          "trial": 6,
+          "first": "py",
+          "py": 22.388459,
+          "fpp": 7.039833
+        },
+        {
+          "trial": 7,
+          "first": "fpp",
+          "fpp": 6.536458,
+          "py": 22.556833
+        },
+        {
+          "trial": 8,
+          "first": "py",
+          "py": 22.755708,
+          "fpp": 6.894083
+        },
+        {
+          "trial": 9,
+          "first": "fpp",
+          "fpp": 7.089833,
+          "py": 22.108334
+        },
+        {
+          "trial": 10,
+          "first": "py",
+          "py": 22.479291,
+          "fpp": 6.867625
+        },
+        {
+          "trial": 11,
+          "first": "py",
+          "py": 22.655291,
+          "fpp": 6.825916
+        },
+        {
+          "trial": 12,
+          "first": "py",
+          "py": 22.340959,
+          "fpp": 7.021541
+        },
+        {
+          "trial": 13,
+          "first": "py",
+          "py": 22.919083,
+          "fpp": 7.085083
+        },
+        {
+          "trial": 14,
+          "first": "fpp",
+          "fpp": 6.529541,
+          "py": 22.239917
+        },
+        {
+          "trial": 15,
+          "first": "py",
+          "py": 22.735542,
+          "fpp": 6.9145
+        }
+      ],
+      "median_ratio": 3.2880963193289463,
+      "old_ms": 22.568375,
+      "new_ms": 6.894083,
+      "wins": 15
+    },
+    "benchmarks/language/summarize": {
+      "build_ms": 1681.913166,
+      "hashes": {
+        "stdout": "3985af9f450e45abf1be8e5fab7a879947813e95b15da05a3ac3c91a10d24892",
+        "measurements.csv": "41d5f8af3b6202412fe90e0b290373d7356c21ec7b6fe82476952dfc48b9d87a",
+        "comparison.csv": "f979cbb186337b05a543244fbdc8137ce6e01a7381c3c00554d50bdf7bcfa91e",
+        "rust.csv": "180ac3e44320d6667a2bd32d25369d1f94f025f4b43904cbe8b1d5486ce9fc0c",
+        "strongest.csv": "e94a7bb8f921b10136006c24a34b1925a2b9513980f642067cbec81a110f697d"
+      },
+      "raw": [
+        {
+          "trial": 0,
+          "first": "fpp",
+          "fpp": 53.666417,
+          "py": 30.548416
+        },
+        {
+          "trial": 1,
+          "first": "py",
+          "py": 30.477541,
+          "fpp": 23.510125
+        },
+        {
+          "trial": 2,
+          "first": "fpp",
+          "fpp": 23.769417,
+          "py": 30.542
+        },
+        {
+          "trial": 3,
+          "first": "py",
+          "py": 30.272792,
+          "fpp": 23.805583
+        },
+        {
+          "trial": 4,
+          "first": "fpp",
+          "fpp": 23.456708,
+          "py": 30.550667
+        },
+        {
+          "trial": 5,
+          "first": "py",
+          "py": 29.863166,
+          "fpp": 23.607584
+        },
+        {
+          "trial": 6,
+          "first": "py",
+          "py": 29.990459,
+          "fpp": 23.797959
+        },
+        {
+          "trial": 7,
+          "first": "fpp",
+          "fpp": 23.896875,
+          "py": 30.149625
+        },
+        {
+          "trial": 8,
+          "first": "py",
+          "py": 30.311625,
+          "fpp": 25.403
+        },
+        {
+          "trial": 9,
+          "first": "py",
+          "py": 30.230834,
+          "fpp": 23.769584
+        },
+        {
+          "trial": 10,
+          "first": "py",
+          "py": 30.440375,
+          "fpp": 24.266625
+        },
+        {
+          "trial": 11,
+          "first": "py",
+          "py": 30.126666,
+          "fpp": 23.763
+        },
+        {
+          "trial": 12,
+          "first": "py",
+          "py": 30.118209,
+          "fpp": 23.882375
+        },
+        {
+          "trial": 13,
+          "first": "py",
+          "py": 30.827166,
+          "fpp": 24.572208
+        },
+        {
+          "trial": 14,
+          "first": "py",
+          "py": 30.512583,
+          "fpp": 23.680167
+        },
+        {
+          "trial": 15,
+          "first": "fpp",
+          "fpp": 23.6175,
+          "py": 29.922125
+        }
+      ],
+      "median_ratio": 1.266947178998624,
+      "old_ms": 30.272792,
+      "new_ms": 23.769584,
+      "wins": 15
+    },
+    "benchmarks/matrix/summarize": {
+      "build_ms": 1928.677792,
+      "hashes": {
+        "stdout": "27e2052edffe5e60cdd8f3358be4e3b9917dd3bb03ad301b7d6c38c6c9a59082",
+        "dimensions.csv": "93eb95a9d664cb50cadc9e6cf1962f8feb562a3f0498ec7207ef1583e79d9b47",
+        "paired.csv": "8c0e74102a7c7e7a14abeea92a3fd6f0e3aab6722a9a30dccd0710ec2ec03ae6",
+        "relative.csv": "229a3cd18bb591f57655ab5fd7132d27a6e183ee7014928eeff360b7451faf6a",
+        "memory.csv": "a894b762d4406f5eb9bab09a82c0a8694d4a8784202ce91a0b2e1a0523b8617c"
+      },
+      "raw": [
+        {
+          "trial": 0,
+          "first": "fpp",
+          "fpp": 62.659667,
+          "py": 39.212417
+        },
+        {
+          "trial": 1,
+          "first": "py",
+          "py": 42.079709,
+          "fpp": 32.171208
+        },
+        {
+          "trial": 2,
+          "first": "py",
+          "py": 42.72775,
+          "fpp": 33.021292
+        },
+        {
+          "trial": 3,
+          "first": "py",
+          "py": 39.295625,
+          "fpp": 31.621167
+        },
+        {
+          "trial": 4,
+          "first": "py",
+          "py": 38.574166,
+          "fpp": 31.649416
+        },
+        {
+          "trial": 5,
+          "first": "py",
+          "py": 37.916625,
+          "fpp": 30.466292
+        },
+        {
+          "trial": 6,
+          "first": "fpp",
+          "fpp": 30.142625,
+          "py": 37.648625
+        },
+        {
+          "trial": 7,
+          "first": "py",
+          "py": 37.915583,
+          "fpp": 30.345416
+        },
+        {
+          "trial": 8,
+          "first": "fpp",
+          "fpp": 30.981584,
+          "py": 37.721042
+        },
+        {
+          "trial": 9,
+          "first": "py",
+          "py": 38.250167,
+          "fpp": 30.211708
+        },
+        {
+          "trial": 10,
+          "first": "fpp",
+          "fpp": 31.496542,
+          "py": 37.726333
+        },
+        {
+          "trial": 11,
+          "first": "fpp",
+          "fpp": 30.674875,
+          "py": 37.728584
+        },
+        {
+          "trial": 12,
+          "first": "fpp",
+          "fpp": 31.727958,
+          "py": 37.5755
+        },
+        {
+          "trial": 13,
+          "first": "fpp",
+          "fpp": 30.634167,
+          "py": 38.022917
+        },
+        {
+          "trial": 14,
+          "first": "fpp",
+          "fpp": 30.548541,
+          "py": 37.518167
+        },
+        {
+          "trial": 15,
+          "first": "py",
+          "py": 37.792667,
+          "fpp": 31.080791
+        }
+      ],
+      "median_ratio": 1.2411931096412707,
+      "old_ms": 37.915583,
+      "new_ms": 30.981584,
+      "wins": 15
+    },
+    "benchmarks/xor/summarize": {
+      "build_ms": 1188.130875,
+      "hashes": {
+        "stdout": "a6ca661777acd758cc321531ae3cd841cbc56f9242966c7c1bd602bb4588d370",
+        "summary.csv": "199b53ad7dd34521f63bbdc22256c72c85b7c5321e9bcf8a84c89655c7d84c7d"
+      },
+      "raw": [
+        {
+          "trial": 0,
+          "first": "fpp",
+          "fpp": 39.518292,
+          "py": 23.990291
+        },
+        {
+          "trial": 1,
+          "first": "py",
+          "py": 23.58775,
+          "fpp": 8.109542
+        },
+        {
+          "trial": 2,
+          "first": "py",
+          "py": 22.577416,
+          "fpp": 8.121708
+        },
+        {
+          "trial": 3,
+          "first": "fpp",
+          "fpp": 7.809459,
+          "py": 22.837709
+        },
+        {
+          "trial": 4,
+          "first": "fpp",
+          "fpp": 7.571958,
+          "py": 22.952916
+        },
+        {
+          "trial": 5,
+          "first": "fpp",
+          "fpp": 8.060209,
+          "py": 22.874416
+        },
+        {
+          "trial": 6,
+          "first": "fpp",
+          "fpp": 7.93675,
+          "py": 22.851458
+        },
+        {
+          "trial": 7,
+          "first": "fpp",
+          "fpp": 7.911583,
+          "py": 22.631709
+        },
+        {
+          "trial": 8,
+          "first": "fpp",
+          "fpp": 8.177166,
+          "py": 22.676958
+        },
+        {
+          "trial": 9,
+          "first": "fpp",
+          "fpp": 8.132958,
+          "py": 23.040583
+        },
+        {
+          "trial": 10,
+          "first": "fpp",
+          "fpp": 7.942959,
+          "py": 22.388084
+        },
+        {
+          "trial": 11,
+          "first": "fpp",
+          "fpp": 8.002209,
+          "py": 23.087708
+        },
+        {
+          "trial": 12,
+          "first": "py",
+          "py": 22.683959,
+          "fpp": 7.958583
+        },
+        {
+          "trial": 13,
+          "first": "py",
+          "py": 22.957667,
+          "fpp": 8.067542
+        },
+        {
+          "trial": 14,
+          "first": "fpp",
+          "fpp": 7.992,
+          "py": 22.705459
+        },
+        {
+          "trial": 15,
+          "first": "fpp",
+          "fpp": 8.159,
+          "py": 22.97575
+        }
+      ],
+      "median_ratio": 2.8456829849785725,
+      "old_ms": 22.851458,
+      "new_ms": 8.002209,
+      "wins": 15
+    },
+    "tools/report/m1_chart": {
+      "build_ms": 1717.999834,
+      "hashes": {
+        "stdout": "44a6463395a5da41aa5c850e6b42203696eaa42567614bd0d7c092a911611242"
+      },
+      "raw": [
+        {
+          "trial": 0,
+          "first": "py",
+          "py": 19.974042,
+          "fpp": 32.822958
+        },
+        {
+          "trial": 1,
+          "first": "py",
+          "py": 19.265916,
+          "fpp": 4.091416
+        },
+        {
+          "trial": 2,
+          "first": "py",
+          "py": 19.134625,
+          "fpp": 4.228542
+        },
+        {
+          "trial": 3,
+          "first": "py",
+          "py": 18.874792,
+          "fpp": 4.226666
+        },
+        {
+          "trial": 4,
+          "first": "fpp",
+          "fpp": 4.028375,
+          "py": 18.739958
+        },
+        {
+          "trial": 5,
+          "first": "py",
+          "py": 19.211459,
+          "fpp": 3.932583
+        },
+        {
+          "trial": 6,
+          "first": "fpp",
+          "fpp": 3.896083,
+          "py": 19.140875
+        },
+        {
+          "trial": 7,
+          "first": "fpp",
+          "fpp": 4.00025,
+          "py": 19.98375
+        },
+        {
+          "trial": 8,
+          "first": "py",
+          "py": 19.896584,
+          "fpp": 4.101208
+        },
+        {
+          "trial": 9,
+          "first": "py",
+          "py": 19.059916,
+          "fpp": 4.074542
+        },
+        {
+          "trial": 10,
+          "first": "fpp",
+          "fpp": 4.05725,
+          "py": 18.804125
+        },
+        {
+          "trial": 11,
+          "first": "fpp",
+          "fpp": 4.224375,
+          "py": 19.16125
+        },
+        {
+          "trial": 12,
+          "first": "fpp",
+          "fpp": 4.090084,
+          "py": 18.817083
+        },
+        {
+          "trial": 13,
+          "first": "fpp",
+          "fpp": 3.924625,
+          "py": 18.726125
+        },
+        {
+          "trial": 14,
+          "first": "py",
+          "py": 19.500584,
+          "fpp": 3.991416
+        },
+        {
+          "trial": 15,
+          "first": "fpp",
+          "fpp": 4.001541,
+          "py": 18.979167
+        }
+      ],
+      "median_ratio": 4.708862652929939,
+      "old_ms": 19.134625,
+      "new_ms": 4.05725,
+      "wins": 15
+    },
+    "tools/report/build": {
+      "build_ms": 1081.799083,
+      "hashes": {
+        "stdout": "aa299f96a4ca25b2c81425bf20f536bfcab1e261d658bf569c2b184da68cb991",
+        "checklist.html": "abee17bf5563d8069e75f0c046c438d2c35832b5dece61e58ffe96ee682c5b5d"
+      },
+      "raw": [
+        {
+          "trial": 0,
+          "first": "fpp",
+          "fpp": 55.749708,
+          "py": 21.769334
+        },
+        {
+          "trial": 1,
+          "first": "py",
+          "py": 20.064708,
+          "fpp": 4.5145
+        },
+        {
+          "trial": 2,
+          "first": "fpp",
+          "fpp": 3.959667,
+          "py": 19.731834
+        },
+        {
+          "trial": 3,
+          "first": "py",
+          "py": 19.73325,
+          "fpp": 4.319459
+        },
+        {
+          "trial": 4,
+          "first": "py",
+          "py": 18.972916,
+          "fpp": 4.298458
+        },
+        {
+          "trial": 5,
+          "first": "py",
+          "py": 19.561208,
+          "fpp": 4.007625
+        },
+        {
+          "trial": 6,
+          "first": "fpp",
+          "fpp": 3.882458,
+          "py": 19.361708
+        },
+        {
+          "trial": 7,
+          "first": "fpp",
+          "fpp": 3.974625,
+          "py": 19.789291
+        },
+        {
+          "trial": 8,
+          "first": "fpp",
+          "fpp": 4.154125,
+          "py": 19.244208
+        },
+        {
+          "trial": 9,
+          "first": "fpp",
+          "fpp": 4.042583,
+          "py": 19.312708
+        },
+        {
+          "trial": 10,
+          "first": "fpp",
+          "fpp": 4.105541,
+          "py": 19.616917
+        },
+        {
+          "trial": 11,
+          "first": "py",
+          "py": 18.845333,
+          "fpp": 4.256334
+        },
+        {
+          "trial": 12,
+          "first": "fpp",
+          "fpp": 3.712916,
+          "py": 22.005708
+        },
+        {
+          "trial": 13,
+          "first": "py",
+          "py": 20.667625,
+          "fpp": 4.077
+        },
+        {
+          "trial": 14,
+          "first": "py",
+          "py": 21.293416,
+          "fpp": 4.615709
+        },
+        {
+          "trial": 15,
+          "first": "py",
+          "py": 22.086542,
+          "fpp": 4.475458
+        }
+      ],
+      "median_ratio": 4.778156398876543,
+      "old_ms": 19.731834,
+      "new_ms": 4.105541,
+      "wins": 15
+    }
+  }
+}

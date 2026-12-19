@@ -46,6 +46,9 @@ for mode in "$@";do
   flags=("--$mode" --std=m1 --deny-unsafe)
   ./fpp build "$here/binary.fplus" "$flags[@]" -o "$d/$mode"
   binary "$mode"
+  ./fpp run "$here/decimal.fplus" "$flags[@]" > "$d/decimal-$mode"
+  digest "$d/decimal-$mode" d9414f1a402299175bae02942853aa1cb639e7a65edba0622fd561a286967170
+  print "PASS $mode 18416 shortest decimals and exact round trips"
   ./fpp build "$here/tabular.fplus" "$flags[@]" -o "$d/check-$mode"
   prog="$d/check-$mode"
   "$prog" 0 |grep -Fx 'PASS tabular and wire formats'
@@ -53,9 +56,11 @@ for mode in "$@";do
   reject 'decimal digit count out of range' "$prog" 6
   reject 'expected finite decimal value' "$prog" 7
   reject 'byte value out of range' "$prog" 11
+  reject 'significant digit count out of range' "$prog" 12
+  reject 'expected finite decimal value' "$prog" 13
   FPP_MAX_TEXT_BYTES=16 ./fpp build "$d/limit.fplus" "$flags[@]" -o "$d/limit-$mode"
   reject 'text byte limit' "$d/limit-$mode"
-  print "PASS $mode twelve data, type and resource controls"
+  print "PASS $mode fourteen data, type and resource controls"
 done
 ./fpp self build "$here/binary.fplus" -o "$d/seed"
 binary seed
