@@ -41,8 +41,10 @@ print(energy([3, 4]))
 
 - **Apple M5**　[38 組測試](compiler/fxx/results/v14/acceptance.log)通過。[三裝置追蹤](benchmarks/results/ai/heterogeneous/wide/trace/cpu_summary.csv)在 672 批的 GPU 與 ANE 硬體重疊期間取樣到 CPU 工作。頁首展示其中一批。
 - **Windows、Linux、macOS**　[六組託管主機測試](https://github.com/bally65/FPlusPlus/actions/runs/50449305759)全數通過。每種系統都測了 x86-64 和 ARM64，驗證 CPU 建置、執行與純量自舉。
-- **NVIDIA Tesla T4**　[Colab 實測](docs/cloud.zh-TW.md)以 1,000 筆合成影像跑十輪，778 萬個 FP32 值逐位元比對零差異。[在專用 GPU 執行階段重跑](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb)，完成或失敗時會釋放執行階段。
+- **NVIDIA Tesla T4**　[Colab 實測](docs/cloud.zh-TW.md)以 1,000 筆合成影像跑十輪，778 萬個 FP32 值逐位元比對零差異。另一組 30 次配對中，共用 CUDA 環境相對十次分開呼叫的中位加速為 9.12×。[在專用 GPU 執行階段重跑](https://colab.research.google.com/github/bally65/FPlusPlus/blob/dd8973a05565a2871593d03384160dc36ba2bb6e/ci/accelerator/FPlusPlus_CUDA.ipynb)，完成或失敗時會釋放執行階段。
 - **發行驗證**　[GitHub 簽署聲明](https://github.com/bally65/FPlusPlus/actions/runs/50449564463)涵蓋十個下載檔的核對與來源 SPDX 清單。[48 項中有 47 項](docs/FPlusPlus_General_Language_Review.md)在所列範圍達標，獨立審查和外部採用仍待證明。
+
+**數值精度**　[與 Rattle 的比較](docs/rattle.zh-TW.md)涵蓋自舉、形式證明與 31 個捨入難例。選用的 F++／Fortran 高精度範例對照 MPFR，兩條後端各有 658,463 組完全一致。這是有限測試。
 
 **[驗收表](docs/acceptance.tsv) · [逐項報告](docs/FPlusPlus_General_Language_Review.md) · [光譜研究](research/spectra/README.zh-TW.md)**　下載後可離線開啟 [48 項互動清單](docs/checklist.html)、[M5 比較圖](docs/measurements.html)及[三裝置時間軸](benchmarks/results/ai/heterogeneous/wide/trace/index.html)。
 

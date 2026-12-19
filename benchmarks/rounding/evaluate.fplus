@@ -1,0 +1,14 @@
+from robust import regular, widened, wide_value, near_boundary, guarded
+
+fields=read_text(text_arg(1)).split()
+assert len(fields)%2==0
+for k: i64 in range(0,len(fields),2):
+    op=i64(fields[k])
+    x=f32(f64(fields[k+1]))
+    assert op>=1 and op<=9
+    y=regular(op,x)
+    z=f32(widened(op,f64(x)))
+    w=wide_value(op,x)
+    g=guarded(op,x)
+    flag=near_boundary(widened(op,f64(x)))
+    print(f64(x),f64(y),f64(z),f64(w),f64(g),flag)

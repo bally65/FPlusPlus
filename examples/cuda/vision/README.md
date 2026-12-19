@@ -61,3 +61,18 @@ python3 -B examples/cuda/vision/make_kit.py "$work/ptx" "$work/kit"
 - [M5 封裝測試](../../../compiler/fxx/results/ai/ptx/vision/kit/m5.log)兩份 ZIP 雜湊相同，含十個反例。執行器會拒絕將主機驗算結果認作原生 GPU 輸出。額外用[十輪合成輸入](../../../compiler/fxx/results/ai/ptx/vision/kit/trials.csv)重驗 7,780,000 個主機 FP32 值。
 - [x86-64 Linux](../../../compiler/fxx/results/ai/ptx/vision/kit/linux-x86_64.log)和 [ARM64 Linux](../../../compiler/fxx/results/ai/ptx/vision/kit/linux-aarch64.log)均使用隔離的 QEMU 客體。以 Python 3.14、GNU Fortran 15.2 驗過全部原始碼，並確認沒有 `libcuda` 時會失敗且不產生成績。
 - 真正的 `--device` 需要另備 Linux NVIDIA 實卡。每次記錄的是主機端完整呼叫時間，包含建立、傳輸、同步、讀回和清理。第 12 版發布後已另存 [T4 完整呼叫與核心時間](../../../docs/results/t4.json)。
+
+## 多次請求
+
+對已經備妥的影像，一次傳入 100 的倍數筆資料，`infer_mnist` 就能共用模組和參數。若請求逐次到達，可由外層 Fortran 呼叫 `rc=with_primary_context(0_c_int,run_requests)`。傳入不接收參數、回傳 `integer(c_int)` 狀態的同步函式。它必須正常回傳錯誤狀態，避免直接中止程序。外層只保留對指定 GPU 的參照，不切換呼叫端目前的環境。內層每次啟動仍會自行設定與還原環境。函式完成後釋放參照，若工作和清理同時失敗，優先回傳工作的錯誤。
+
+[實作範例](reuse.F90) · [30 次配對的完整時間與限制](../../../docs/cloud.zh-TW.md) · [測試執行器](../../../ci/accelerator/reuse.py)
+
+```sh
+# 主機測試需要 F++、GNU Fortran、Clang 和 NVPTX 工具鏈
+python3 -B ci/accelerator/reuse.py --host
+# NVIDIA Linux 機器，會讀取已鎖定雜湊的公開 PTX 包
+python3 -B ci/accelerator/reuse.py --device
+# 離線重算已存的計時結果
+python3 -B ci/accelerator/reuse.py --verify docs/results/t4-reuse.json
+```

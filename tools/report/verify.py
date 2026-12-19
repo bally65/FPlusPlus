@@ -639,4 +639,5 @@ if __name__=="__main__":
         service(Path(directory))
         derived(Path(directory))
     sp.run([sys.executable,"-B",ROOT/"ci/verify_cloud.py"],check=True)
+    sp.run([sys.executable,"-B",ROOT/"benchmarks/rounding/verify.py"],check=True)
     print("PASS offline evidence checks")

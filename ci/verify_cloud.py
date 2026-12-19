@@ -3,6 +3,8 @@
 import hashlib
 import json
 import runpy
+import subprocess as sp
+import sys
 from itertools import pairwise
 from pathlib import Path
 from statistics import median
@@ -196,4 +198,26 @@ def gpu(data):
 
 if __name__ == "__main__":
     cpu(json.loads((RESULTS / "platforms.json").read_bytes()))
-    gpu(json.loads((RESULTS / "t4.json").read_bytes()))
+    original = json.loads((RESULTS / "t4.json").read_bytes())
+    gpu(original)
+    replay = RESULTS / "t4-reuse.json"
+    data = json.loads(replay.read_bytes())
+    raw = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+    need(
+        hashlib.sha256(raw).hexdigest()
+        == "d6edaa8cc0775d0f644bb8c9087f52e2ca84fc6ff93310d631cb69d71692e040",
+        "retention output hash",
+    )
+    need(
+        data["device"]["kernels"] == original["metadata"]["kernel_hashes"],
+        "different CUDA inputs",
+    )
+    check = sp.check_output(
+        [sys.executable, "-B", ROOT / "ci/accelerator/reuse.py", "--verify", replay],
+        text=True,
+    )
+    summary = json.loads(check)
+    for name in ("retained", "batch"):
+        need(summary[name]["faster_trials"] == 30, "paired intervals")
+        print("PASS", name, "30 trials", round(summary[name]["paired_median"], 3), "x")
+    print("PASS 70,020,000 FP32 comparisons in the resource reuse experiment")

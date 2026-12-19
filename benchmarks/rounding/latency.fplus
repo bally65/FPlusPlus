@@ -1,0 +1,28 @@
+# Use runtime inputs and rotate the order. Keep all parsing and printing untimed.
+from robust import regular, widened, wide_value, guarded
+
+def evaluate(mode: i64, op: i64, x: f32) -> f32:
+    if mode==0:
+        return regular(op,x)
+    if mode==1:
+        return f32(widened(op,f64(x)))
+    if mode==2:
+        return wide_value(op,x)
+    return guarded(op,x)
+
+data=csv64(text_arg(1))
+rows=dim(data,0)
+assert rows>0 and dim(data,1)==2
+start_mode=int_arg(2,0)
+assert start_mode>=0 and start_mode<4
+for turn: i64 in range(8):
+    mode=(turn+start_mode)%4
+    check=f64(0)
+    start=monotime()
+    for k: i64 in range(rows):
+        code=i64(data[k,0])
+        x=f32(data[k,1])
+        value=evaluate(mode,code,x)
+        check=check+f64(value)
+    elapsed=monotime()-start
+    print(turn,mode,rows,elapsed,check)

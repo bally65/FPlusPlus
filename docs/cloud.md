@@ -41,6 +41,22 @@ This test checks the execution of a fixed FP32 network. It establishes neither a
 
 Run the notebook in a **fresh, dedicated GPU runtime**. It releases its runtime on completion or error. It uses no private data and requires no Drive mount. To replay the saved evidence offline from main, use `python3 -B ci/verify_cloud.py`. This validates the recorded trial digests, call counts, timings, launch geometry and selected job output. It cannot authenticate a Colab machine remotely.
 
+## Reusing CUDA resources
+
+[Run in Colab](https://colab.research.google.com/github/bally65/FPlusPlus/blob/81247e47f7797e635827512a1efb229209fb3499/ci/accelerator/FPlusPlus_Reuse.ipynb) · [Raw counters](results/t4-reuse.json) · [Fortran example](../examples/cuda/vision/reuse.F90) · [Runner and verifier](../ci/accelerator/reuse.py)
+
+Thirty processes on a Tesla T4 each tested three ways to submit 1,000 synthetic images. Every method launches the same PTX 30 times and reads back both hidden arrays and all scores. Within each process the block size is fixed. Across processes each method occupies every position once per block size. All 90 workloads passed **70,020,000 FP32 bit comparisons with zero differences**, including all expected class digests.
+
+| Complete workload of 1,000 images | Median host time | Median paired speedup | Paired range |
+|---|---:|---:|---:|
+| Ten independent calls with 100 images | 1,869.396 ms | 1.00× | Reference |
+| Ten calls inside `with_primary_context` | 208.835 ms | 9.12× | 6.04–10.80× |
+| One 1,000-image call with ten internal batches | 209.476 ms | 9.31× | 6.82–11.02× |
+
+Each ratio is calculated within a process before taking the median over 30 pairs. Both methods improved all 30 trials. Full times include acquiring and releasing the context. The median inner time of the ten calls with an active context was 17.102 ms, excluding the outer retain and release. This narrower interval must not be used as the end-to-end latency.
+
+The existing `infer_mnist` supports multiple batches with a single parameter upload. The new [Fortran helper](../examples/cuda/driver.f90) keeps a primary context reference across a group of synchronous requests. Each call still restores the caller's context. The comparison measures the cost of resource lifetimes within F++ with unchanged GPU kernels. It makes no speed claim against MLX or Rattle. A host-only fixture also checks cleanup and error precedence at 53 failure points.
+
 ## E04 · Release evidence
 
 The [verification workflow](../.github/workflows/verify-preview.yml) checked all ten download hashes, 1,772 tagged files, their executable bits, both source copies, the local Ed25519 receipt, the 69-package SPDX 2.3 inventory and the offline measurement checks. The smaller source ZIP preserves mode 0600 on the non-executable PostgreSQL report. Git and the full bundle use 0644. Contents match.
