@@ -15,9 +15,17 @@ function translate(){
   $("scope").href="__ROOT__/docs/m1"+(zh?".zh-TW":"")+".md";
   $("sizes").setAttribute("aria-label",t("Interior grid points","內部網格點數"));
   $("graph").setAttribute("aria-label",t("Radial probability density from 0 to 8 bohr","0 至 8 bohr 的徑向機率密度"));
-  const title=t("[Performance case] Name of workload","[效能需求] 工作名稱");
+  const choice=document.querySelector('input[name="purpose"]:checked').value;
+  const [tag,note,prompt]={
+    measure:[t("Performance case","效能需求"),t("Include a minimal test and the expected output.","請附可公開的最小測例與預期結果。"),t("Steps to reproduce","重現步驟")],
+    research:[t("Research","研究合作"),t("Describe the question and the results you can publish.","請簡述研究問題及能公開的成果範圍。"),t("Hypothesis and publishable evidence","待測假設及可公開的證據")],
+    sponsor:[t("Sponsored benchmark","有經費的公開測試"),t("Describe one public test, the acceptance criteria and the hardware you can provide. Keep any funding terms private.","請描述一項公開測試、驗收條件和能提供的硬體。經費及交易細節請保留在私下。"),t("What can be published and what hardware is available","可公開的範圍與可用的測試硬體")]
+  }[choice];
+  $("purposeNote").textContent=note;
+  const title="["+tag+"] "+t("Name of workload","工作名稱");
   const body=t("This is a PUBLIC report. Use synthetic inputs only. Please do not include credentials, weights, personal contact details, customer data or private source code.\n\nWorkload and existing language:\nInput size and repetition count:\nMachine and OS:\nCurrent time and memory, including measurement method:\nTarget and correctness criteria:\nOptional public reproducer:\n\nPlease respond in writing on GitHub.","這是公開討論。只能用合成資料。請勿附上金鑰、權重、私人聯絡方式、客戶資料或私有程式。\n\n運算內容和現用語言\n輸入規模和重複次數\n硬體與作業系統\n目前時間、記憶體與測量方式\n目標與正確性標準\n公開重現範例（選填）\n\n請在 GitHub 以文字回覆。");
-  $("issue").href="https://github.com/bally65/FPlusPlus/issues/new?"+new URLSearchParams({title,body});
+  const draft=tag+"\n\n"+prompt+"\n\n"+body+"\n"+t("Omit all budget and payment details.","請勿張貼預算與付款資訊。");
+  $("issue").href="https://github.com/bally65/FPlusPlus/issues/new?"+new URLSearchParams({title,body:draft});
   if(rows.length)render();
 }
 function draw(row){
@@ -64,6 +72,7 @@ function csv(){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([contents],{type:"text/csv;charset=utf-8"}));
  a.download="FPlusPlus-hydrogen-1s.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
+document.querySelectorAll('input[name="purpose"]').forEach(input=>input.addEventListener("change",translate));
 $("lang").onclick=()=>{zh=!zh;translate()};
 if(location.protocol==="file:")$("offline").hidden=true;
 translate();

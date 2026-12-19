@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#102c34"><meta name="color-scheme" content="light">
 <title>F++ Numerical Lab | Interactive hydrogen simulation and checked Fortran benchmarks</title>
 <meta name="description" content="Run an FP64 hydrogen calculation in your browser with F++ and WebAssembly. Check the answers against SciPy. Explore reproducible Apple M5 and integer matrix benchmarks.">
+<link rel="alternate" hreflang="en" href="https://bally65.github.io/FPlusPlus/?lang=en">
+<link rel="alternate" hreflang="zh-Hant" href="https://bally65.github.io/FPlusPlus/?lang=zh">
 <meta property="og:title" content="F++ Numerical Lab"><meta property="og:type" content="website"><meta property="og:description" content="Explore a hydrogen atom from a browser. Compare checked code on real hardware."><meta property="og:url" content="https://bally65.github.io/FPlusPlus/">
 <link rel="canonical" href="https://bally65.github.io/FPlusPlus/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23102c34'/%3E%3Ctext x='7' y='42' font-family='monospace' fill='%237ff3cf' font-weight='bold' font-size='27'%3EF%2B%2B%3C/text%3E%3C/svg%3E">
@@ -15,6 +17,7 @@ button,.button{line-height:1.5;font-family:inherit;font-size:15px;font-weight:60
 @media(max-width:900px){.lab{grid-template-columns:42% 58%}.pad{padding:19px}.big{font-size:32px}.row{font-size:13px}.primarypanel{gap:12px}.legend{font-size:12px}.grid{gap:10px}.lesson{gap:16px}nav div{gap:12px}nav b{display:none}}
 @media(max-width:720px){.lab,.grid,.lesson{grid-template-columns:100%;gap:15px}.lab{gap:0}nav{gap:10px;padding:12px 0}nav div{gap:11px}nav a{font-size:13px}nav button{padding:6px 8px;font-size:13px}.top{padding:26px 0 18px}.lede{font-size:16px}.primarypanel{gap:19px}.nctrl button{font-size:14px}.grid{gap:22px}.pad,.block,.spot{padding:18px}.toolbar{gap:10px}svg text{font-size:17px}.legend{gap:10px}.big{font-size:36px}.group{gap:10px}section{padding:24px 0}th,td{padding:8px 10px}.wide{display:none}}
 @media(max-width:410px){.brand{font-size:24px}.big{font-size:32px}nav div{gap:9px}nav .wide2{display:none}h1{font-size:29px}}
+#purpose{margin:15px 0 10px;padding:0;border:0}#purpose legend{font-weight:650;margin-bottom:8px}#purpose label{display:inline-flex;align-items:center;background:#ffffffbf;padding:7px 12px;border:1px solid #a9c7ba;border-radius:9px;gap:6px;margin-right:5px;margin-bottom:6px;cursor:pointer;font-size:14px}#purpose input{accent-color:#06604d;width:16px;height:16px;margin:2px}#purpose label:has(input:checked){background:white;box-shadow:inset 0 0 0 1px #0c7158;border-color:#0c7158}#purposeNote{color:#0a5649;font-weight:560;min-height:1.5em}
 </style></head>
 <body data-lang="en">
 <header><nav><div><a href="#lab" class="brand">F++</a><b>Numerical Lab</b></div><div>
@@ -53,11 +56,17 @@ button,.button{line-height:1.5;font-family:inherit;font-size:15px;font-weight:60
 <section class="spot" id="share"><div class="eyebrow" data-z="開源協作，全程文字">Open collaboration in writing</div>
 <h2 data-z="你有一段很慢的計算嗎？">Have a slow numerical task?</h2>
 <p data-z="提供一個可公開、可重現的最小例子，註明輸入大小、硬體、目前耗時和允許誤差。保留原有語言與工作流程，先一起找出真正耗時的步驟。全程用文字，不必開會。">Share a small, reproducible public example. Include input size, machine, current runtime and acceptable error. Keep your existing language and workflow. We can investigate where the time goes in writing. No meetings required.</p>
-<p class="light" data-z="GitHub Issue 會公開。請用合成資料，勿上傳私有程式、模型權重、個資或金鑰。開啟草稿不會自動提交。提交需求不代表已受理或承諾免費客製。">GitHub issues are public. Use synthetic inputs. Leave out proprietary code, weights, personal data and credentials. Opening a draft does not submit it. A request creates no commitment to custom work.</p>
+<fieldset id="purpose"><legend data-z="希望一起處理什麼？">What do you want to work on?</legend>
+<label><input type="radio" name="purpose" value="measure" checked><span data-z="重現效能問題">Reproduce a slowdown</span></label>
+<label><input type="radio" name="purpose" value="research"><span data-z="研究合作">Research collaboration</span></label>
+<label><input type="radio" name="purpose" value="sponsor"><span data-z="有經費的公開測試">Sponsor an open benchmark</span></label>
+</fieldset>
+<p id="purposeNote" aria-live="polite"></p>
+<p class="light" data-z="GitHub Issue 會公開。請用合成資料，不要貼預算、付款資訊、私有程式、權重、個資或金鑰。開啟草稿不會自動提交。提交需求不代表已受理或承諾免費客製。">GitHub issues are public. Use synthetic inputs. Leave out budgets, payment details, private code, weights, personal data and credentials. Opening a draft does not submit it. A request creates no commitment to custom work.</p>
 <div class="group"><a class="button primary" id="issue" href="https://github.com/bally65/FPlusPlus/issues/new" target="_blank" rel="noopener noreferrer" data-z="開啟公開需求草稿 ↗">Draft a public benchmark request ↗</a><a class="button" href="https://github.com/bally65/FPlusPlus" data-z="看原始碼 ↗">Explore F++ on GitHub ↗</a><a href="index.html" download="FPlusPlus-Hydrogen.html" id="offline" data-z="下載離線實驗">Save the offline lab</a></div>
 </section>
 </main>
-<footer class="split"><span data-z="F++ 是以 Fortran 撰寫的開源數值語言。M1 仍為實驗版。">F++ is an open-source numerical language written in Fortran. M1 is experimental.</span><a href="__ROOT__/LICENSE">MIT License ↗</a></footer>
+<footer class="split"><span data-z="F++ 是以 Fortran 撰寫的開源數值語言。M1 仍為實驗版。">F++ is an open-source numerical language written in Fortran. M1 is experimental.</span><a href="https://github.com/bally65/FPlusPlus/tree/gh-pages" data-z="本頁程式碼 ↗">Lab source ↗</a><a href="__ROOT__/LICENSE">MIT License ↗</a></footer>
 <script>
 "use strict";
 __ENGINE__
