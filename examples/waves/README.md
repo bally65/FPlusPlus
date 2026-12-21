@@ -1,5 +1,11 @@
 # 弦振動實驗室 · WebAssembly
 
+**[在瀏覽器開啟弦振動實驗室](https://bally65.github.io/FPlusPlus/waves/?lang=zh)** · **[Open the Wave Lab in English](https://bally65.github.io/FPlusPlus/waves/?lang=en)**
+
+線上版預設為二次諧波。按「播放」，把橘色測點從 ¼ 移到 ½ 觀察節點，再切換到「基頻」。用手機也可操作，不需安裝或登入。按「匯出 CSV」可下載當下 257 筆位置和位移。
+
+The hosted lab starts in the second mode. Press **Play**, move the probe from **¼** to **½**, then try **1st mode**. Choose **Export CSV** to save all 257 positions and displacements at that instant. The [hosted interface](https://github.com/bally65/FPlusPlus/blob/gh-pages/waves/index.html) adds English and Traditional Chinese controls to the same FP64 WebAssembly kernels as the offline example below.
+
 [離線應用](index.html) · [F++ 計算核心](step.fplus) · [五種環境的輸出雜湊](../../compiler/fxx/results/platform/trials.csv) · [物理性質測試](../../compiler/fxx/results/platform/physics.log)
 
 在電腦或手機上用支援 WebAssembly 的瀏覽器打開 `index.html` 即可使用。檔案內含普通與 SIMD 兩種 Wasm 模組。無需安裝套件、啟動伺服器或使用外部網路。瀏覽器負責畫圖、操作介面、輸出 CSV 和呼叫計算核心。每個時間步的位移更新由 F++ 程式產生的 FP64 核心執行。
