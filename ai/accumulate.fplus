@@ -1,0 +1,5 @@
+# Add one example's contribution to a gradient row.
+row = input64(64)
+x = input64(64)
+scale = input64(1)
+export(row + x * scale)

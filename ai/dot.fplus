@@ -1,0 +1,4 @@
+# One dense neuron or a backward dot product. Inactive lanes are zero.
+x = input64(64)
+w = input64(64)
+export(sum(x * w))

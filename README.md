@@ -1,5 +1,11 @@
 # F++ Numerical Lab
 
+## Digit Training Lab · 手寫數字訓練實驗室
+
+[English](https://bally65.github.io/FPlusPlus/ai/?lang=en) · [繁體中文](https://bally65.github.io/FPlusPlus/ai/?lang=zh) · [F++ kernels, data attribution and numerical verification](ai/README.md)
+
+Train two small digit classifiers from the same random initialization. Inspect a neuron, teach both models a new handwritten example or download a local checkpoint. The [standalone HTML](ai/index.html) includes four F++ WebAssembly kernels and the UCI Optdigits samples. All learning takes place on the visitor's device.
+
 ## Vibrating String Lab · 弦振動實驗室
 
 [English](https://bally65.github.io/FPlusPlus/waves/?lang=en) · [繁體中文](https://bally65.github.io/FPlusPlus/waves/?lang=zh) · [Kernel and offline source](https://github.com/bally65/FPlusPlus/tree/38758922ef710885894c785ac501e68f9ac80e16/examples/waves)

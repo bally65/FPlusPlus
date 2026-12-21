@@ -1,0 +1,5 @@
+# One minibatch step with the average gradient.
+weights = input64(64)
+gradient = input64(64)
+rate = input64(1)
+export(weights - gradient * rate)

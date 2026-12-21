@@ -148,13 +148,16 @@ footer{justify-content:space-between;flex-wrap:wrap;gap:12px;color:#466064;paddi
 @media(max-width:620px){.nav-left .tab,.nav button{min-height:38px;display:inline-flex;align-items:center}.value{white-space:nowrap}.caption{display:flex;align-items:center;justify-content:center;min-height:1.8em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+@media(max-width:860px){.suite{display:none}}
+@media(max-width:430px){.nav-left .tab,.nav button{font-size:12px;padding-inline:6px}}
+@media(max-width:360px){.nav-left .tab,.nav button{font-size:11px;padding-inline:5px}.nav-left{gap:3px}}
 </style>
 </head>
 <body>
 <a class="skip" href="#playground" data-zh="跳到模擬區">Skip to simulation</a>
 <header><nav class="nav" aria-label="Experiments" data-label="實驗室導覽">
 <div class="nav-left"><a class="brand" href="https://github.com/bally65/FPlusPlus" aria-label="FPlusPlus on GitHub">F<span>++</span></a><span class="suite" data-zh="數值實驗室">Numerical Lab</span>
-<div class="tabs"><a class="tab" id="atom" href="https://bally65.github.io/FPlusPlus/" data-zh="氫原子">Hydrogen 1s</a><a class="tab" aria-current="page" href="#playground" data-zh="弦振動">Wave Lab</a></div></div>
+<div class="tabs"><a class="tab" id="atom" href="https://bally65.github.io/FPlusPlus/" data-zh="氫原子">Hydrogen 1s</a><a class="tab" aria-current="page" href="#playground" data-zh="弦振動">Wave Lab</a><a class="tab" id="ai" href="https://bally65.github.io/FPlusPlus/ai/" data-zh="AI 訓練">AI Lab</a></div></div>
 <div class="right"><a class="github" href="https://github.com/bally65/FPlusPlus">GitHub ↗</a><button id="lang" type="button" lang="zh-Hant">繁中</button></div>
 </nav></header>
 <main id="playground">
@@ -246,6 +249,7 @@ function translate(){
   for(const [el,en] of words)el.textContent=t(en,el.dataset.zh);
   for(const [el,en] of labels)el.setAttribute("aria-label",t(en,el.dataset.label));
   get("atom").href="https://bally65.github.io/FPlusPlus/?lang="+lang;
+  get("ai").href="https://bally65.github.io/FPlusPlus/ai/?lang="+lang;
   get("lang").textContent=t("繁中","English");
   get("lang").lang=t("zh-Hant","en");
   get("lang").setAttribute("aria-label",t("切換繁體中文","Switch to English"));

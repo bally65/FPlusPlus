@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Application code only. Dataset attribution and license appear in the data section.
+__LICENSE__
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#102c34">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Digit Training Lab · F++ | 手寫數字訓練實驗室</title>
+<meta name="description" content="Train a neural network in your browser with F++ WebAssembly. Compare SGD and AdamW, draw digits, inspect weights and resume local checkpoints. 手寫數字訓練實驗室，免安裝。">
+<link rel="canonical" href="https://bally65.github.io/FPlusPlus/ai/">
+<link rel="alternate" hreflang="en" href="https://bally65.github.io/FPlusPlus/ai/?lang=en">
+<link rel="alternate" hreflang="zh-Hant" href="https://bally65.github.io/FPlusPlus/ai/?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://bally65.github.io/FPlusPlus/ai/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="F++ Digit Training Lab · 手寫數字訓練實驗室">
+<meta property="og:url" content="https://bally65.github.io/FPlusPlus/ai/">
+<meta property="og:description" content="Can two neural networks learn to read your handwriting? Train, draw and compare in your browser.">
+<meta property="og:image" content="https://bally65.github.io/FPlusPlus/ai/social.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A handwritten 7, hidden neuron activations and digit probabilities from the F++ Digit Training Lab.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23102c34'/%3E%3Ctext x='7' y='42' font-family='monospace' fill='%237ff3cf' font-weight='bold' font-size='27'%3EF%2B%2B%3C/text%3E%3C/svg%3E">
+<style>__STYLE__</style>
+</head>
+<body>
+<header><nav class="wrap row" aria-label="Experiments" data-label="實驗室導覽">
+  <div class="row"><a class="brand" href="https://github.com/bally65/FPlusPlus" aria-label="FPlusPlus on GitHub">F++</a>
+    <span class="suite" data-zh="數值實驗室">Numerical Lab</span>
+    <div class="row tabs"><a id="atom" href="https://bally65.github.io/FPlusPlus/" data-zh="氫原子">Hydrogen 1s</a><a id="waves" href="https://bally65.github.io/FPlusPlus/waves/" data-zh="弦振動">Wave Lab</a><a aria-current="page" href="#lab" data-zh="AI 訓練">AI Lab</a></div></div>
+  <div class="row"><a class="github" href="https://github.com/bally65/FPlusPlus">GitHub ↗</a><button id="lang" lang="zh-Hant">繁中</button></div>
+</nav></header>
+<main class="wrap" id="lab">
+  <div class="intro row between">
+    <div><h1 data-zh="手寫數字訓練實驗室">Digit Training Lab</h1>
+    <p class="lead" data-zh="先訓練 10 輪，看模型能不能認出 7。再在方格裡寫個數字考考它。">Train for 10 epochs. Can the model recognize a 7? Draw your own digit to test it.</p></div>
+    <div class="row files">
+      <button id="save" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v4h14v-4"/></svg><span data-zh="匯出進度">Save run</span></button>
+      <button id="load" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V2M6 6l4-4 4 4M3 12v4h14v-4"/></svg><span data-zh="載入進度">Load run</span></button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <noscript>Please enable JavaScript to train. 請啟用 JavaScript。</noscript>
+  <div id="fatal" role="alert" hidden></div>
+  <div id="notice" role="status" hidden></div>
+  <div class="desk">
+    <section class="panel console" aria-label="Live network" data-label="即時神經網路">
+      <div class="dark">
+        <div class="network-head row between">
+          <div class="row"><span id="state" class="tag"></span><span class="arch" id="architecture"></span></div>
+          <div class="row" id="switch"><span class="view" data-zh="檢視模型">Inspect</span>
+            <div class="row toggle" role="group" aria-label="Inspect a model" data-label="檢視模型">
+              <button id="show0" aria-pressed="false">SGD</button><button id="show1" aria-pressed="true">AdamW</button>
+            </div>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="digit block">
+            <div class="row between cap"><h2 id="kind" data-zh="測試集">Test set</h2><span id="truth"></span></div>
+            <div class="board">
+              <canvas id="ink" role="img" aria-label="Write one digit here" data-label="請在此手寫一個數字" width="320" height="320"></canvas>
+              <div id="prompt" hidden data-zh="在這裡寫數字">Draw here</div>
+            </div>
+            <div class="row pad-controls"><button id="sample" data-zh="換一張">Next sample</button><button id="clear" data-zh="清除">Clear</button></div>
+          </div>
+          <div class="neurons block">
+            <div class="row between cap"><h2 data-zh="隱藏層">Hidden layer</h2><span id="active"></span></div>
+            <canvas id="network" width="690" height="405" role="img" aria-label="Hidden activations" data-label="隱藏層激活值"></canvas>
+            <div class="row neuron-tools"><button id="prev" aria-label="Previous neuron" data-label="上一個神經元">‹</button>
+              <a id="inspect" href="#weights"></a>
+              <button id="next" aria-label="Next neuron" data-label="下一個神經元">›</button></div>
+          </div>
+          <div class="output block">
+            <div class="row between cap"><h2 data-zh="模型預測">Prediction</h2><span id="best"></span></div>
+            <div id="bars" role="list" aria-label="Digit probabilities" data-label="各數字的模型機率"></div>
+            <div id="confidence"></div>
+          </div>
+        </div>
+        <div class="personal" id="personal" hidden>
+          <div class="row teacher">
+            <label for="label" data-zh="我寫的是">I wrote</label>
+            <select id="label"><option value="" data-zh="選數字">Digit</option></select>
+            <button id="teach" data-zh="教兩個模型各 1 次" disabled>Teach both once</button>
+          </div>
+          <p id="lesson" role="status"></p>
+        </div>
+      </div>
+      <div class="toolbar row">
+        <div class="row buttons">
+          <button class="primary" id="start" disabled><span class="play" aria-hidden="true"></span><span id="startLabel" data-zh="訓練 10 輪">Train 10 epochs</span></button>
+          <button id="step" disabled data-zh="＋1 輪">+1 epoch</button>
+          <button id="reset" disabled data-zh="重設">Reset</button>
+        </div>
+        <div class="progress">
+          <div class="row between"><span id="epoch"></span><span id="batch"></span></div>
+          <progress id="meter" max="1" value="0" aria-label="Training progress" data-label="訓練進度"></progress>
+        </div>
+      </div>
+    </section>
+
+    <a href="#scores" id="quick" class="panel" hidden><span id="quickTitle"></span><b class="sgd" id="quick0"></b><b class="adam" id="quick1"></b><span aria-hidden="true">↓</span></a>
+    <aside class="panel config">
+      <div class="row between config-head"><h2 data-zh="訓練設定">Training settings</h2><span id="params"></span></div>
+      <div class="setting-grid">
+        <div>
+          <fieldset><legend data-zh="隱藏層神經元">Hidden neurons</legend><div class="options" id="width"></div></fieldset>
+          <fieldset><legend data-zh="每批樣本數">Batch size</legend><div class="options" id="batchSize"></div></fieldset>
+        </div>
+        <div class="rates">
+          <h3 data-zh="學習率">Learning rate</h3>
+          <div class="row between"><label for="rate0" class="sgd key">SGD</label><select id="rate0"></select></div>
+          <div class="row between"><label for="rate1" class="adam key">AdamW</label><select id="rate1"></select></div>
+        </div>
+      </div>
+      <p class="hint" id="configHint"></p>
+      <div class="engine">F++ WebAssembly · FP64</div>
+    </aside>
+  </div>
+  <div id="status" class="sr" role="status"></div>
+  <section class="history" id="scores" aria-label="Comparison" data-label="訓練成效比較">
+    <div class="row between chart-heading"><h2 data-zh="兩個模型學得如何？">How are the models learning?</h2>
+      <div class="row legend"><span class="key sgd">SGD</span><span class="key adam">AdamW</span></div></div>
+    <div class="pair">
+      <article class="panel chartbox">
+        <div class="row between"><h3 data-zh="測試正確率">Test accuracy</h3>
+          <div class="row scores"><strong class="sgd" id="acc0"></strong><strong class="adam" id="acc1"></strong></div></div>
+        <svg class="chart" id="accuracy" role="img" aria-label="Test accuracy history" data-label="測試正確率變化"></svg>
+      </article>
+      <article class="panel chartbox">
+        <div class="row between"><h3 data-zh="交叉熵損失">Test loss</h3>
+          <div class="row scores"><strong class="sgd" id="loss0"></strong><strong class="adam" id="loss1"></strong></div></div>
+        <svg class="chart" id="loss" role="img" aria-label="Cross-entropy loss history" data-label="交叉熵損失變化"></svg>
+      </article>
+    </div>
+    <div class="row between evalnote"><p class="hint" id="evalNote"></p>
+      <button class="text" id="csv" data-zh="匯出曲線 CSV ↓" disabled>Save metrics CSV ↓</button></div>
+    <details id="values"><summary data-zh="檢視每次評量的數字">View every evaluation</summary>
+      <div class="tablewrap" tabindex="0"><table>
+        <thead><tr><th data-zh="輪次">Epoch</th><th data-zh="批次">Batch</th><th data-zh="手寫教學">Lessons</th><th data-zh="SGD 答對">SGD correct</th><th data-zh="AdamW 答對">AdamW correct</th><th data-zh="SGD 損失">SGD loss</th><th data-zh="AdamW 損失">AdamW loss</th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+    </details>
+  </section>
+  <section class="panel microscope" id="weights">
+    <div class="row between inspect-head"><h2 data-zh="這顆神經元看見什麼？">What does one neuron see?</h2>
+      <div class="row"><label class="mono" id="weightModel" for="unit"></label><select id="unit" aria-label="Neuron number" data-label="神經元編號"></select></div></div>
+    <div class="inspect-grid">
+      <div class="maps">
+        <figure><canvas id="pixels" width="192" height="192" role="img" aria-label="Model input" data-label="模型輸入"></canvas><figcaption data-zh="8 × 8 輸入">8 × 8 input</figcaption></figure>
+        <span aria-hidden="true">×</span>
+        <figure><canvas id="weightsMap" width="192" height="192" role="img" aria-label="Input weights" data-label="輸入權重"></canvas><figcaption data-zh="64 個權重">64 weights</figcaption></figure>
+        <span aria-hidden="true">=</span>
+        <figure><canvas id="effect" width="192" height="192" role="img" aria-label="Per-pixel contributions" data-label="逐格貢獻"></canvas><figcaption data-zh="逐格貢獻">Contributions</figcaption></figure>
+      </div>
+      <div class="readout">
+        <div class="scalar"><span data-zh="貢獻總和">Pixel sum</span><b id="sum"></b></div>
+        <div class="scalar"><span data-zh="偏差值">Bias</span><b id="bias"></b></div>
+        <div class="scalar"><span data-zh="激活值">ReLU output</span><b id="activation"></b></div>
+        <p data-zh="每格輸入乘上權重，加總後再加上偏差。ReLU 把負值歸零，亮點表示有訊號通過。">Multiply each input by its weight, sum the products and add the bias. ReLU sets negative values to zero. Lit nodes pass a signal.</p>
+      </div>
+    </div>
+    <div class="row maplegend"><span class="pos" data-zh="綠色為正">Teal adds</span><span class="neg" data-zh="橘色為負">Orange subtracts</span><span id="pixelValue"></span></div>
+  </section>
+
+  <section class="how">
+    <h2 data-zh="你可以試試看">Two things to try</h2>
+    <div class="pair">
+      <div><h3 data-zh="改一個設定，重跑一次">Change one setting</h3><p data-zh="匯出曲線，再重設。只把隱藏層從 32 顆改成 8 顆，同樣訓練 10 輪。哪個模型下降最多？比較時請保持學習率與批次大小相同。">Save the metrics and reset. Switch from 32 hidden neurons to 8 and run 10 epochs again. Which model loses more accuracy? Keep the learning rates and batch size fixed.</p></div>
+      <div><h3 data-zh="教它認得你的字">Teach your handwriting</h3><p data-zh="直接在方格裡寫字，選正確答案，按一次教學。看它認出這個字的機率怎麼變，再看看整體正確率。只學一個字可能會忘掉別的字。">Draw in the grid, choose the correct label and teach both models once. Compare the probability of that label with the full test score. Improving one example can hurt others.</p></div>
+    </div>
+    <details><summary data-zh="F++ 算哪些部分？">Which parts run in F++?</summary>
+      <p data-zh="網路有 64 個輸入、一層 ReLU 和 10 個輸出。四個 F++ 核心編成 FP64 WebAssembly，負責內積、反向傳播的梯度累加，以及 SGD、AdamW 的參數更新。JavaScript 負責抽樣、偏差和激活函數、softmax、損失、反向傳播流程與 AdamW 動量等狀態。">The network has 64 inputs, one ReLU layer and 10 outputs. Four F++ FP64 WebAssembly kernels compute dot products, accumulate gradients and apply SGD and AdamW updates. JavaScript handles sampling, biases, activations, softmax, loss, backpropagation control and AdamW moment estimates.</p>
+      <p data-zh="每次重設使用相同種子 20261221。兩個模型從相同權重開始，逐批使用相同樣本。預設學習率不同。SGD 不使用動量。AdamW 的 β₁ = 0.9、β₂ = 0.999、ε = 10⁻⁸，權重衰減 0.01，偏差值不衰減。">Both models start from the same weights and see the same batches, with different default learning rates. Every reset uses seed 20261221. SGD has no momentum. AdamW uses β₁ = 0.9, β₂ = 0.999, ε = 10⁻⁸ and weight decay 0.01 on weights only.</p>
+      <p data-zh="隱藏層的圓點都在同一層。點一下可選取神經元。左邊的線代表它對輸入影像各列的貢獻總和，右邊的線代表它對各類別分數的貢獻。綠色為正，橘色為負。">The dots form one hidden layer. Select one to see the summed contributions from each input row on the left and its contribution to each class score on the right. Teal is positive and orange is negative.</p>
+      <p data-zh="例如第一層的每顆神經元，都用這段 F++ 算 64 格輸入與權重的內積。">Each hidden neuron uses this F++ kernel for the dot product of 64 pixels and weights.</p>
+      <pre><code>x = input64(64)
+w = input64(64)
+export(sum(x * w))</code></pre>
+      <p><a href="https://github.com/bally65/FPlusPlus/tree/gh-pages/ai" data-zh="完整原始碼與驗證方法 ↗">Source and numerical checks ↗</a></p>
+    </details>
+    <details><summary data-zh="資料和分數怎麼看？">What do the scores mean?</summary>
+      <p data-zh="UCI Optdigits 提供 30 人的 3,823 筆訓練樣本和另外 13 人的 1,797 筆測試樣本。資料以位元組嵌入，8 × 8 像素值除以 16。手寫輸入會裁切、置中並縮到同一網格。原始測試樣本只能用來辨識，不參與權重更新。">UCI Optdigits has 3,823 training digits from 30 writers and 1,797 test digits from 13 other writers. The original rows are embedded as bytes, with pixel counts divided by 16 at runtime. Drawings are cropped, centered and sampled on the same 8 × 8 grid. Test images are for inference only.</p>
+      <p data-zh="曲線記錄起點、每一整輪和每次個人教學後的完整測試集成績。正確率越高越好，平均交叉熵越低越好。單張的百分比是模型分配的機率。反覆參考測試集調整參數，可能高估模型辨識新資料的能力。">The graphs cover the full test split at initialization, after each epoch and after each personal lesson. Higher accuracy and lower mean cross-entropy are better. The percentages for one digit are model probabilities. Repeatedly tuning on test scores can overestimate performance on new data.</p>
+      <p>E. Alpaydin &amp; C. Kaynak (1998). <a href="https://doi.org/10.24432/C50P49">Optical Recognition of Handwritten Digits</a>. UCI Machine Learning Repository · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    </details>
+    <details><summary data-zh="怎麼保存？手寫資料會去哪裡？">How do I keep my work private?</summary>
+      <p data-zh="訓練和辨識都在此分頁執行。關閉前請匯出 JSON，之後可載入並接著訓練。檔案包含兩個模型的權重、最佳化器狀態、設定、進度及曲線，不含原始筆跡。教過的字會影響權重，請自行保管檔案。">All training and prediction run in this tab. Save a JSON checkpoint before closing it. Load the file to resume both models, including weights, optimizer state, settings, progress and scores. The file omits raw drawings. Teaching changes the weights, so keep it private.</p>
+      <p data-zh="每次最多 100 輪與 100 次手寫教學。匯出格式僅供此實驗室使用。下載離線網頁會取得未訓練的版本，進度需另存。">A run supports 100 epochs and 100 personal lessons. Checkpoints are specific to this lab. The offline HTML always starts untrained. Save progress separately.</p>
+    </details>
+  </section>
+</main>
+<footer class="row between wrap"><span data-zh="F++ 數值實驗室 · 本機執行">F++ Numerical Lab · Runs on your device</span>
+  <div class="row"><a id="offline" href="index.html" download="FPlusPlus-Digit-Lab.html" data-zh="下載離線版">Save offline</a>
+  <a href="https://github.com/bally65/FPlusPlus/tree/gh-pages/ai" data-zh="原始碼 ↗">Source ↗</a>
+  <a href="https://github.com/bally65/FPlusPlus/blob/main/LICENSE">MIT</a>
+  <a href="https://doi.org/10.24432/C50P49" data-zh="資料集 ↗">UCI data ↗</a></div>
+</footer>
+<script>__JS__</script>
+</body>
+</html>
