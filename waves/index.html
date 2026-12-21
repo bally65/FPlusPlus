@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#102c34">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Vibrating String Lab · F++ (FPlusPlus) | 弦振動實驗室</title>
+<meta name="description" content="Run a vibrating string simulation in your browser. Explore standing waves, harmonics and damping. F++ powers each step with FP64 WebAssembly. 弦振動實驗室，免安裝、可匯出 CSV。">
+<link rel="canonical" href="https://bally65.github.io/FPlusPlus/waves/">
+<link rel="alternate" hreflang="en" href="https://bally65.github.io/FPlusPlus/waves/?lang=en">
+<link rel="alternate" hreflang="zh-Hant" href="https://bally65.github.io/FPlusPlus/waves/?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://bally65.github.io/FPlusPlus/waves/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="F++ · Vibrating String Lab | 弦振動實驗室">
+<meta property="og:url" content="https://bally65.github.io/FPlusPlus/waves/">
+<meta property="og:description" content="Why does the middle stand still? Move the probe, change the frequency and export a snapshot. A live F++ experiment in your browser.">
+<meta property="og:image" content="https://bally65.github.io/FPlusPlus/waves/social.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A double wave with a probe on the first crest, from the F++ Wave Lab.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23102c34'/%3E%3Ctext x='7' y='42' font-family='monospace' fill='%237ff3cf' font-weight='bold' font-size='27'%3EF%2B%2B%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#142932;--green:#086957;--line:#d6dcd6;--paper:#f4f5ef;--white:#fff;--orange:#ff9d59;--aqua:#73ead1;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1180px,92%);margin:auto}
+header,.row,.tools,.presets,.legend,.strip,.toolbar{display:flex;align-items:center;gap:14px}
+header{height:76px;border-bottom:1px solid #cdd7cf;justify-content:space-between}
+.brand{font:800 25px/1.2 -apple-system,sans-serif;letter-spacing:-1.8px}
+.brand b{color:#0c7c65}.lab{font:600 12px var(--mono);letter-spacing:1.8px;border-left:1px solid #abc0b4;padding-left:14px}
+#engine{font:600 12px var(--mono);color:var(--green)}
+#engine:before{content:"";display:inline-block;width:7px;height:7px;border-radius:100%;background:currentColor;margin-right:7px;vertical-align:1px}
+.title{margin:36px 0 25px;justify-content:space-between;align-items:end}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3.7vw,48px);line-height:1.25;letter-spacing:1px;font-weight:720}
+h2{font-size:17px;letter-spacing:.3px}p{color:#506166}.lead{margin-top:9px;font-size:15px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:22px}
+.panel,.stage{border:1px solid var(--line);border-radius:16px;background:var(--white);min-width:0}
+.stage{overflow:hidden;display:flex;flex-direction:column}
+.display{background:#102932;color:#ecfaf6;padding:23px 26px 18px;flex:1;display:flex;flex-direction:column;min-height:350px}
+.between{justify-content:space-between}.time{font:500 18px var(--mono);letter-spacing:.6px}.legend{gap:18px;flex-wrap:wrap;color:#c4dbd9;font-size:12px}
+.legend i,.signal i{display:inline-block;vertical-align:4px;width:18px;height:2px;background:var(--aqua);margin-right:7px}.legend .dotted{height:0;background:none;border-bottom:2px dashed #91a9af}.signal i,.legend .pin{width:7px;height:7px;vertical-align:1px;background:var(--orange);border-radius:50%}
+.field{flex:1;min-height:252px;position:relative;margin:15px 0 5px}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}#wave{cursor:crosshair;touch-action:pan-y}
+.note{font-size:12px;color:#b2cacc;display:flex;gap:10px;justify-content:space-between}.tools{padding:18px 24px;justify-content:space-between;flex-wrap:wrap}
+button,input{font:inherit}
+button{color:var(--ink);border-radius:9px;border:1px solid #cad5ce;background:transparent;padding:9px 15px;font-weight:600;line-height:1.35;cursor:pointer;transition:background .15s,color .15s}
+button:hover{background:#eaf3ef}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e49e49;outline-offset:4px}
+button.active,button.primary{color:white;background:var(--green);border-color:var(--green)}
+button.primary{padding-inline:20px;width:104px}button.primary:hover{background:#074b42}
+button svg{vertical-align:-3px;margin-right:6px}
+.toolbar{gap:8px}.speeds{background:#f1f4ef;border-radius:9px;display:flex;padding:3px;gap:2px}
+.speeds button{border:0;font:600 12px var(--mono);padding:8px 10px;color:#536560}
+.speeds button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #15332224;color:var(--green)}
+.side{padding:23px 24px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.presets button{font-size:13px;padding:9px 2px;border-color:var(--line);font-weight:500}.presets svg{display:block;margin:0 auto 6px;}
+.presets [aria-pressed=true]{border-color:var(--green);background:#e7f5ed;color:var(--green);font-weight:700}
+.settings{border-top:1px solid var(--line);padding-top:15px;display:grid;gap:18px}
+label{font-weight:560;font-size:14px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+output{font:600 14px var(--mono);color:var(--green)}
+input[type=range]{display:block;width:100%;height:16px;margin:9px 0 0;accent-color:#0c7864;cursor:pointer}
+small,.soft{font-size:12px;color:#657778}
+.subtle{font-weight:500;font-size:13px}
+.metrics{margin:21px 0;display:grid;grid-template-columns:repeat(3,1fr);padding:20px 0}
+.metric{padding:0 28px}.metric+.metric{border-left:1px solid var(--line)}
+.caption{font-size:13px;color:#5d7172;font-weight:550}.value{font:500 clamp(22px,2.8vw,32px)/1.3 var(--mono);letter-spacing:-1px;margin:5px 0}
+.unit{font-size:14px;color:#607679;margin-left:6px;letter-spacing:0}
+.history{padding:22px 27px}.signal{font-size:13px;color:#6a7677}.chart{height:148px;position:relative;margin:12px 0 0}
+details{margin:20px 0 40px;border-top:1px solid var(--line);padding:15px 4px 0}
+summary{cursor:pointer;font-weight:600;color:#39545a}details p{margin:13px 0;max-width:910px}
+pre{white-space:pre-wrap;word-break:break-word;line-height:1.6;color:#16443b;font:13px/1.7 var(--mono);padding:18px;background:#e7eee7;border-radius:10px}
+#disabled{color:#8c3200;font-weight:600;margin-bottom:14px}
+@media(max-width:940px){.workspace{grid-template-columns:minmax(0,1fr) 274px;gap:12px}.side{padding:20px 16px}.display{padding:19px}.tools{padding:14px}.note{flex-wrap:wrap}.title{margin-top:25px}.metric{padding:0 18px}}
+@media(max-width:790px){.workspace{grid-template-columns:1fr}.display{min-height:auto}.field{min-height:232px}.side{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}.settings{border:0;padding:0}.side>small{grid-column:1/-1}.metrics{margin:12px 0}.legend{gap:11px}.title{align-items:start}.lab{font-size:11px}.metric{padding:0 14px}.time{font-size:15px}.metric .soft{display:none}.history{padding:18px 20px}}
+@media(max-width:560px){header{height:59px}.brand{font-size:21px}.lab{letter-spacing:.6px;padding-left:10px}.row{gap:8px}#engine{font-size:10px}.title{margin:23px 0 18px;display:block}.lead{font-size:13px}.title button{margin-top:12px;padding:7px 10px}.side{display:flex;gap:16px}.display{padding:15px 13px 13px}.field{min-height:199px;margin-top:7px}.legend{gap:10px;font-size:11px}.time{font-size:13px;letter-spacing:0}.note{font-size:11px;gap:4px}.note span:last-child{display:none}.tools{gap:9px;padding:12px}.toolbar{width:100%}.toolbar button{flex:1;padding:9px 3px;font-size:14px}.speeds{width:100%}.speeds button{flex:1;padding:7px}.metric{padding:0 7px;text-align:center}.metrics{padding:14px 0}.caption{font-size:11px}.value{font-size:17px;letter-spacing:-.8px}.unit{margin-left:2px;font-size:10px}h2{font-size:16px}.signal{font-size:11px}.history{padding:15px}.presets{margin-top:9px}.settings{gap:13px}.side small{line-height:1.5}}
+/* The public labs share a dark navigation bar and light plotting paper. */
+[hidden]{display:none!important}
+a{color:var(--green);text-underline-offset:4px}
+a:hover{color:#0a4e42}
+a:focus-visible{outline:3px solid #ea8f38;outline-offset:4px}
+.skip{position:fixed;z-index:2;top:10px;left:12px;transform:translateY(-180%);padding:10px;background:#fff}
+.skip:focus{transform:none}
+header{width:100%;height:auto;background:#102c34;color:#effbf7;border:none}
+.nav,main,footer{max-width:1160px;width:92%;margin-inline:auto}
+.nav,.nav-left,.right,.tabs,.actions,.sources,footer,.stops{display:flex;align-items:center;gap:18px}
+.nav{min-height:68px;justify-content:space-between}
+.nav a{text-decoration:none;color:#d9eee7;font-size:14px;font-weight:500}
+.nav .brand{font:800 27px/1 ui-monospace,Menlo,monospace;letter-spacing:-2px;color:#8ef3ce}
+.suite{color:#edf9f7;font-size:15px}
+.tabs{gap:6px;border-left:1px solid #40616a;padding-left:18px}
+.tab{padding:7px 12px;border-radius:7px}
+.tab[aria-current=page]{color:#98f5d8;background:#254951}
+.nav a:hover{color:#fff;text-decoration:underline}
+.nav button{padding:7px 13px;border-color:#55727a;background:#24434b;color:#fff;font-size:14px;line-height:1.5}
+.nav button:hover{background:#395962}
+#playground{scroll-margin-top:80px}
+.title{margin:30px 0 22px;align-items:center;gap:20px}
+h1{font-size:clamp(32px,3.4vw,46px);letter-spacing:-.035em}
+:lang(zh-Hant) h1{letter-spacing:.015em}
+.lead{color:#466064;max-width:780px;font-size:16px;margin-top:7px}
+.actions{gap:16px;flex-shrink:0}
+#export{background:white;min-height:42px}
+#export:hover{background:#e6f4ee}
+#engine{letter-spacing:0}
+.display{background:#102c34;padding:22px 24px 17px}
+.workspace{gap:18px}
+.stage{border:0;box-shadow:inset 0 0 0 1px var(--line)}
+.field{min-height:246px}
+.note{align-items:center;line-height:1.4}
+.scopehead{flex-wrap:wrap}
+.tools{padding:15px 20px;gap:12px}
+.toolbar button,.speeds button,.presets button,.stops button,#export{touch-action:manipulation}
+.toolbar button{min-height:42px}
+.speeds button{font-size:13px;min-width:43px;min-height:34px}
+.side{padding:20px 22px 17px;gap:16px}
+.settings{gap:14px;padding-top:13px}
+.settings input{height:21px;margin-top:5px;cursor:pointer}
+label{font-size:14px}label span{font-weight:600}
+.stops{gap:7px;margin-top:8px}
+.stops button{flex:1;font-size:15px;padding:5px 0;background:#f7f9f7;border:1px solid #d4deda;font-weight:600}
+.stops button[aria-pressed=true]{border-color:var(--green);background:#e7f5ed;color:var(--green)}
+.stops button:hover,.presets button:hover{background:#e7f5ed}
+small,.soft{color:#536767}
+.metrics{margin:16px 0;padding:16px 0}
+.value{margin:3px 0}
+.history{padding:18px 25px}
+.signal{color:#445e62}
+#hint{position:absolute;left:53%;top:48%;transform:translate(-50%,-50%);max-width:83%;width:max-content;color:#456066;background:rgba(255,255,255,.96);font-size:14px;text-align:center;padding:4px 12px;border-radius:9px}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:6vw;padding:28px 4px 4px}
+.explain p{margin-top:6px}
+details{margin-bottom:20px}
+.explain p,details p{line-height:1.7}
+summary{color:#125e51;font-size:16px;min-height:36px;padding:4px 0}
+.sources{flex-wrap:wrap;gap:15px}
+footer{justify-content:space-between;flex-wrap:wrap;gap:12px;color:#466064;padding:18px 0 32px;font-size:13px;border-top:1px solid #cdd7cf}
+@media(max-width:1000px){.actions{flex-direction:column;align-items:end;gap:8px}.side{padding:17px}.nav-left,.right{gap:11px}.tabs{padding-left:11px}.lead{font-size:15px}.tools{padding:14px;gap:9px}.toolbar button{padding-inline:11px}.speeds button{min-width:38px}.toolbar .primary{width:94px}.display{padding:17px}.legend{gap:11px}}
+@media(min-width:791px) and (max-width:930px){.tools{gap:6px}.toolbar,.speeds{gap:4px}.toolbar button{font-size:14px;padding-inline:9px}.toolbar .primary{width:84px}.speeds button{padding-inline:5px;min-width:32px}.note{font-size:11px}.presets button{font-size:12px}}
+@media(max-width:790px){.nav{min-height:58px}.suite{display:none}.display{min-height:0}.field{min-height:215px}.title{margin:23px 0 18px}.side{grid-template-columns:1fr 1fr;gap:16px}.settings{padding-top:0}.metrics{margin:12px 0}.explain{gap:22px}.toolbar .primary{width:98px}.lead{line-height:1.5}.history{padding:16px 20px}}
+@media(max-width:620px){.github{display:none}.tabs{border:0;padding:0;gap:0}.tab{padding:6px 9px}.nav .brand{font-size:24px}.nav a,.nav button{font-size:13px}.nav button{padding:6px 9px}.nav{min-height:54px;gap:5px}.nav-left{gap:6px}.title{display:block;margin:18px 0 12px}.lead{font-size:14px;margin-top:5px}.actions{margin-top:9px;flex-direction:row;align-items:center;justify-content:space-between}.title button{margin:0}#export{min-height:37px;padding:7px 11px}.display{padding:15px 13px 12px}.field{min-height:185px;margin:7px 0}.legend{font-size:11px}.time{font-size:13px;letter-spacing:0}.note{font-size:11px;gap:3px}.note span:last-child{display:inline}.tools{padding:12px;gap:9px}.toolbar,.speeds{width:100%}.toolbar button,.speeds button{flex:1}.toolbar button{font-size:14px;padding-inline:3px;min-height:42px}.speeds button{min-height:33px}.side{display:flex;gap:14px;padding:16px}.stops button{min-height:39px}.settings{gap:11px}.settings input{height:25px}.metrics{padding:14px 0}.metric{padding:0 4px;text-align:center}.caption{font-size:11px}.value{font-size:18px}.metric .soft{display:none}.history{padding:15px}.chart{height:125px}.explain{grid-template-columns:1fr;padding:21px 2px 0;gap:15px}.explain p,details p{font-size:14px}.explain h2{font-size:16px}footer{display:block}.sources{margin-top:7px;gap:12px}.sources a{padding-block:5px}#hint{font-size:12px;max-width:73%}}
+@media(max-width:370px){h1{font-size:27px}.nav a{font-size:12px}.nav .brand{font-size:22px}.tab{padding:6px 7px}.nav button{font-size:12px}.legend{gap:7px;font-size:10px}.legend i{width:11px}.time{font-size:12px}.scopehead{gap:7px}.display{padding-inline:11px}.note{font-size:10px}.value{font-size:16px}.caption{font-size:10px}.toolbar button{font-size:13px}.toolbar{gap:5px}.field{min-height:164px}.side{padding:14px}.presets button{font-size:12px}}
+@media(min-width:621px) and (max-width:790px){.side{grid-template-rows:auto 1fr}.side .settings{grid-row:1/3;grid-column:2}.side>small{grid-column:1;max-width:30ch;font-size:14px}}
+.speeds button{font-family:inherit;font-size:14px}
+.stops button:focus-visible{outline-offset:2px}
+@media(max-width:620px){.nav-left .tab,.nav button{min-height:38px;display:inline-flex;align-items:center}.value{white-space:nowrap}.caption{display:flex;align-items:center;justify-content:center;min-height:1.8em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#playground" data-zh="跳到模擬區">Skip to simulation</a>
+<header><nav class="nav" aria-label="Experiments" data-label="實驗室導覽">
+<div class="nav-left"><a class="brand" href="https://github.com/bally65/FPlusPlus" aria-label="FPlusPlus on GitHub">F<span>++</span></a><span class="suite" data-zh="數值實驗室">Numerical Lab</span>
+<div class="tabs"><a class="tab" id="atom" href="https://bally65.github.io/FPlusPlus/" data-zh="氫原子">Hydrogen 1s</a><a class="tab" aria-current="page" href="#playground" data-zh="弦振動">Wave Lab</a></div></div>
+<div class="right"><a class="github" href="https://github.com/bally65/FPlusPlus">GitHub ↗</a><button id="lang" type="button" lang="zh-Hant">繁中</button></div>
+</nav></header>
+<main id="playground">
+<div class="title row"><div><h1 data-zh="弦振動實驗室">Vibrating String Lab</h1>
+<p class="lead" data-zh="按下播放，將橘色測點從 ¼ 處移到中央。弦的哪個位置幾乎不動？">Press Play and move the orange probe from ¼ to ½. Which point stays still?</p></div>
+<div class="actions"><span id="engine" role="status" data-zh="載入計算核心">Loading kernel</span>
+<button id="export" class="subtle" disabled><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3"/></svg><span data-zh="匯出 CSV">Export CSV</span></button></div></div>
+<noscript>Enable JavaScript to run this simulation. 請啟用 JavaScript 以執行模擬。</noscript>
+<div id="disabled" hidden role="alert"></div>
+<div class="workspace">
+<section class="stage" aria-label="String simulation" data-label="弦振動模擬">
+<div class="display">
+<div class="row between scopehead"><div class="legend">
+<span><i></i><span data-zh="目前弦形">String</span></span><span><i class="dotted"></i><span data-zh="起始弦形">Initial</span></span><span><i class="pin"></i><span data-zh="測點">Probe</span></span>
+</div><span class="time" id="clock">0.000 s</span></div>
+<div class="field"><canvas id="wave" role="img" aria-label="Displacement of a one-metre string in millimetres" data-label="一公尺長的弦，位移單位為毫米"></canvas></div>
+<div class="note"><span data-zh="點選圖表移動測點">Tap the graph to move the probe</span><span data-zh="位移（mm）">Displacement (mm)</span></div>
+</div>
+<div class="tools">
+<div class="toolbar"><button id="toggle" class="primary" disabled data-zh="播放">Play</button><button id="step" disabled data-zh="前進 1/64 秒">Step 1/64 s</button><button id="reset" disabled data-zh="重設">Reset</button></div>
+<div class="speeds" role="group" aria-label="Playback speed" data-label="播放速度"><button data-speed=".25" aria-pressed="false">¼×</button><button data-speed=".5" aria-pressed="true">½×</button><button data-speed="1" aria-pressed="false">1×</button></div>
+</div>
+</section>
+<aside class="panel side">
+<div><h2 data-zh="起始形狀">Initial shape</h2>
+<div class="presets" role="group" aria-label="Initial shape" data-label="起始形狀">
+<button data-kind="pluck" aria-pressed="false"><svg width="41" height="23" viewBox="0 0 41 23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 20 15 3 40 20"/></svg><span data-zh="撥弦">Pluck</span></button>
+<button data-kind="single" aria-pressed="false"><svg width="41" height="23" viewBox="0 0 41 23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 20Q20-13 40 20"/></svg><span data-zh="基頻">1st mode</span></button>
+<button data-kind="double" aria-pressed="true"><svg width="41" height="23" viewBox="0 0 41 23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 11Q10-8 20 11T40 11"/></svg><span data-zh="二次諧波">2nd mode</span></button>
+</div></div>
+<div class="settings">
+<div><label for="freq"><span data-zh="基頻">Fundamental</span><output id="freqOut" for="freq"></output></label><input id="freq" type="range" min=".5" max="12" value="2" step=".25"></div>
+<div><label for="decay"><span data-zh="阻尼係數 γ">Damping γ</span><output id="decayOut" for="decay"></output></label><input id="decay" type="range" min="0" max="2" value=".15" step=".05"></div>
+<div><label for="point"><span data-zh="測點位置">Probe position</span><output id="pointOut" for="point"></output></label><input id="point" type="range" min="1" max="255" value="64" step="1">
+<div class="stops" role="group" aria-label="Move probe to a fraction of the string" data-label="將測點移到弦長的指定比例"><button data-point="64" aria-pressed="true">¼</button><button data-point="128" aria-pressed="false">½</button><button data-point="192" aria-pressed="false">¾</button></div></div>
+</div>
+<small data-zh="改變形狀、基頻或阻尼會重新起算。移動測點只清除位移紀錄。">Shape, frequency and damping restart the simulation. Moving the probe clears only its trace.</small>
+</aside>
+</div>
+<section class="metrics panel" aria-label="Measurements" data-label="即時量測">
+<div class="metric"><div class="caption" data-zh="測點位移">Displacement</div><div class="value"><span id="disp">—</span><span class="unit">mm</span></div><div class="soft" id="pointInfo">x = 0.250 m</div></div>
+<div class="metric"><div class="caption" data-zh="剩餘能量">Energy left</div><div class="value"><span id="energy">—</span><span class="unit">%</span></div><div class="soft" data-zh="相對於起始能量">Relative to initial energy</div></div>
+<div class="metric"><div class="caption" data-zh="波速">Wave speed</div><div class="value"><span id="speed">—</span><span class="unit">m/s</span></div><div class="soft" id="cfl"></div></div>
+</section>
+<section class="history panel">
+<div class="row between"><h2 data-zh="測點位移紀錄">Probe trace</h2><span class="signal"><i></i><span data-zh="最近 2 秒">Last 2 seconds</span></span></div>
+<div class="chart"><canvas id="trace" role="img" aria-label="Probe displacement (mm) over time (s)" data-label="測點位移隨時間的變化，橫軸為秒，縱軸為毫米"></canvas><span id="hint" data-zh="播放或逐步前進來記錄位移">Press Play or Step to start</span></div>
+</section>
+<section class="explain">
+<div><h2 data-zh="為什麼中央幾乎不動？">Why does the middle stay still?</h2>
+<p data-zh="二次諧波的兩邊以相反方向移動，中央是節點。把測點放在 ½ 處，再切到基頻，看看位移如何改變。">In the second mode, the two halves move in opposite directions. The centre is a node. Put the probe at ½ and switch to the first mode to see what changes.</p></div>
+<div><h2 data-zh="能量到哪裡去了？">Where does the energy go?</h2>
+<p data-zh="先把阻尼設為零並播放，再把阻尼調到 1。比較相同模擬時間下的剩餘能量。匯出 CSV 可以保留該瞬間的 257 個位置和位移，單位為公尺。">Play once with damping at zero and again at 1. Compare the energy at the same simulation time. A CSV snapshot saves all 257 positions and displacements in metres.</p></div>
+</section>
+<details id="source"><summary data-zh="計算方式與 F++ 原始碼">How the F++ kernel works</summary>
+<p data-zh="這是一維線性阻尼波動方程，弦長 1 公尺，兩端固定。F++ 編譯的 FP64 WebAssembly 核心每個模擬秒更新 255 個內點 8,192 次。瀏覽器負責介面與繪圖。波速等於基頻乘以弦長的兩倍。">The FP64 WebAssembly kernel compiled from F++ updates the 255 interior points of a damped one-metre string 8,192 times per simulated second. Both ends stay fixed. The browser handles the interface and plots. Wave speed equals twice the fundamental frequency times the string length.</p>
+<pre><code># Fixed endpoints and 255 interior nodes. u includes two zero endpoints.
+# CFL = wave_speed * dt / dx. gamma is the amplitude decay rate.
+u = input64(257)
+previous = input64(255)
+cfl_squared = input64(255)
+loss = input64(255)
+center = u[1:256]
+twice = center + center
+laplace = u[0:255] - twice + u[2:257]
+export((twice - (1-loss)*previous + cfl_squared*laplace)/(1+loss))
+</code></pre>
+<p data-zh="初始位移峰值是 8 mm，初速為零。撥弦位置在弦長的 3/8 處。能量用半時間步的速度及相鄰時間層的空間梯度乘積估計。此模型有數值色散，未計入弦的剛度與非線性空氣阻力。">The string starts at rest with a peak displacement of 8 mm. Pluck mode places the peak at ⅜ of the length. Energy uses the half-step velocity and spatial gradients at adjacent times. The model has numerical dispersion and omits string stiffness and nonlinear air resistance.</p>
+<p data-zh="每次前進 1/64 秒共運算 128 步。播放速度只影響畫面時間，所有計算和 CSV 匯出都在本機進行。">One manual step advances 128 updates, or 1/64 s. Playback speed changes the display clock only. The calculation and CSV export stay on your device.</p>
+<div class="sources"><a data-zh="查看 F++ 核心 ↗" href="https://github.com/bally65/FPlusPlus/blob/38758922ef710885894c785ac501e68f9ac80e16/examples/waves/step.fplus">View F++ source ↗</a><a data-zh="數值核對紀錄 ↗" href="https://github.com/bally65/FPlusPlus/blob/38758922ef710885894c785ac501e68f9ac80e16/compiler/fxx/results/platform/physics.log">Numerical checks ↗</a></div>
+</details></main>
+<footer><span>F++ <span data-zh="以 Fortran 開發的數值程式語言">· Numerical programming language built in Fortran</span></span>
+<div class="sources"><a href="index.html" download="FPlusPlus-Wave-Lab.html" id="offline" data-zh="下載離線版">Save offline</a><a href="https://github.com/bally65/FPlusPlus/tree/main/examples/waves" data-zh="實驗說明 ↗">Lab guide ↗</a><a href="https://github.com/bally65/FPlusPlus/blob/main/LICENSE">MIT</a></div></footer>
+<!-- Hosted interface. Original F++ step, Wave engine and Wasm binaries from bally65/FPlusPlus at 38758922ef710885894c785ac501e68f9ac80e16. -->
+<script>
+
+"use strict";
+const get=id=>document.getElementById(id);
+const requested=new URLSearchParams(location.search).get("lang");
+let chinese=requested==="zh" || (requested!=="en" && /^zh/i.test(navigator.language));
+const t=(en,zh)=>chinese?zh:en;
+const words=[...document.querySelectorAll("[data-zh]:not(#engine):not(#toggle)")].map(el=>[el,el.textContent]);
+const labels=[...document.querySelectorAll("[data-label]")].map(el=>[el,el.getAttribute("aria-label")]);
+let refreshUI;
+function translate(){
+  const lang=t("en","zh");
+  document.documentElement.lang=t("en","zh-Hant");
+  document.title=t("Vibrating String Lab · F++ (FPlusPlus)","弦振動實驗室 · F++ (FPlusPlus)");
+  for(const [el,en] of words)el.textContent=t(en,el.dataset.zh);
+  for(const [el,en] of labels)el.setAttribute("aria-label",t(en,el.dataset.label));
+  get("atom").href="https://bally65.github.io/FPlusPlus/?lang="+lang;
+  get("lang").textContent=t("繁中","English");
+  get("lang").lang=t("zh-Hant","en");
+  get("lang").setAttribute("aria-label",t("切換繁體中文","Switch to English"));
+  if(refreshUI)refreshUI();
+  else {
+    get("engine").textContent=t("Loading kernel","載入計算核心");
+    get("toggle").textContent=t("Play","播放");
+  }
+}
+const controls=document.querySelectorAll("main button,main input");
+for(const el of controls)el.disabled=true;
+get("lang").onclick=()=>{
+  chinese=!chinese;
+  if(location.protocol==="https:"||location.protocol==="http:"){
+    const url=new URL(location.href);
+    url.searchParams.set("lang",t("en","zh"));
+    history.replaceState(null,"",url);
+  }
+  translate();
+};
+if(location.protocol==="file:")get("offline").hidden=true;
+if(location.hash==="#source")get("source").open=true;
+translate();
+
+"use strict";
+class Wave {
+  constructor(exports){
+    this.kernel=exports.fplus;
+    let ptr=(Number(exports.__heap_base)+15)&~15;
+    const allocate=n=>{
+      const view=new Float64Array(exports.memory.buffer,ptr,n);
+      ptr+=(n*8+15)&~15;
+      return view;
+    };
+    this.u=allocate(257); this.p=allocate(257);
+    this.next=allocate(257); this.r=allocate(255); this.d=allocate(255);
+    this.initial=new Float64Array(257);
+    this.samples=[];
+    this.position=96;
+    this.dt=1/8192;
+    this.dx=1/256;
+  }
+  reset(freq,gamma,kind){
+    if(!(freq>=.5&&freq<=12&&gamma>=0&&gamma<=2))throw Error("參數超出範圍");
+    this.steps=0;this.c=2*freq;
+    this.r.fill((this.c*this.dt/this.dx)**2);
+    this.d.fill(gamma*this.dt);
+    this.initial.fill(0);this.u.fill(0);this.p.fill(0);this.next.fill(0);
+    for(let i=1;i<256;i++){
+      const x=i/256;
+      const y=kind==="pluck"?Math.min(x/.375,(1-x)/.625):Math.sin((kind==="double"?2:1)*Math.PI*x);
+      this.initial[i]=this.u[i]=.008*y;
+    }
+    for(let i=1;i<256;i++){
+      this.p[i]=this.u[i]+.5*this.r[0]*(this.u[i-1]-2*this.u[i]+this.u[i+1]);
+    }
+    this.energy0=this.energy();
+    this.sampleAt(this.position);
+  }
+  step(n) {
+    if(!Number.isSafeInteger(n)||n<0)throw Error("步數錯誤");
+    for(let i=0;i<n;i++){
+      const {u,p,next,r,d}=this;
+      this.kernel(u.byteOffset,p.byteOffset+8,r.byteOffset,d.byteOffset,next.byteOffset+8);
+      this.p=u; this.u=next; this.next=p;
+      this.steps++;
+      if(this.steps%32===0)this.sample();
+    }
+  }
+  get seconds(){return this.steps*this.dt}
+  sampleAt(index){
+    if(!Number.isInteger(index)||index<1||index>255)throw Error("測點越界");
+    this.position=index;this.samples.length=0;this.sample();
+  }
+  sample(){
+    const s=this.samples;
+    s.push([this.seconds,this.u[this.position]]);
+    while(s[0][0]<this.seconds-2)s.shift();
+  }
+  energy(){
+    const {u,p,c,dt,dx}=this;
+    let v2=0,g=0;
+    for(let i=1;i<=256;i++){
+      v2+=((u[i]-p[i])/dt)**2;
+      g+=(u[i]-u[i-1])*(p[i]-p[i-1]);
+    }
+    return .5*(dx*v2+(c*c/dx)*g);
+  }
+}
+
+"use strict";
+(async function(){
+  const $=id=>document.getElementById(id);
+  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const simd=bytes("AGFzbQEAAAABCQFgBX9/f39/AAMCAQAFBQEBBIAgBggBfwBBgIAECwcgAwZtZW1vcnkCAAVmcGx1cwAAC19faGVhcF9iYXNlAwAK6wQB6AQJAXsBfwF+An8CewJ/AXsBfwJ8IAD9AAMAIQVBACEGQvgBIQcCQANAIAQgBmoiCCAAIAZqIglBCGr9AAMAIgogCv3wASILIAEgBmoiDP0AAwD9DAAAAAAAAPA/AAAAAAAA8D8iCiADIAZqIg39AAMAIg798QH98gH98QEgAiAGaiIP/QADACAFIAv98QEgCUEQav0AAwAiBf3wAf3yAf3wASAOIAr98AH98wH9CwMAIAhBEGogCUEYav0AAwAiCyAL/fABIgsgDEEQav0AAwAgCiANQRBq/QADACIO/fEB/fIB/fEBIA9BEGr9AAMAIAUgC/3xASAJQSBq/QADACIF/fAB/fIB/fABIA4gCv3wAf3zAf0LAwAgCEEgaiAJQShq/QADACILIAv98AEiCyAMQSBq/QADACAKIA1BIGr9AAMAIg798QH98gH98QEgD0Egav0AAwAgBSAL/fEBIAlBMGr9AAMAIgX98AH98gH98AEgDiAK/fAB/fMB/QsDACAHUA0BIAhBMGogCUE4av0AAwAiCyAL/fABIgsgDEEwav0AAwAgCiANQTBq/QADACIO/fEB/fIB/fEBIA9BMGr9AAMAIAUgC/3xASAJQcAAav0AAwAiBf3wAf3yAf3wASAOIAr98AH98wH9CwMAIAdCeHwhByAGQcAAaiEGDAALCyAEQfAPaiAAQfgPaisDACIQIBCgIhAgAUHwD2orAwBEAAAAAAAA8D8gA0HwD2orAwAiEaGioSACQfAPaisDACAAQfAPaisDACAQoSAAQYAQaisDAKCioCARRAAAAAAAAPA/oKM5AwAL");
+  const vector=WebAssembly.validate(simd);
+  const compiled=await WebAssembly.instantiate(vector?simd:bytes("AGFzbQEAAAABCQFgBX9/f39/AAMCAQAFBQEBBIAgBggBfwBBgIAECwcgAwZtZW1vcnkCAAVmcGx1cwAAC19faGVhcF9iYXNlAwAK7wYB7AYKAnwBfwF+An8CfAJ/AXwBfwN8AX8gACsDCCEFIAArAwAhBkEAIQdC+AEhCAJAA0AgBCAHaiIJIAAgB2oiCkEQaisDACILIAugIgwgASAHaiINKwMIRAAAAAAAAPA/IAMgB2oiDisDCCIPoaKhIAIgB2oiECsDCCAFIAyhIApBGGorAwAiBaCioCAPRAAAAAAAAPA/oKM5AwggCSAKQQhqKwMAIgwgDKAiDCANKwMARAAAAAAAAPA/IA4rAwAiD6GioSAQKwMAIAsgBiAMoaCioCAPRAAAAAAAAPA/oKM5AwAgCUEYaiAKQSBqKwMAIgYgBqAiDCANQRhqKwMARAAAAAAAAPA/IA5BGGorAwAiD6GioSAQQRhqKwMAIAUgDKEgCkEoaisDACIMoKKgIA9EAAAAAAAA8D+gozkDACAJQRBqIAUgBaAiBSANQRBqKwMARAAAAAAAAPA/IA5BEGorAwAiD6GioSAQQRBqKwMAIAYgCyAFoaCioCAPRAAAAAAAAPA/oKM5AwAgEEEgaisDACEPIA1BIGorAwAhESAOQSBqKwMAIQUgCUEoaiAKQTBqKwMAIgsgC6AiEiANQShqKwMARAAAAAAAAPA/IA5BKGorAwAiE6GioSAQQShqKwMAIAwgEqEgCkE4aiIUKwMAIhKgoqAgE0QAAAAAAADwP6CjOQMAIAlBIGogDCAMoCIMIBFEAAAAAAAA8D8gBaGioSAPIAsgBiAMoaCioCAFRAAAAAAAAPA/oKM5AwAgCFANASAJQThqIApBwABqKwMAIgYgBqAiBSANQThqKwMARAAAAAAAAPA/IA5BOGorAwAiDKGioSAQQThqKwMAIBIgBaEgCkHIAGorAwAiBaCioCAMRAAAAAAAAPA/oKM5AwAgCUEwaiAUKwMAIgwgDKAiDCANQTBqKwMARAAAAAAAAPA/IA5BMGorAwAiD6GioSAQQTBqKwMAIAYgCyAMoaCioCAPRAAAAAAAAPA/oKM5AwAgCEJ4fCEIIAdBwABqIQcMAAsLIARB8A9qIABB+A9qKwMAIgsgC6AiCyABQfAPaisDAEQAAAAAAADwPyADQfAPaisDACIFoaKhIAJB8A9qKwMAIABB8A9qKwMAIAuhIABBgBBqKwMAoKKgIAVEAAAAAAAA8D+gozkDAAs="),{});
+  const wave=new Wave(compiled.instance.exports);
+  $("engine").textContent=vector?"WASM SIMD · FP64":"WASM · FP64";
+  let shape="double",rate=.5,running=false,timestamp=0,debt=0,frame=0;
+  wave.position=Number($("point").value);
+  const fmt=(n,d=2)=>(Math.abs(n)<0.5*10**(-d)?0:n).toFixed(d);
+  const icon=play=>play?'<svg width="13" height="15" viewBox="0 0 13 15" fill="currentColor"><path d="M1 1v13L12 7.5Z"/></svg>':'<svg width="13" height="15" viewBox="0 0 13 15" fill="currentColor"><path d="M1 1h4v13H1zM8 1h4v13H8z"/></svg>';
+  function setRunning(yes){
+    running=yes;
+    timestamp=performance.now();debt=0;
+    if(frame)cancelAnimationFrame(frame);
+    frame=yes?requestAnimationFrame(advance):0;
+    paintToggle();
+    $("step").disabled=yes;
+  }
+  function paintToggle(){
+    $("toggle").innerHTML=icon(!running)+(running?t("Pause","暫停"):t("Play","播放"));
+  }
+  function initialize(){
+    wave.reset(+$("freq").value,+$("decay").value,shape);
+    $("freqOut").textContent=fmt(wave.c/2)+" Hz";
+    $("decayOut").textContent=fmt(+$("decay").value)+" s⁻¹";
+    $("speed").textContent=fmt(wave.c,1);
+    $("freq").setAttribute("aria-valuetext",$("freqOut").textContent);
+    $("decay").setAttribute("aria-valuetext",$("decayOut").textContent);
+    timestamp=performance.now();debt=0;
+    draw();
+  }
+  function context(canvas){
+    const box=canvas.getBoundingClientRect();
+    const k=Math.min(devicePixelRatio||1,3);
+    if(canvas.width!==Math.round(box.width*k)||canvas.height!==Math.round(box.height*k)){
+      canvas.width=Math.round(box.width*k);canvas.height=Math.round(box.height*k);
+    }
+    const c=canvas.getContext("2d");
+    c.setTransform(k,0,0,k,0,0);
+    c.clearRect(0,0,box.width,box.height);
+    return {c,w:box.width,h:box.height};
+  }
+  function graph(id){
+    const {c,w,h}=context($(id));
+    const dark=id==="wave",l=dark?31:34,t=14,r=w-13,b=h-23;
+    const y=value=>(t+b)/2-value*(b-t)/.020;
+    const x=frac=>l+frac*(r-l);
+    c.font='11px "SFMono-Regular",monospace';
+    c.textBaseline="middle";
+    c.lineWidth=1;
+    for(let j=-8;j<=8;j+=4){
+      const yy=y(j/1000);
+      c.strokeStyle=dark?(j===0?"#698591":"#29464f"):(j===0?"#b4c7c2":"#e5ebe8");
+      c.beginPath();c.moveTo(l,yy);c.lineTo(r,yy);c.stroke();
+      c.fillStyle=dark?"#b1c9ca":"#607778";c.textAlign="right";
+      c.fillText(j===0?"0":j>0?"+"+j:"−"+(-j),l-8,yy);
+    }
+    const divisions=w>510?8:4;
+    const rightTime=Math.max(2,wave.seconds);
+    for(let j=0;j<=divisions;j++){
+      const u=j/divisions;
+      c.strokeStyle=dark?"#29464f":"#e5ebe8";
+      c.beginPath();c.moveTo(x(u),t);c.lineTo(x(u),b);c.stroke();
+      if(j%(divisions/4)===0){
+        c.textAlign=j===0?"left":j===divisions?"right":"center";
+        c.fillStyle=dark?"#b1c9ca":"#607778";
+        c.fillText(dark?fmt(u)+(j===divisions?" m":""):fmt(rightTime-2+2*u)+(j===divisions?" s":""),x(u),b+14);
+      }
+    }
+    c.lineCap="round";c.lineJoin="round";
+    const dot=(x,y,r,fill,border)=>{
+      c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();
+      if(border){c.strokeStyle=border;c.lineWidth=1.8;c.stroke();}
+    };
+    if(dark){
+      const trace=(v)=>{c.beginPath();c.moveTo(x(0),y(v[0]));for(let i=1;i<=256;i++)c.lineTo(x(i/256),y(v[i]));};
+      trace(wave.initial);c.strokeStyle="#92aeb6";c.lineWidth=1.4;c.setLineDash([5,5]);c.stroke();c.setLineDash([]);
+      trace(wave.u);c.strokeStyle="#76edd1";c.lineWidth=2.8;c.stroke();
+      const tint=c.createLinearGradient(0,t,0,b);
+      tint.addColorStop(0,"rgba(78,234,196,.22)");
+      tint.addColorStop(.5,"rgba(78,234,196,.04)");
+      tint.addColorStop(1,"rgba(78,234,196,.22)");
+      c.closePath();c.fillStyle=tint;c.fill();
+      const px=x(wave.position/256),py=y(wave.u[wave.position]);
+      c.beginPath();c.moveTo(px,t);c.lineTo(px,b);c.strokeStyle="rgba(255,171,104,.70)";c.lineWidth=1;
+      c.setLineDash([3,4]);c.stroke();c.setLineDash([]);
+      dot(px,py,12,"rgba(255,160,88,.16)");
+      dot(px,py,5.8,"#ffa058","#102932");
+      for(const v of [0,1])dot(x(v),y(0),4.2,"#dbe9e6","#102932");
+    }else{
+      c.lineWidth=2;c.strokeStyle="#c56024";c.beginPath();
+      wave.samples.forEach(([time,v],i)=>c[i?"lineTo":"moveTo"](x((time+2-rightTime)/2),y(v)));
+      const px=x((wave.seconds+2-rightTime)/2),py=y(wave.u[wave.position]);
+      c.lineTo(px,py);c.stroke();dot(px,py,3.8,"#d66321");
+    }
+  }
+  function draw(){
+    graph("wave");graph("trace");
+    $("clock").textContent=fmt(wave.seconds,3)+" s";
+    $("disp").textContent=fmt(wave.u[wave.position]*1000);
+    $("energy").textContent=fmt(wave.energy()/wave.energy0*100,1);
+    $("pointOut").textContent=fmt(wave.position/256,3)+" m";
+    $("pointInfo").textContent=t("From left end ","距左端 ")+$("pointOut").textContent;
+    $("cfl").textContent=t("Courant number ","Courant 數 ")+fmt(Math.sqrt(wave.r[0]),3);
+    $("hint").hidden=wave.samples.length>1;
+  }
+  const select=(list,current)=>document.querySelectorAll(list).forEach(btn=>btn.setAttribute("aria-pressed",String(btn===current)));
+  $("toggle").onclick=()=>setRunning(!running);
+  $("step").onclick=()=>{wave.step(128);draw()};
+  $("reset").onclick=()=>{setRunning(false);initialize()};
+  for(const el of [$("freq"),$("decay")])el.oninput=initialize;
+  function updatePoint(){
+    const p=Number($("point").value);
+    $("point").setAttribute("aria-valuetext",fmt(p/256,3)+" m");
+    select("[data-point]",document.querySelector('[data-point="'+p+'"]'));
+    if(p!==wave.position)wave.sampleAt(p);
+    draw();
+  }
+  $("point").oninput=updatePoint;
+  for(const button of document.querySelectorAll("[data-point]")){
+    button.onclick=()=>{$("point").value=button.dataset.point;updatePoint()};
+    button.setAttribute("aria-label",fmt(Number(button.dataset.point)/256,3)+" m");
+  }
+  $("wave").onclick=e=>{
+    const w=e.currentTarget.getBoundingClientRect();
+    $("point").value=Math.max(1,Math.min(255,Math.round((e.clientX-w.left-31)/(w.width-44)*256)));
+    $("point").oninput();
+  };
+  for(const el of document.querySelectorAll("[data-kind]")){
+    el.onclick=()=>{shape=el.dataset.kind;select("[data-kind]",el);initialize()};
+  }
+  for(const el of document.querySelectorAll("[data-speed]")){
+    el.onclick=()=>{rate=+el.dataset.speed;select("[data-speed]",el)};
+  }
+  $("export").onclick=()=>{
+    const rows=["time_s,position_m,displacement_m"];
+    wave.u.forEach((v,i)=>rows.push([wave.seconds,i/256,v].join(",")));
+    const link=document.createElement("a");
+    const url=URL.createObjectURL(new Blob([rows.join("\n")+"\n"],{type:"text/csv;charset=utf-8"}));
+    link.href=url;link.download="fpp-wave-"+wave.steps+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  function advance(now){
+    if(running&&!document.hidden){
+      debt+=Math.min(.1,Math.max(0,(now-timestamp)/1000))*rate/wave.dt;
+      const n=Math.floor(debt);
+      debt-=n;
+      wave.step(n);draw();
+    }
+    timestamp=now;
+    frame=running?requestAnimationFrame(advance):0;
+  }
+  document.addEventListener("visibilitychange",()=>{timestamp=performance.now()});
+  window.addEventListener("resize",draw);
+  for(const el of controls)el.disabled=false;
+  setRunning(false);initialize();updatePoint();
+  refreshUI=()=>{paintToggle();draw()};
+  if(document.fonts)document.fonts.ready.then(draw);
+  if(typeof ResizeObserver==="function"){
+    const observer=new ResizeObserver(draw);
+    observer.observe($("wave").parentElement);
+    observer.observe($("trace").parentElement);
+  }
+})().catch(e=>{
+  for(const el of controls)el.disabled=true;
+  get("disabled").hidden=false;
+  refreshUI=()=>{
+    get("disabled").textContent=t("The simulation could not start. Please use a browser with WebAssembly enabled.","模擬無法啟動。請使用已啟用 WebAssembly 的瀏覽器。");
+    get("engine").textContent=t("Unavailable","啟動失敗");
+    get("toggle").textContent=t("Play","播放");
+  };
+  refreshUI();
+  console.error(e);
+});
+
+</script>
+</body>
+<!--
+MIT License
+
+Copyright (c) 2026 fgpu contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</html>

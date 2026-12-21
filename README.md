@@ -1,5 +1,15 @@
 # F++ Numerical Lab
 
+## Vibrating String Lab · 弦振動實驗室
+
+[English](https://bally65.github.io/FPlusPlus/waves/?lang=en) · [繁體中文](https://bally65.github.io/FPlusPlus/waves/?lang=zh) · [Kernel and offline source](https://github.com/bally65/FPlusPlus/tree/38758922ef710885894c785ac501e68f9ac80e16/examples/waves)
+
+`waves/index.html` is the self-contained public demo. It starts in the second mode with the probe at ¼ of the string. Press Play, select ½ and then switch to the first mode. The probe trace shows the difference. A CSV snapshot contains all 257 positions at one simulated time. Download the HTML to run the experiment offline.
+
+The hosted interface adds language switching, probe shortcuts and navigation. Its Wave engine and both embedded FP64 WebAssembly modules come unchanged from the source linked above. To refresh the numerical part, take both binaries and the engine together from a verified public build. Check the [physics fixtures](https://github.com/bally65/FPlusPlus/blob/38758922ef710885894c785ac501e68f9ac80e16/examples/waves/physics.mjs) and compare the CSV before publishing.
+
+## Hydrogen 1s Lab
+
 [Open the lab](https://bally65.github.io/FPlusPlus/) · [繁體中文](https://bally65.github.io/FPlusPlus/?lang=zh) · [Language source and limits](https://github.com/bally65/FPlusPlus/tree/298672df4a5bea58e9b300fbbd4cae9330a53b6e)
 
 Open `index.html` in a WebAssembly-capable browser. The standalone HTML contains everything required for the calculation. The page does not need an account or external scripts. To report a public performance case, use the GitHub draft link in the collaboration section. The report is sent only if the visitor submits it on GitHub. Do not share private inputs or contact details in issues.
