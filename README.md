@@ -1,8 +1,10 @@
 # F++ 1.4 preview
 
-**[Open Wave Lab ↗](https://bally65.github.io/FPlusPlus/waves/?lang=en)** · [Hydrogen 1s](https://bally65.github.io/FPlusPlus/?lang=en) · [繁體中文](README.zh-TW.md)
+**[Train a digit classifier ↗](https://bally65.github.io/FPlusPlus/ai/?lang=en)** · [Wave Lab](https://bally65.github.io/FPlusPlus/waves/?lang=en) · [Hydrogen 1s](https://bally65.github.io/FPlusPlus/?lang=en) · [繁體中文](README.zh-TW.md)
 
-**F++ (FPlusPlus)** is a numerical programming language. Write `a @ b` to multiply matrices. The [compiler](compiler/fxx/src), written in Fortran, infers tensor shapes and precision and generates native code. Try two WebAssembly experiments in your browser without installing anything.
+**F++ (FPlusPlus)** is a numerical programming language. Write `a @ b` to multiply matrices. The [compiler](compiler/fxx/src), written in Fortran, infers tensor shapes and precision and generates native code. Try three WebAssembly experiments in your browser without installing anything.
+
+**Can it read your handwriting?** In the [Digit Training Lab](https://bally65.github.io/FPlusPlus/ai/?lang=en), train for 10 epochs, draw a number and inspect the weights of a hidden neuron. SGD and AdamW start from identical weights and see the same batches. Save both models locally and resume later. [Four F++ kernels and numerical checks](https://github.com/bally65/FPlusPlus/tree/gh-pages/ai)
 
 [![Open the F++ Wave Lab. The orange probe sits on a crest, one quarter of the way along the string.](assets/wave-lab.svg)](https://bally65.github.io/FPlusPlus/waves/?lang=en)
 

@@ -1,8 +1,10 @@
 # F++ 1.4 預覽版
 
-**[開啟弦振動實驗室 ↗](https://bally65.github.io/FPlusPlus/waves/?lang=zh)** · [氫原子 1s](https://bally65.github.io/FPlusPlus/?lang=zh) · [English](README.md)
+**[手寫數字訓練實驗室 ↗](https://bally65.github.io/FPlusPlus/ai/?lang=zh)** · [弦振動](https://bally65.github.io/FPlusPlus/waves/?lang=zh) · [氫原子 1s](https://bally65.github.io/FPlusPlus/?lang=zh) · [English](README.md)
 
-**F++（FPlusPlus）** 是一門數值程式語言。[編譯器](compiler/fxx/src)以 Fortran 寫成，會推導張量的形狀與精度，將矩陣乘法等運算編譯成原生程式。兩個 WebAssembly 實驗都能直接在瀏覽器操作，免安裝、免登入。
+**F++（FPlusPlus）** 是一門數值程式語言。[編譯器](compiler/fxx/src)以 Fortran 寫成，會推導張量的形狀與精度，將矩陣乘法等運算編譯成原生程式。三個 WebAssembly 實驗都能直接在瀏覽器操作，免安裝、免登入。
+
+**模型認得你的字嗎？** 在[手寫數字訓練實驗室](https://bally65.github.io/FPlusPlus/ai/?lang=zh)訓練 10 輪，寫一個數字，再點選神經元看它的權重。SGD 與 AdamW 從相同的權重出發，逐批讀取相同樣本。兩個模型都可以匯出到本機，下次接著訓練。[四個 F++ 核心與數值驗證](https://github.com/bally65/FPlusPlus/tree/gh-pages/ai)
 
 [![開啟 F++ 弦振動實驗室。橘色測點位於弦長四分之一處的波峰。](assets/wave-lab.zh-TW.svg)](https://bally65.github.io/FPlusPlus/waves/?lang=zh)
 
